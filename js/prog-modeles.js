@@ -6,6 +6,8 @@
 // Période 0 = toute l'année (rituels, calcul mental quotidien, lecture, oral…).
 // Sources : programmes de français et de mathématiques du cycle 2, BO n° 41 du 31 octobre 2024 (annexes 3 et 4).
 
+import { GEN } from './prog-modeles-gen.js';
+
 const MA_SRC = 'Programme de mathématiques du cycle 2 (BO n° 41 du 31 octobre 2024), partie CE2';
 const FR_SRC = 'Programme de français du cycle 2 (BO n° 41 du 31 octobre 2024), partie CE2';
 
@@ -108,6 +110,60 @@ const FR_CE2 = [
   [5, 'Vocabulaire', 'Niveaux de langue : familier, courant, soutenu', ['FR.CE2.33', 'FR.CE2.37']],
 ];
 
+// ───────── CE2, programmes de 2020 encore en vigueur en 2026-2027 (Questionner le monde, EPS, langues vivantes).
+// Les attendus officiels sont ceux du cycle ; les contenus par période sont une proposition de l'application.
+const QLM_SRC = 'Programme du cycle 2 (2020), Questionner le monde — attendus de fin de cycle';
+const QLM_CE2 = [
+  [0, 'L’espace et le temps', 'Se repérer dans le temps : calendrier, emploi du temps, frise de la classe', ['QLM.C2.10']],
+  [0, 'Le vivant, la matière, les objets', 'Environnement numérique : traitement de texte, recherche guidée, usages responsables', ['QLM.C2.07']],
+  [1, 'L’espace et le temps', 'Lire et utiliser un plan (école, quartier) : légende, orientation, itinéraire', ['QLM.C2.08']],
+  [1, 'L’espace et le temps', 'Mesurer des durées ; jour, semaine, mois, année, siècle, millénaire', ['QLM.C2.10']],
+  [1, 'Le vivant, la matière, les objets', 'Les états de la matière : solide, liquide, gaz', ['QLM.C2.01']],
+  [2, 'L’espace et le temps', 'Situer des lieux sur une carte de France, un globe, un planisphère, un écran', ['QLM.C2.09']],
+  [2, 'Le vivant, la matière, les objets', 'Les changements d’état de l’eau (fusion, solidification, évaporation) dans la vie quotidienne', ['QLM.C2.01', 'QLM.C2.02']],
+  [2, 'L’espace et le temps', 'La Préhistoire : chasseurs-cueilleurs et premiers agriculteurs, sur une frise', ['QLM.C2.11', 'QLM.C2.12']],
+  [3, 'Le vivant, la matière, les objets', 'Régimes alimentaires des animaux ; chaînes alimentaires simples', ['QLM.C2.03']],
+  [3, 'Le vivant, la matière, les objets', 'Hygiène de vie : alimentation équilibrée, sommeil, activité physique', ['QLM.C2.04']],
+  [3, 'L’espace et le temps', 'L’Antiquité : la Gaule romaine (traces, monuments, mode de vie)', ['QLM.C2.11', 'QLM.C2.12']],
+  [3, 'L’espace et le temps', 'Comparer des modes de vie et des représentations du monde', ['QLM.C2.12', 'QLM.C2.13']],
+  [4, 'Le vivant, la matière, les objets', 'Circuits électriques simples (pile, ampoule, interrupteur) et règles de sécurité', ['QLM.C2.06']],
+  [4, 'Le vivant, la matière, les objets', 'Objets fabriqués : fonction et fonctionnement (leviers, balances, objets mécaniques)', ['QLM.C2.05']],
+  [4, 'L’espace et le temps', 'Le Moyen Âge : château fort, seigneurs et paysans', ['QLM.C2.11']],
+  [4, 'L’espace et le temps', 'Un espace organisé : ville, village, quartiers, activités', ['QLM.C2.14']],
+  [5, 'Le vivant, la matière, les objets', 'Cycle de vie des végétaux et des animaux : plantations, élevage en classe', ['QLM.C2.03']],
+  [5, 'Le vivant, la matière, les objets', 'Les êtres vivants dans leur milieu ; agir pour l’environnement', ['QLM.C2.03', 'QLM.C2.13']],
+  [5, 'L’espace et le temps', 'Identifier des paysages : littoral, montagne, campagne, ville', ['QLM.C2.15']],
+  [5, 'L’espace et le temps', 'Hier et aujourd’hui : évolution des objets, de l’habitat, des transports', ['QLM.C2.12']],
+];
+const EPS20_SRC = 'Programme d’EPS du cycle 2 (2020) — attendus de fin de cycle';
+const EPS20_CE2 = [
+  [0, 'Adapter ses déplacements à des environnements variés', 'Savoir nager : se déplacer dans l’eau sans appui (selon le calendrier de la piscine)', ['EPS.C2.05']],
+  [0, 'Adapter ses déplacements à des environnements variés', 'Respecter les règles de sécurité de chaque activité', ['EPS.C2.07', 'EPS.C2.08']],
+  [1, 'Produire une performance optimale', 'Courir longtemps (endurance) et courir vite : différencier les deux', ['EPS.C2.01', 'EPS.C2.02']],
+  [1, 'Produire une performance optimale', 'Tenir un rôle : chronométreur, starter, juge', ['EPS.C2.04']],
+  [2, 'Conduire un affrontement collectif ou interindividuel', 'Jeux collectifs : coopérer, s’opposer, respecter les règles et les rôles', []],
+  [3, 'S’exprimer devant les autres par une prestation artistique', 'Danse : s’adapter au rythme, mémoriser et enchaîner des pas', ['EPS.C2.10']],
+  [3, 'S’exprimer devant les autres par une prestation artistique', 'Gymnastique, acrosport : reproduire et présenter un enchaînement', ['EPS.C2.09']],
+  [4, 'Adapter ses déplacements à des environnements variés', 'Orientation : parcours dans l’école puis dans un parc', ['EPS.C2.06']],
+  [4, 'Conduire un affrontement collectif ou interindividuel', 'Jeux de lutte : saisir, déséquilibrer, immobiliser en sécurité', []],
+  [5, 'Produire une performance optimale', 'Sauter et lancer : loin, haut, précis ; viser une performance mesurée', ['EPS.C2.01', 'EPS.C2.02', 'EPS.C2.03']],
+  [5, 'Produire une performance optimale', 'Rencontre sportive : se confronter aux autres, tenir des rôles', ['EPS.C2.03', 'EPS.C2.04']],
+];
+const LV20_SRC = 'Programme de langues vivantes du cycle 2 (2020) — niveau A1 visé en fin de cycle';
+const LV20_CE2 = [
+  [0, 'Rituels', 'Rituels de classe : saluer, la date, la météo, les consignes', ['LV.C2.01', 'LV.C2.03']],
+  [1, 'Se présenter', 'Se présenter : nom, âge, humeur ; poser ces questions', ['LV.C2.02', 'LV.C2.03']],
+  [1, 'Lexique', 'Nombres jusqu’à 20 ; couleurs', ['LV.C2.01']],
+  [2, 'Décrire', 'La famille ; décrire une personne', ['LV.C2.01', 'LV.C2.02']],
+  [2, 'Culture', 'Fêtes et traditions des pays de la langue étudiée', ['LV.C2.01']],
+  [3, 'Goûts', 'Les animaux ; dire ce qu’on aime et ce qu’on n’aime pas', ['LV.C2.02', 'LV.C2.03']],
+  [3, 'Écouter', 'Comprendre une histoire lue (album) et une chanson', ['LV.C2.01']],
+  [4, 'Demander', 'La nourriture ; demander poliment, remercier', ['LV.C2.03']],
+  [4, 'Décrire', 'Le corps et les vêtements', ['LV.C2.01', 'LV.C2.02']],
+  [5, 'Se repérer', 'La maison et la ville ; demander et dire où se trouve quelque chose', ['LV.C2.02', 'LV.C2.03']],
+  [5, 'Présenter', 'Présenter une saynète ou une chanson à la classe', ['LV.C2.02']],
+];
+
 const build = (rows) => rows.map(([period, subdomain, title, codes, quote]) => ({ period, subdomain, title, codes, quote: quote || '' }));
 
 export const MODELES = [
@@ -115,5 +171,19 @@ export const MODELES = [
     subdomains: ['Nombres', 'Opérations', 'Fractions', 'Calcul mental', 'Problèmes', 'Grandeurs et mesures', 'Espace et géométrie', 'Données'], notions: build(MA_CE2) },
   { subject: 'Français', level: 'CE2', source: FR_SRC, pack: 'fr2024',
     subdomains: ['Lecture', 'Écriture', 'Oral', 'Vocabulaire', 'Grammaire', 'Conjugaison', 'Orthographe'], notions: build(FR_CE2) },
+  { subject: 'Questionner le monde', level: 'CE2', source: QLM_SRC, pack: 'qlm2020', subdomains: ['Le vivant, la matière, les objets', 'L’espace et le temps'], notions: build(QLM_CE2) },
+  { subject: 'EPS', level: 'CE2', source: EPS20_SRC, pack: 'eps2020c2', subdomains: [...new Set(EPS20_CE2.map(r => r[1]))], notions: build(EPS20_CE2) },
+  { subject: 'Langues vivantes', level: 'CE2', source: LV20_SRC, pack: 'lv2020c2', subdomains: [...new Set(LV20_CE2.map(r => r[1]))], notions: build(LV20_CE2) },
 ];
+MODELES.forEach(m => { m.hand = true; });
+// Autres disciplines et niveaux du cycle 2 : propositions construites à partir des référentiels officiels (tools/prog-gen.mjs).
+for (const g of GEN) if (!MODELES.some(m => m.subject === g.subject && m.level === g.level && m.pack === g.pack)) MODELES.push({ subject: g.subject, level: g.level, source: g.source, pack: g.pack, subdomains: g.subdomains, notions: build(g.rows) });
+const LV_ORDER = ['CP', 'CE1', 'CE2'];
+MODELES.sort((a, b) => LV_ORDER.indexOf(a.level) - LV_ORDER.indexOf(b.level));
 export const modeleFor = (subject, level) => MODELES.find(m => m.subject === subject && m.level === level) || null;
+/** Les propositions qui suivent le programme en vigueur cette année pour ce niveau (ex. 2020 en CE2 en 2026-2027, 2026 en CP). */
+export async function inForce(level) {
+  const PR = await import('./programmes.js');
+  const packs = new Set(PR.forLevels([level]).map(r => r.pack).filter(Boolean));
+  return MODELES.filter(m => m.level === level && packs.has(m.pack));
+}

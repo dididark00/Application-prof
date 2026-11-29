@@ -11,7 +11,7 @@ import { sectionFields, ownerBadge, ownerSelect } from '../pedago-ui.js';
 import { competencyIndex, competencyLabel } from './referentiels.js';
 import { parseCsv } from '../csv.js';
 import { printDocument } from '../print.js';
-import { MODELES } from '../prog-modeles.js';
+import { MODELES, inForce } from '../prog-modeles.js';
 import * as PR from '../programmes.js';
 
 const view = { mode: 'sous-domaines' };
@@ -42,18 +42,21 @@ export function render({ params, rerender: rr }) {
 
 // ───────── Proposition de programmation (à partir du programme officiel)
 const perLabel = (k) => (k ? `P${k}` : 'Toute l’année');
-function proposeDialog(cls) {
-  const models = MODELES.filter(m => (cls.levels || []).includes(m.level));
+async function proposeDialog(cls) {
+  // Seulement les programmes en vigueur cette année pour les niveaux de la classe.
+  const models = (await Promise.all((cls.levels || []).map(l => inForce(l)))).flat();
+  if (!models.length) { toast('Aucune proposition pour les niveaux de cette classe.', { kind: 'error' }); return; }
   let cur = models[0];
   const body = h('div', { class: 'form' });
-  const hasRef = (m) => store.all('referential').some(r => !r.deletedAt && (r.items || []).some(i => i.code === m.notions.find(n => n.codes.length).codes[0]));
+  const hasRef = (m) => { const known = new Set(store.all('referential').filter(r => !r.deletedAt).flatMap(r => (r.items || []).map(i => i.code)));
+    return m.notions.flatMap(n => n.codes).every(c => known.has(c)); };
   const importRef = h('input', { type: 'checkbox', checked: true, 'data-testid': 'propose-import-ref' });
   const draw = () => {
     const rows = [0, 1, 2, 3, 4, 5].map(k => [k, cur.notions.filter(n => n.period === k)]).filter(([, xs]) => xs.length);
     const off = cur.notions.filter(n => n.quote).length;
     body.replaceChildren(
       field('Programmation', h('select', { 'data-testid': 'propose-model', onchange: (e) => { cur = models[Number(e.target.value)]; draw(); } }, models.map((m, i) => h('option', { value: i, selected: m === cur }, `${m.subject} ${m.level}`)))),
-      h('p', { class: 'muted small' }, `D’après le ${cur.source}. Tous les objectifs d’apprentissage du ${cur.level} y sont placés et reliés à leurs codes officiels. `,
+      h('p', { class: 'muted small' }, `D’après le ${cur.source}. ${/2020/.test(cur.pack) ? `Tous les attendus de fin de cycle y sont reliés ; les contenus par période sont une proposition adaptée au ${cur.level}. ` : `Tous les objectifs d’apprentissage du ${cur.level} y sont placés et reliés à leurs codes officiels. `}`,
         h('strong', {}, `${off} placement(s) viennent du programme lui-même`), ' (badge « repère officiel », citation au survol) ; les autres sont une proposition de l’application, à adapter à votre méthode, à votre manuel et à votre binôme. Rien n’est enregistré avant « Créer ».'),
       h('div', { class: 'table-wrap prop-preview' }, h('table', { class: 'table', 'data-testid': 'propose-preview' }, h('tbody', {}, rows.map(([k, xs]) => h('tr', {}, h('th', { scope: 'row' }, perLabel(k)),
         h('td', {}, h('ul', { class: 'plain' }, xs.map(n => h('li', {}, h('span', { class: 'muted small' }, `${n.subdomain} · `), n.title, ' ', n.quote ? h('span', { class: 'badge badge-ok', title: `« ${n.quote} »` }, 'repère officiel') : null))))))))),
@@ -71,7 +74,7 @@ function proposeDialog(cls) {
       if (!choice) return false;
       if (choice === 'add') target = existing;
     }
-    if (!hasRef(cur) && importRef.checked) { const { ensureOfficialPack } = await import('./referentiels.js'); await ensureOfficialPack(cls, cur.pack); }
+    if (!hasRef(cur) && importRef.checked) { const { ensureOfficialPack } = await import('./referentiels.js'); for (const r of PR.forLevels([cur.level]).filter(r => r.pack === cur.pack)) await ensureOfficialPack(cls, cur.pack, r.sub); }
     const p = await applyModel(cls, cur, target);
     toast(`Programmation ${cur.subject} ${cur.level} proposée : ${cur.notions.length} notions, à adapter`, { action: 'Annuler', onAction: () => store.undo() });
     location.hash = `#/programmation/${p.id}`;
@@ -81,7 +84,7 @@ function proposeDialog(cls) {
 /** Crée (ou complète) une programmation à partir d'un modèle ; relie les compétences officielles déjà importées. */
 export async function applyModel(cls, m, target = null) {
   const year = store.get(cls.yearId); const periods = model.periodsOf(year);
-  const items = await (async () => { try { const row = PR.forLevels([m.level]).find(r => r.pack === m.pack); return row ? await PR.packItems(row, [m.level]) : []; } catch { return []; } })();
+  const items = await (async () => { try { const rows = PR.forLevels([m.level]).filter(r => r.pack === m.pack); return (await Promise.all(rows.map(r => PR.packItems(r, [m.level])))).flat(); } catch { return []; } })();
   const byCode = new Map(items.map(i => [i.code, i]));
   const refItems = new Map(); for (const r of store.all('referential').filter(x => !x.deletedAt)) for (const i of r.items || []) if (i.code && (i.levels || []).includes(m.level) && (!refItems.has(i.code) || r.status === 'validé')) refItems.set(i.code, i.id);
   const pid = target?.id || store.uid();

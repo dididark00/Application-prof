@@ -1,7 +1,7 @@
 // Fichier généré par tools/build-sw.mjs — ne pas modifier à la main.
 // Met en cache l'application pour un fonctionnement hors connexion.
 // Les données ne passent jamais par ce fichier : elles restent dans IndexedDB.
-const CACHE = 'classeur-e8992110a483';
+const CACHE = 'classeur-004da262b198';
 const OCR_CACHE = 'ocr-tesseract-wasm-1';
 const ASSETS = [
   "./",
@@ -175,6 +175,7 @@ const ASSETS = [
   "js/planning.js",
   "js/print.js",
   "js/printdocs.js",
+  "js/prog-modeles-gen.js",
   "js/prog-modeles.js",
   "js/programmes.js",
   "js/quickadd.js",

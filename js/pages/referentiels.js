@@ -156,8 +156,8 @@ function officialMeta(r) {
     key: `${r.text}|${r.pack || ''}|${r.domain || ''}|${r.sub || ''}|${r.levels.join(',')}` };
 }
 /** Importe (validé) le référentiel officiel d'un programme pour les niveaux de la classe, s'il ne l'est pas déjà. */
-export async function ensureOfficialPack(cls, pack) {
-  const row = PR.forLevels(model.sortLevels(cls?.levels || [])).find(r => r.pack === pack); if (!row) return null;
+export async function ensureOfficialPack(cls, pack, sub) {
+  const row = PR.forLevels(model.sortLevels(cls?.levels || [])).find(r => r.pack === pack && (sub === undefined || (r.sub || undefined) === sub)); if (!row) return null;
   const m = officialMeta(row);
   return store.all('referential').find(x => !x.deletedAt && x.officialKey === m.key) || importOfficial(row, m.name, m.source, m.key, null, { status: 'validé', quiet: true });
 }

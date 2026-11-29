@@ -1016,9 +1016,10 @@ await test('Rendez-vous parents : modifier (date, heure, famille), visio avec li
 
 await test('Proposer une programmation CE2 (français, maths) : tous les objectifs placés, repères officiels cités, compétences reliées', async () => {
   const cov = await page.evaluate(async () => { const { MODELES } = await import('./js/prog-modeles.js'); const out = [];
-    for (const m of MODELES) { const pack = await (await fetch(`./data/programmes/${m.pack}.json`)).json(); const codes = pack.items.filter(i => i.levels.includes(m.level)).map(i => i.code); const used = new Set(m.notions.flatMap(n => n.codes)); out.push(codes.filter(c => !used.has(c)).length); }
+    for (const m of MODELES) { const pack = await (await fetch(`./data/programmes/${m.pack}.json`)).json(); const codes = pack.items.filter(i => i.levels.includes(m.level) && (m.pack !== 'arts2020c2' || i.subdomain === m.subject)).map(i => i.code); const used = new Set(m.notions.flatMap(n => n.codes)); out.push(`${m.subject} ${m.level}:${codes.filter(c => !used.has(c)).length}`); }
     return out; });
-  eq(cov.join(','), '0,0', 'aucun objectif CE2 oublié');
+  eq(cov.filter(x => !x.endsWith(':0')).join(','), '', 'aucun objectif oublié');
+  assert(cov.length >= 27, `${cov.length} programmations proposées (cycle 2)`);
   await go('#/programmations'); await page.waitForTimeout(300);
   await page.getByTestId('propose-prog').click(); await page.waitForTimeout(300);
   await page.getByTestId('propose-model').selectOption({ label: 'Français CE2' }); await page.waitForTimeout(200);
@@ -1034,6 +1035,37 @@ await test('Proposer une programmation CE2 (français, maths) : tous les objecti
   eq(r.n, 35, '35 notions proposées'); eq(r.linked, 35, 'toutes reliées au référentiel officiel'); eq(r.year, 8, '8 notions toute l’année');
   assert(r.cursiveP1 && r.quote === 'Dès la période 1', 'cursive en P1, repère officiel cité');
   assert(await page.locator('.notion-off').count() > 0, 'repères officiels marqués dans la grille');
+});
+
+await test('Programmations proposées pour les autres disciplines et niveaux du cycle 2, selon le programme en vigueur', async () => {
+  const r = await page.evaluate(async () => { const { MODELES, modeleFor, inForce } = await import('./js/prog-modeles.js');
+    const hg = modeleFor('Histoire-géographie', 'CE2'); const fr = modeleFor('Français', 'CP');
+    const eps = MODELES.find(m => m.subject === 'EPS' && m.level === 'CP' && m.pack === 'eps2026c2'); const arts = modeleFor('Arts plastiques', 'CE1');
+    const per = (m, re) => m.notions.find(n => re.test(n.title))?.period;
+    return { n: MODELES.length, levels: [...new Set(MODELES.map(m => m.level))].join(','),
+      sacre: per(hg, /sacre/), sacreQ: hg.notions.find(n => /sacre/.test(n.title)).quote, paleo: per(hg, /chasseurs-cueilleurs/),
+      frP1: fr.notions.filter(n => n.quote === 'En fin de période 1').length, epsP2: eps.notions.filter(n => n.period === 2).every(n => /Coopérer/.test(n.subdomain)),
+      arts: arts.notions.every(n => n.period === 0), bad: MODELES.flatMap(m => m.notions).filter(n => /L’élève|›| s livres| u’à/.test(n.title)).length,
+      ranges: MODELES.every(m => m.notions.every(n => n.period >= 0 && n.period <= 5 && (n.codes.length || m.hand))),
+      ce2: (await inForce('CE2')).map(m => m.subject).sort().join(','), cp: (await inForce('CP')).map(m => m.pack).sort().join(',') }; });
+  assert(r.n >= 30, 'nombre de programmations'); eq(r.levels, 'CP,CE1,CE2', 'niveaux');
+  eq(r.sacre, 4, 'le sacre en P4'); eq(r.sacreQ, 'quatrième et cinquième périodes', 'repère officiel cité'); eq(r.paleo, 1, 'Paléolithique en P1');
+  assert(r.frP1 >= 2, 'repères « En fin de période 1 » au CP'); assert(r.epsP2, 'EPS : jeux collectifs en P2'); assert(r.arts, 'arts toute l’année');
+  eq(r.bad, 0, 'intitulés lisibles'); assert(r.ranges, 'périodes et codes valides');
+  eq(r.ce2, 'Arts plastiques,EMC,EPS,Français,Langues vivantes,Mathématiques,Questionner le monde,Éducation musicale', 'CE2 2026-2027 : programmes en vigueur');
+  assert(r.cp.includes('hg2026c2') && !r.cp.includes('qlm2020'), 'CP : nouveaux programmes 2026');
+  // Création réelle : Questionner le monde CE2, reliée au référentiel officiel (deux parties).
+  await go('#/programmations'); await page.waitForTimeout(300);
+  await page.getByTestId('propose-prog').click(); await page.waitForTimeout(400);
+  const opts = await page.getByTestId('propose-model').locator('option').allInnerTexts();
+  assert(!opts.includes('Histoire-géographie CE2'), 'pas de programme pas encore en vigueur');
+  await page.getByTestId('propose-model').selectOption({ label: 'Questionner le monde CE2' }); await page.waitForTimeout(200);
+  assert((await page.getByTestId('propose-preview').textContent()).includes('Gaule romaine'), 'aperçu');
+  await page.getByTestId('propose-go').click(); await page.waitForTimeout(400);
+  if (await page.getByTestId('propose-merge').count()) await page.getByTestId('propose-merge').click();
+  await page.waitForTimeout(1000);
+  const p = await S(`const P = await import('./js/pedago.js'); const id = location.hash.split('/')[2]; const p = store.get(id); const ns = P.notionsOf(id); return { s: p.subject, n: ns.length, linked: ns.filter(n => n.competencyIds.length).length };`);
+  eq(p.s, 'Questionner le monde', 'discipline'); eq(p.n, 20, '20 notions'); eq(p.linked, 20, 'toutes reliées au référentiel (vivant et espace-temps)');
 });
 
 await test('Cahier journal imprimé : date sur la même page, objectif complet, discipline et séquence, déroulement pleine largeur', async () => {
