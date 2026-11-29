@@ -94,6 +94,7 @@ function appearance() {
     h('div', { class: 'theme-grid', role: 'radiogroup', 'aria-label': 'Couleurs' }, Theme.THEMES.map(([id, label, sw]) =>
       h('button', { type: 'button', role: 'radio', 'aria-checked': String(t.name === id), class: `theme-choice${t.name === id ? ' on' : ''}`, 'data-testid': `theme-${id}`, onclick: () => Theme.set({ name: id, custom: id === 'perso' ? c : t.custom }) },
         h('span', { class: 'theme-swatches' }, (sw || [c.fond, c.accent, c.menu]).map(col => h('span', { style: { background: col } }))), label))),
+    Theme.AMBIANCES.includes(t.name) ? h('p', { class: 'muted small', 'data-testid': 'ambiance-hint' }, t.name === 'sakura' ? 'Holographique le jour ; avec « Automatique le soir », l’appli passe en nuit de Kyoto à partir de 19 h.' : t.name === 'kyoto' ? 'Nuit de Kyoto reste sombre toute la journée.' : 'Sirène : claire le jour, fonds marins le soir (selon le mode sombre choisi).') : null,
     t.name === 'perso' ? h('div', { class: 'grid-3', 'data-testid': 'custom-colors' },
       custom('accent', 'Couleur principale', 'Boutons, liens, titres actifs. Assombrie automatiquement si besoin pour rester lisible.'),
       custom('menu', 'Couleur du menu actif'),

@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (255) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 266 entrées.
+Légende : ✅ Réalisé (256) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 267 entrées.
 
 ## Étape 1 — Socle
 
@@ -294,3 +294,4 @@ Légende : ✅ Réalisé (255) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §2 Ergonomie | Aujourd’hui réorganisé : bandeau d’accueil discret ; « Maintenant » (ou « Pour demain ») et « En classe » (appel, cantine, projection, timer, mode en classe) tout en haut ; plus de « plan du jour » en double avec la colonne « Pendant » les jours de classe ; suggestions lisibles ; recherche « une page, un élève, une séance… » |  |
 | ✅ | §2 Ergonomie | Astuces : affichées d’elles-mêmes à la première visite seulement, puis rangées derrière l’ampoule 💡 du titre ; cahier journal : date, vue et affichage regroupés ; fiche de séance : Dupliquer, Dossier de visite et Corbeille rangés dans « Plus » ; suggestions de sous-domaine repliées quand le champ est rempli (elles reviennent au clic) ; titres moins hauts sur téléphone |  |
 | ✅ | §8 Évaluations | Points : total mis à jour en direct pendant la saisie (mode « les deux » compris) ; barème au choix, par compétence ou une note globale par élève (« noté sur » 20, 40…) sans points par compétence ; note ramenée sur 20 (ou 10, 100, ou sans conversion), aussi dans la saisie élève par élève, l’impression et le CSV |  |
+| ✅ | §2 Ergonomie | Nouveau design « ambiances rêveuses » (inspiré de SHINKA, version girly et japonaise) : Holographique · sakura par défaut (nuit de Kyoto le soir), Gothique pastel · nuit de Kyoto (toujours sombre), Sirène · vague de Kanagawa ; reflets holographiques sur les cartes, bulles de lumière, paillettes et pétales de cerisier en fond, bandeau irisé avec lune et sakura, titres en Barlow Condensed (police libre embarquée), kanji du menu ; ancien thème Lavande et les autres toujours au choix | Tout fonctionne hors ligne |

@@ -7,6 +7,9 @@ import { visibleRubriques, subHref, currentLocation, parseHash, allPages, naviga
 
 let opts = {};
 
+// Petits kanji du menu, affichés seulement avec les ambiances japonaises (sakura, Kyoto, Kanagawa) : décoratifs, lus comme du texte caché.
+const KANJI = { aujourdhui: '今日', preparer: '準備', planifier: '計画', classe: '学級', familles: '家族', organisation: '整理', reglages: '設定' };
+
 export function renderShell(o) {
   opts = o;
   refreshChrome();
@@ -32,14 +35,14 @@ function renderSidebar() {
   const favs = (s.favorites || []).map(k => pages.find(p => p.key === k)).filter(Boolean);
   const side = document.getElementById('sidebar');
   side.replaceChildren(...[
-    h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, (s.appName || 'C').slice(0, 1)), h('span', {}, s.appName || 'Classeur')),
+    h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, (s.appName || 'C').slice(0, 1)), h('span', {}, s.appName || 'Classeur'), h('span', { class: 'brand-kanji', lang: 'ja', 'aria-hidden': 'true' }, '教室')),
     favs.length ? h('div', { class: 'nav-group' }, h('p', { class: 'nav-label' }, 'Favoris'),
       favs.map(f => h('a', { class: `nav-sub ${location.hash === f.href ? 'active' : ''}`, href: f.href }, icon('star', 14), f.title))) : null,
     h('nav', { class: 'nav-group' }, visibleRubriques().map(r => {
       const open = loc.rub === r.id;
       const first = r.sous[0];
       return h('div', { class: `nav-rub ${open ? 'open' : ''}` },
-        h('a', { class: `nav-main ${open ? 'active' : ''}`, href: first ? subHref(r, first) : '#/' , 'aria-current': open ? 'true' : null }, icon(r.icone), r.titre),
+        h('a', { class: `nav-main ${open ? 'active' : ''}`, href: first ? subHref(r, first) : '#/' , 'aria-current': open ? 'true' : null, 'data-kanji': KANJI[r.id] || null }, icon(r.icone), r.titre),
         open ? h('div', { class: 'nav-subs' }, groupsOf(r).map(g => {
           const links = g.sous.map(sub => h('a', { class: `nav-sub ${loc.sub === sub.id ? 'active' : ''} ${sub.route ? '' : 'later'}`, href: subHref(r, sub), 'aria-current': loc.sub === sub.id ? 'page' : null },
             sub.titre, sub.route ? null : h('span', { class: 'later-tag', title: `Prévu à l’étape ${sub.etape}` }, `ét. ${sub.etape}`)));
@@ -55,7 +58,7 @@ function renderSidebar() {
         })) : null);
     })),
     h('div', { class: 'nav-bottom' },
-      h('a', { class: `nav-main ${route.name === 'reglages' ? 'active' : ''}`, href: '#/reglages' }, icon('settings'), 'Réglages'),
+      h('a', { class: `nav-main ${route.name === 'reglages' ? 'active' : ''}`, href: '#/reglages', 'data-kanji': KANJI.reglages }, icon('settings'), 'Réglages'),
       hasDemo() ? h('p', { class: 'demo-flag' }, 'Données fictives de démonstration présentes') : null),
   ].filter(Boolean));
 }

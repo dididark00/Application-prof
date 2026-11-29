@@ -456,6 +456,23 @@ await test('Programmes officiels en vigueur : bons textes par niveau, référent
   assert(Object.keys(packs).length >= 20, `paquets reliés : ${Object.keys(packs).length}`);
 });
 
+await test('Ambiances rêveuses : sakura (nuit de Kyoto le soir), Kyoto toujours sombre, Kanagawa ; kanji du menu', async () => {
+  await go('#/reglages/general');
+  await page.getByTestId('theme-sakura').dispatchEvent('click'); await page.getByTestId('theme-mode').selectOption('clair'); await page.waitForTimeout(150);
+  let r = await page.evaluate(() => ({ t: document.documentElement.dataset.theme, a: document.documentElement.dataset.ambiance, bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), k: document.querySelector('.nav-main[data-kanji]')?.dataset.kanji }));
+  eq(r.t, 'lavande', 'structure Lavande'); eq(r.a, 'sakura', 'ambiance'); eq(r.bg, '#fcf9ff', 'fond nacré'); eq(r.k, '今日', 'kanji du menu');
+  assert(await page.getByTestId('ambiance-hint').isVisible(), 'explication jour / soir');
+  await page.getByTestId('theme-mode').selectOption('sombre'); await page.waitForTimeout(150);
+  eq(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()), '#15101d', 'le soir : nuit de Kyoto');
+  await page.getByTestId('theme-kyoto').dispatchEvent('click'); await page.getByTestId('theme-mode').selectOption('clair'); await page.waitForTimeout(150);
+  eq(await page.evaluate(() => document.documentElement.dataset.mode), 'sombre', 'Kyoto toujours sombre');
+  await page.getByTestId('theme-kanagawa').dispatchEvent('click'); await page.waitForTimeout(150);
+  eq(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()), '#be185d', 'Kanagawa');
+  await go('#/aujourdhui'); await page.screenshot({ path: `${OUT}ambiance-kanagawa.png` });
+  await go('#/reglages/general'); await page.getByTestId('theme-lavande').dispatchEvent('click'); await page.getByTestId('theme-mode').selectOption('soir'); await page.waitForTimeout(150);
+  eq(await page.evaluate(() => document.documentElement.dataset.ambiance || ''), '', 'retour à Lavande');
+});
+
 await test('Aucune erreur JavaScript', async () => { eq(errors.length, 0, errors.join(' | ')); });
 
 await browser.close();

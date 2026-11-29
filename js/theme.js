@@ -3,6 +3,9 @@
 import * as store from './store.js';
 
 export const THEMES = [
+  ['sakura', 'Holographique · sakura (le soir : nuit de Kyoto)', ['#fcf9ff', '#c2186b', '#d3b8ff']],
+  ['kyoto', 'Gothique pastel · nuit de Kyoto (toujours sombre)', ['#15101d', '#ffa6dc', '#9eeaff']],
+  ['kanagawa', 'Sirène · vague de Kanagawa', ['#f3fbfb', '#be185d', '#a7f0e6']],
   ['lavande', 'Lavande (nouveau design)', ['#fffdf9', '#6a4fc4', '#e3dbfa']],
   ['pastel', 'Pastel doux', ['#fdf8f4', '#a64862', '#efe6f6']],
   ['bleu', 'Bleu frais', ['#f3f7fb', '#2b5f9e', '#e2edf8']],
@@ -10,6 +13,8 @@ export const THEMES = [
   ['vert', 'Vert sapin (d’origine)', ['#f6f3ee', '#2f5d50', '#e3eee9']],
   ['perso', 'Mes couleurs', null],
 ];
+/** Ambiances « rêveuses » (reflets holographiques, sakura, kanji) : bâties sur la structure du thème Lavande. */
+export const AMBIANCES = ['sakura', 'kyoto', 'kanagawa'];
 export const DEFAULT_CUSTOM = { accent: '#7b5ea7', menu: '#f3e3c3', fond: '#fbf8f2' };
 
 // ───── Petits calculs de couleurs (pour le thème « Mes couleurs »)
@@ -49,11 +54,13 @@ export const MODES = [
   ['sombre', 'Toujours sombre'],
 ];
 const KEY = 'classeur-theme';
-const DEFAULT = { name: 'lavande', mode: 'soir', custom: null };
+const DEFAULT = { name: 'sakura', mode: 'soir', custom: null };
 
 function cached() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } }
 // Nouveau design (novembre 2026) : le thème « Pastel doux » passe une fois au thème « Lavande » ; on peut revenir en arrière dans Réglages › Apparence.
 const MIGRATED = 'classeur-design-lavande';
+// Ambiances (novembre 2026) : le thème Lavande par défaut passe une fois à « Holographique · sakura » (réversible).
+const MIGRATED2 = 'classeur-design-sakura';
 export function current() {
   let s = null; try { s = store.getSettings().theme; } catch { /* stockage pas encore prêt */ }
   const t = { ...DEFAULT, ...(cached() || {}), ...(s || {}) };
@@ -62,6 +69,11 @@ export function current() {
     t.name = 'lavande';
     try { localStorage.setItem(MIGRATED, '1'); if (s) store.setSettings({ theme: { ...s, name: 'lavande' } }); } catch { /* */ }
   } else if (!done) { try { localStorage.setItem(MIGRATED, '1'); } catch { /* */ } }
+  let done2 = false; try { done2 = localStorage.getItem(MIGRATED2) === '1'; } catch { /* */ }
+  if (!done2) {
+    if (t.name === 'lavande' || t.name === 'pastel') { t.name = 'sakura'; try { if (s) store.setSettings({ theme: { ...s, name: 'sakura' } }); } catch { /* */ } }
+    try { localStorage.setItem(MIGRATED2, '1'); } catch { /* */ }
+  }
   return t;
 }
 export function isDark(mode, now = new Date()) {
@@ -72,8 +84,11 @@ export function isDark(mode, now = new Date()) {
 }
 export function apply(t = current()) {
   const root = document.documentElement;
-  root.dataset.theme = THEMES.some(x => x[0] === t.name) ? t.name : DEFAULT.name;
-  const dark = isDark(t.mode);
+  const name = THEMES.some(x => x[0] === t.name) ? t.name : DEFAULT.name;
+  const amb = AMBIANCES.includes(name);
+  root.dataset.theme = amb ? 'lavande' : name;
+  if (amb) root.dataset.ambiance = name; else delete root.dataset.ambiance;
+  const dark = name === 'kyoto' || isDark(t.mode);
   root.dataset.mode = dark ? 'sombre' : 'clair';
   root.removeAttribute('style');
   if (t.name === 'perso') for (const [k, v] of Object.entries(customVars(t.custom, dark))) root.style.setProperty(k, v);

@@ -1,7 +1,7 @@
 // Fichier généré par tools/build-sw.mjs — ne pas modifier à la main.
 // Met en cache l'application pour un fonctionnement hors connexion.
 // Les données ne passent jamais par ce fichier : elles restent dans IndexedDB.
-const CACHE = 'classeur-5850f4b1a44b';
+const CACHE = 'classeur-8eae6a4bd9d3';
 const OCR_CACHE = 'ocr-tesseract-wasm-1';
 const ASSETS = [
   "./",
@@ -37,6 +37,8 @@ const ASSETS = [
   "data/programmes/st2026c3.json",
   "fonts/Andika-Bold.woff2",
   "fonts/Andika-Regular.woff2",
+  "fonts/BarlowCondensed-Bold.woff",
+  "fonts/BarlowCondensed-SemiBold.woff",
   "fonts/BricolageGrotesque-ExtraBold.woff",
   "fonts/BricolageGrotesque-SemiBold.woff",
   "fonts/DMSans-Bold.woff",
@@ -48,6 +50,7 @@ const ASSETS = [
   "fonts/MarelleBaton-Regular.ttf",
   "fonts/MarelleBaton2-Regular.ttf",
   "fonts/OFL-Andika.txt",
+  "fonts/OFL-BarlowCondensed.txt",
   "fonts/OFL-BricolageGrotesque.txt",
   "fonts/OFL-DMSans.txt",
   "fonts/OFL-OpenDyslexic.txt",
