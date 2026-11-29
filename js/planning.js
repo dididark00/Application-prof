@@ -47,6 +47,8 @@ export function isSchoolDay(cls, date) {
   if (ns) return { ok: false, reason: ns.label || 'Jour sans classe' };
   return { ok: true, period: per };
 }
+/** Prochain jour où j'ai classe (jour d'école et jour de service), dans les 60 jours. */
+export function nextClassDay(cls, from) { for (let i = 1; i <= 60; i++) { const d = model.addDays(from, i); if (isSchoolDay(cls, d).ok && isMyDay(cls, d)) return d; } return null; }
 export const isMyDay = (cls, date) => !model.hasBinome(cls) || !cls.serviceDays?.length || cls.serviceDays.includes(model.weekday(date));
 
 // ───────── Journée

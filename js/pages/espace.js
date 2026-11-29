@@ -80,7 +80,8 @@ function moments(cls, today) {
   // Jour sans classe : on garde « Avant » (anniversaires) et « Après » (séances à cocher, bilan de la semaine…), sans « Pendant ».
   const off = !plan.school.ok;
   return h('div', { class: `moments ${off ? 'moments-off' : ''}`, 'data-testid': 'moments' },
-    off ? h('p', { class: 'muted moment-off' }, plan.school.reason) : null,
+    off ? h('p', { class: 'muted moment-off' }, plan.school.reason, PL.nextClassDay(cls, today) ? [' · ', h('a', { class: 'btn btn-small btn-primary', href: `#/cahier?d=${PL.nextClassDay(cls, today)}`, 'data-testid': 'today-next-day' },
+      `Préparer ${model.frDate(PL.nextClassDay(cls, today), { weekday: 'long', day: 'numeric', month: 'long' })}`)] : null) : null,
     col('Avant', 'm-avant', `${mats.length}`, [birthdays(cls, today), ...(mats.length ? mats.slice(0, 6).map(r => h('a', { class: 'moment-row', href: `#/cahier?d=${today}` }, h('span', { class: 'moment-time' }, r.entry.start), h('span', { class: 'moment-title' }, h('strong', {}, r.label), h('small', {}, r.kind === 'copie' ? `${r.count} ex.` : r.entry.title))))
       : [h('p', { class: 'muted small' }, off ? 'Pas de classe aujourd’hui.' : 'Rien à préparer pour aujourd’hui.')])]),
     off ? null : col('Pendant', 'm-pendant', `${done} / ${entries.length}`, entries.length ? entries.map(check) : h('p', { class: 'muted small' }, 'Aucune activité au cahier journal.')),

@@ -176,14 +176,16 @@ export const MODELES = [
   { subject: 'Langues vivantes', level: 'CE2', source: LV20_SRC, pack: 'lv2020c2', subdomains: [...new Set(LV20_CE2.map(r => r[1]))], notions: build(LV20_CE2) },
 ];
 MODELES.forEach(m => { m.hand = true; });
-// Autres disciplines et niveaux du cycle 2 : propositions construites à partir des référentiels officiels (tools/prog-gen.mjs).
-for (const g of GEN) if (!MODELES.some(m => m.subject === g.subject && m.level === g.level && m.pack === g.pack)) MODELES.push({ subject: g.subject, level: g.level, source: g.source, pack: g.pack, subdomains: g.subdomains, notions: build(g.rows) });
-const LV_ORDER = ['CP', 'CE1', 'CE2'];
+// Autres disciplines et niveaux (maternelle, cycles 2 et 3) : propositions construites à partir des référentiels officiels (tools/prog-gen.mjs).
+for (const g of GEN) if (!MODELES.some(m => m.subject === g.subject && m.level === g.level && m.pack === g.pack)) MODELES.push({ subject: g.subject, level: g.level, source: g.source, pack: g.pack, domain: g.domain, subdomains: g.subdomains, notions: build(g.rows) });
+const LV_ORDER = ['TPS', 'PS', 'MS', 'GS', 'CP', 'CE1', 'CE2', 'CM1', 'CM2'];
 MODELES.sort((a, b) => LV_ORDER.indexOf(a.level) - LV_ORDER.indexOf(b.level));
 export const modeleFor = (subject, level) => MODELES.find(m => m.subject === subject && m.level === level) || null;
-/** Les propositions qui suivent le programme en vigueur cette année pour ce niveau (ex. 2020 en CE2 en 2026-2027, 2026 en CP). */
+/** Les propositions qui suivent le programme en vigueur cette année pour ce niveau (ex. 2020 en CE2 en 2026-2027, 2026 en CP et en CM1). */
+/** Lignes du tableau des programmes qui correspondent à une proposition (une discipline peut en avoir deux, ex. Questionner le monde). */
+export async function rowsOf(m) { const PR = await import('./programmes.js'); return PR.forLevels([m.level]).filter(r => r.pack === m.pack && (!m.domain || r.domain === m.domain)); }
 export async function inForce(level) {
   const PR = await import('./programmes.js');
-  const packs = new Set(PR.forLevels([level]).map(r => r.pack).filter(Boolean));
-  return MODELES.filter(m => m.level === level && packs.has(m.pack));
+  const rows = PR.forLevels([level]).filter(r => r.pack);
+  return MODELES.filter(m => m.level === level && rows.some(r => r.pack === m.pack && (!m.domain || r.domain === m.domain)));
 }

@@ -80,12 +80,14 @@ function renderTopbar() {
   const classes = y ? model.classesOfYear(y.id).filter(c => !c.missionEnded || c.id === s.currentClassId) : [];
   const top = document.getElementById('topbar');
 
-  const yearSel = h('select', { class: 'sel', 'aria-label': 'Année scolaire', 'data-testid': 'year-select',
+  // Sur téléphone, le choix de l'année ne s'affiche que s'il y a vraiment le choix (sinon : Réglages › Années).
+  const oneYear = years.filter(x => !x.archived).length <= 1 && !(y && y.archived);
+  const yearSel = h('select', { class: `sel ${oneYear ? 'hide-mobile' : ''}`, 'aria-label': 'Année scolaire', 'data-testid': 'year-select',
     onchange: (e) => store.setSettings({ currentYearId: e.target.value || null, currentClassId: null }) },
     years.length ? years.map(x => h('option', { value: x.id, selected: y && x.id === y.id }, x.label + (x.archived ? ' (archivée)' : ''))) : h('option', { value: '' }, 'Aucune année'));
   const classSel = h('select', { class: 'sel', 'aria-label': 'Classe', 'data-testid': 'class-select',
     onchange: (e) => store.setSettings({ currentClassId: e.target.value || null }) },
-    classes.length ? classes.map(c => h('option', { value: c.id, selected: c.id === s.currentClassId }, c.name + (c.demo ? ' · démo' : ''))) : h('option', { value: '' }, 'Aucune classe'));
+    classes.length ? classes.map(c => h('option', { value: c.id, selected: c.id === s.currentClassId }, c.name + (c.demo && !/démo/i.test(c.name) ? ' · démo' : ''))) : h('option', { value: '' }, 'Aucune classe'));
 
   const searchInput = h('input', { type: 'search', name: 'q', placeholder: 'Rechercher…', 'aria-label': 'Recherche globale', value: parseHash().name === 'recherche' ? (parseHash().query.q || '') : '' });
   const searchForm = h('form', { class: 'search-form', role: 'search', onsubmit: (e) => { e.preventDefault(); navigate(`#/recherche?q=${encodeURIComponent(searchInput.value.trim())}`); } },

@@ -2,6 +2,17 @@
 import * as store from './store.js';
 
 export const NIVEAUX = ['TPS', 'PS', 'MS', 'GS', 'CP', 'CE1', 'CE2', 'CM1', 'CM2'];
+/** Type de classe : classe ordinaire ou dispositif (les niveaux deviennent alors des niveaux de référence). */
+export const DISPOSITIFS = [['', 'Classe ordinaire'], ['ULIS', 'ULIS école (dispositif d’inclusion)'], ['SEGPA', 'SEGPA (collège, niveaux de référence de cycle 3)'], ['UPE2A', 'UPE2A (élèves allophones)'], ['autre', 'Autre dispositif']];
+export function dispositifHint(d) {
+  return ({
+    ULIS: 'Cochez les niveaux de référence de vos élèves (de la GS au CM2) : programmations, référentiels et évaluations sont proposés pour chacun. Les objectifs se priorisent ensuite selon le PPS de chaque élève.',
+    SEGPA: 'La SEGPA suit les programmes du collège, adaptés. L’application contient ceux de l’école : cochez CM1 et/ou CM2 comme niveaux de référence (cycle 3). Les programmes de 6e et du cycle 4 ne sont pas inclus.',
+    UPE2A: 'Cochez les niveaux de référence des élèves ; la priorité reste le français langue de scolarisation.',
+    autre: 'Cochez les niveaux de référence des élèves.',
+  })[d] || '';
+}
+export const dispositifLabel = (c) => (c?.dispositif ? (DISPOSITIFS.find(x => x[0] === c.dispositif)?.[1] || c.dispositif).split(' (')[0] : '');
 const CYCLE_DE = { TPS: 1, PS: 1, MS: 1, GS: 1, CP: 2, CE1: 2, CE2: 2, CM1: 3, CM2: 3 };
 
 export function cycles(levels = []) {

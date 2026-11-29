@@ -307,6 +307,8 @@ export const ROADMAP = [
   R(5, '§17 Projection', 'Petits outils projetés : QR code créé sur l’appareil (bibliothèque libre, sans service en ligne), dés (1 à 6, 6 faces à points, 10 ou 20), vote à main levée avec graphique, tableau blanc où l’on dessine sur l’écran projeté (feutres, gomme, tout effacer) ; aussi en widgets', 'fait', 'Dessins non enregistrés'),
   R(5, '§17 Projection', 'Rotation des ateliers : chaque groupe passe à l’atelier suivant (manuel ou automatique à la fin du timer, qui se relance), « rotation 2/3 » affichée, arrêt quand tous les groupes ont fait tous les ateliers', 'fait', 'Écran projeté ouvert pour le passage automatique'),
   R(5, '§5 Préparation', 'Programmations proposées pour toutes les disciplines et tous les niveaux du cycle 2, selon le programme en vigueur cette année : CP (nouveaux programmes 2026 : histoire-géographie, sciences, EPS, langues vivantes), CE1 et CE2 (Questionner le monde, EPS et langues vivantes de 2020), français, mathématiques, EMC, arts plastiques et éducation musicale ; repères officiels cités quand le programme situe la notion, sinon proposition ; tous les objectifs reliés au référentiel', 'fait', 'Générées par tools/prog-gen.mjs à partir des référentiels'),
+  R(5, '§5 Préparation', 'Programmations proposées aussi pour la maternelle (six domaines, TPS à GS, programme 2025) et le cycle 3 (CM1 : programmes 2025-2026 ; CM2 : français et maths 2025, autres disciplines 2020 ou 2023) ; type de classe ULIS, SEGPA, UPE2A ou autre dispositif : les niveaux deviennent des niveaux de référence, une proposition par niveau, rappel du PPS', 'fait', 'Programmes de 6e et du cycle 4 non inclus'),
+  R(5, '§2 Ergonomie', 'Revue d’ergonomie : sur grand écran, plus d’onglets en double avec le menu de gauche (ils restent sur tablette et téléphone) ; sur téléphone, le choix de l’année n’apparaît que s’il y a plusieurs années ; « démo » plus répété dans le nom de classe ; jour sans classe : bouton « Préparer lundi… » vers le prochain jour de classe ; « Version vierge » rangée dans la fenêtre d’impression de la fiche ; deux pages de dossiers aux noms distincts', 'fait'),
 
   // ── §23 Bibliothèque
   R(3, '§23 Bibliothèque', 'Catalogue (exemplaires distincts) et prêts ; un exemplaire = un prêt actif', 'fait'),
@@ -391,7 +393,7 @@ export const RUBRIQUES = [
     { id: 'securite', groupe: 'Administratif', titre: 'Sécurité et obligations', route: 'securite' },
     { id: 'heures', groupe: 'Administratif', titre: '108 h et APC', route: 'heures' },
     { id: 'transmissions', groupe: 'Équipe et école', titre: 'Transmissions binôme', route: 'transmissions' },
-    { id: 'dossiers', groupe: 'Équipe et école', titre: 'Dossiers remplaçant et visite', route: 'dossiers' },
+    { id: 'dossiers', groupe: 'Équipe et école', titre: 'Dossiers à imprimer (remplaçant, visite)', route: 'dossiers' },
     { id: 'argent', groupe: 'Administratif', titre: 'Argent et projets', route: 'argent' },
     { id: 'materiel', groupe: 'Administratif', titre: 'Matériel', route: 'materiel' },
     { id: 'redaction', groupe: 'Administratif', titre: 'Mots, autorisations et registres', route: 'redaction' },
@@ -400,7 +402,7 @@ export const RUBRIQUES = [
     { id: 'contacts', groupe: 'Équipe et école', titre: 'Contacts', route: 'contacts' },
     { id: 'repartition', groupe: 'Équipe et école', titre: 'Répartition et décloisonnement', route: 'repartition' },
     { id: 'missions', groupe: 'Mon parcours', titre: 'Mes remplacements (brigade)', route: 'missions' },
-    { id: 'remplacement', groupe: 'Mon parcours', titre: 'Dossiers remplacement et visite', route: 'remplacement' },
+    { id: 'remplacement', groupe: 'Mon parcours', titre: 'Dossiers personnalisés (remplacement, visite)', route: 'remplacement' },
     { id: 'pes', groupe: 'Mon parcours', titre: 'PES et visites', route: 'pes' },
   ]},
 ];

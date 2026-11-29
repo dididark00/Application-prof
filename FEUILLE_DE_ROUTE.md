@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (250) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 261 entrées.
+Légende : ✅ Réalisé (252) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 263 entrées.
 
 ## Étape 1 — Socle
 
@@ -289,3 +289,5 @@ Légende : ✅ Réalisé (250) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §17 Projection | Petits outils projetés : QR code créé sur l’appareil (bibliothèque libre, sans service en ligne), dés (1 à 6, 6 faces à points, 10 ou 20), vote à main levée avec graphique, tableau blanc où l’on dessine sur l’écran projeté (feutres, gomme, tout effacer) ; aussi en widgets | Dessins non enregistrés |
 | ✅ | §17 Projection | Rotation des ateliers : chaque groupe passe à l’atelier suivant (manuel ou automatique à la fin du timer, qui se relance), « rotation 2/3 » affichée, arrêt quand tous les groupes ont fait tous les ateliers | Écran projeté ouvert pour le passage automatique |
 | ✅ | §5 Préparation | Programmations proposées pour toutes les disciplines et tous les niveaux du cycle 2, selon le programme en vigueur cette année : CP (nouveaux programmes 2026 : histoire-géographie, sciences, EPS, langues vivantes), CE1 et CE2 (Questionner le monde, EPS et langues vivantes de 2020), français, mathématiques, EMC, arts plastiques et éducation musicale ; repères officiels cités quand le programme situe la notion, sinon proposition ; tous les objectifs reliés au référentiel | Générées par tools/prog-gen.mjs à partir des référentiels |
+| ✅ | §5 Préparation | Programmations proposées aussi pour la maternelle (six domaines, TPS à GS, programme 2025) et le cycle 3 (CM1 : programmes 2025-2026 ; CM2 : français et maths 2025, autres disciplines 2020 ou 2023) ; type de classe ULIS, SEGPA, UPE2A ou autre dispositif : les niveaux deviennent des niveaux de référence, une proposition par niveau, rappel du PPS | Programmes de 6e et du cycle 4 non inclus |
+| ✅ | §2 Ergonomie | Revue d’ergonomie : sur grand écran, plus d’onglets en double avec le menu de gauche (ils restent sur tablette et téléphone) ; sur téléphone, le choix de l’année n’apparaît que s’il y a plusieurs années ; « démo » plus répété dans le nom de classe ; jour sans classe : bouton « Préparer lundi… » vers le prochain jour de classe ; « Version vierge » rangée dans la fenêtre d’impression de la fiche ; deux pages de dossiers aux noms distincts |  |

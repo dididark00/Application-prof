@@ -52,11 +52,15 @@ export function render({ rerender } = {}) {
       moves.length ? h('div', {}, h('h3', {}, 'Dans les 30 prochains jours'), h('ul', {}, moves.map(m => h('li', {}, `${model.frDate(m.date, { day: 'numeric', month: 'long' })} : `, h('a', { href: `#/eleve/${m.id}` }, m.text))))) : null));
   }
 
+  const nextDay = PL.nextClassDay;
   if (cls) {
     const plan = PL.dayPlan(cls, today);
     planCard = (h('section', { class: 'card espace-card', 'data-testid': 'today-plan' },
       h('div', { class: 'card-head' }, h('h2', { class: 'pill-title' }, 'Le plan du jour'), h('a', { class: 'btn btn-small', href: `#/cahier?d=${today}` }, 'Cahier journal')),
       !plan.school.ok ? h('p', { class: 'muted' }, plan.school.reason) : !plan.myDay ? h('p', { class: 'muted' }, `Jour de classe de ${cls.binome?.name || 'la binôme'}.`) : null,
+      // Pas de classe (ou jour de la binôme) : aller directement au prochain jour où je suis en classe.
+      (!plan.school.ok || !plan.myDay) && nextDay(cls, today) ? h('p', {}, h('a', { class: 'btn btn-small btn-primary', href: `#/cahier?d=${nextDay(cls, today)}`, 'data-testid': 'today-next-day-plan' },
+        `Préparer ${model.frDate(nextDay(cls, today), { weekday: 'long', day: 'numeric', month: 'long' })}`)) : null,
       plan.warnings.length ? h('p', { class: 'warn' }, `${plan.warnings.length} conflit(s) à régler dans le cahier journal.`) : null,
       plan.entries.length ? h('ul', { class: 'today-list' }, plan.entries.map(e => h('li', { class: `status-${e.status}` },
         h('span', { class: 'entry-time' }, e.allDay ? 'Journée' : e.start), h('span', { class: 'dot', style: { background: model.subjectColor(e.subject) } }),

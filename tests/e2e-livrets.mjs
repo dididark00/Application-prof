@@ -383,12 +383,15 @@ await test('Dates tapées au clavier : l’année se tape en entier (pas de saut
 
 await test('Menu regroupé : Préparer en 4 groupes (menu, onglets, « Plus »), toutes les pages toujours accessibles', async () => {
   await go('#/sequences');
+  assert(!(await page.getByTestId('subtabs-groups').isVisible()), 'grand écran : pas d’onglets en double avec le menu');
+  await page.setViewportSize({ width: 800, height: 900 }); await page.waitForTimeout(200);
   const groups = page.getByTestId('subtabs-groups').locator('a');
   eq(JSON.stringify(await groups.allInnerTexts()), JSON.stringify(['Mon année', 'Séquences et séances', 'Mes ressources', 'Créer']), 'groupes de Préparer');
   const pages = await page.locator('.subtabs-wrap > nav.subtabs:not(.subtabs-groups) a').allInnerTexts();
   eq(JSON.stringify(pages), JSON.stringify(['Séquences', 'Fiches de séance', 'Leçons']), 'pages du groupe affiché');
   await groups.filter({ hasText: 'Créer' }).click(); await page.waitForTimeout(300);
   assert((await page.evaluate(() => location.hash)).startsWith('#/atelier'), 'le groupe ouvre sa première page');
+  await page.setViewportSize({ width: 1280, height: 900 }); await page.waitForTimeout(200);
   const side = page.locator('#sidebar');
   assert(await side.getByRole('link', { name: 'Générateur EPS' }).isVisible(), 'groupe courant ouvert dans le menu');
   assert(!(await side.getByRole('link', { name: 'Manuels' }).count()), 'les autres groupes sont repliés');
@@ -1016,10 +1019,10 @@ await test('Rendez-vous parents : modifier (date, heure, famille), visio avec li
 
 await test('Proposer une programmation CE2 (français, maths) : tous les objectifs placés, repères officiels cités, compétences reliées', async () => {
   const cov = await page.evaluate(async () => { const { MODELES } = await import('./js/prog-modeles.js'); const out = [];
-    for (const m of MODELES) { const pack = await (await fetch(`./data/programmes/${m.pack}.json`)).json(); const codes = pack.items.filter(i => i.levels.includes(m.level) && (m.pack !== 'arts2020c2' || i.subdomain === m.subject)).map(i => i.code); const used = new Set(m.notions.flatMap(n => n.codes)); out.push(`${m.subject} ${m.level}:${codes.filter(c => !used.has(c)).length}`); }
+    for (const m of MODELES) { const pack = await (await fetch(`./data/programmes/${m.pack}.json`)).json(); const cl = (s) => String(s || '').replace(/\s+/g, ' ').trim(); const codes = pack.items.filter(i => i.levels.includes(m.level) && (!m.pack.startsWith('arts') || [cl(i.subdomain), cl(i.domain)].includes(m.subject)) && (!m.domain || cl(i.domain) === m.domain)).map(i => i.code); const used = new Set(m.notions.flatMap(n => n.codes)); out.push(`${m.subject} ${m.level}:${codes.filter(c => !used.has(c)).length}`); }
     return out; });
   eq(cov.filter(x => !x.endsWith(':0')).join(','), '', 'aucun objectif oublié');
-  assert(cov.length >= 27, `${cov.length} programmations proposées (cycle 2)`);
+  assert(cov.length >= 80, `${cov.length} programmations proposées (maternelle, cycles 2 et 3)`);
   await go('#/programmations'); await page.waitForTimeout(300);
   await page.getByTestId('propose-prog').click(); await page.waitForTimeout(300);
   await page.getByTestId('propose-model').selectOption({ label: 'Français CE2' }); await page.waitForTimeout(200);
@@ -1048,7 +1051,7 @@ await test('Programmations proposées pour les autres disciplines et niveaux du 
       arts: arts.notions.every(n => n.period === 0), bad: MODELES.flatMap(m => m.notions).filter(n => /L’élève|›| s livres| u’à/.test(n.title)).length,
       ranges: MODELES.every(m => m.notions.every(n => n.period >= 0 && n.period <= 5 && (n.codes.length || m.hand))),
       ce2: (await inForce('CE2')).map(m => m.subject).sort().join(','), cp: (await inForce('CP')).map(m => m.pack).sort().join(',') }; });
-  assert(r.n >= 30, 'nombre de programmations'); eq(r.levels, 'CP,CE1,CE2', 'niveaux');
+  assert(r.n >= 30, 'nombre de programmations'); eq(r.levels, 'TPS,PS,MS,GS,CP,CE1,CE2,CM1,CM2', 'niveaux');
   eq(r.sacre, 4, 'le sacre en P4'); eq(r.sacreQ, 'quatrième et cinquième périodes', 'repère officiel cité'); eq(r.paleo, 1, 'Paléolithique en P1');
   assert(r.frP1 >= 2, 'repères « En fin de période 1 » au CP'); assert(r.epsP2, 'EPS : jeux collectifs en P2'); assert(r.arts, 'arts toute l’année');
   eq(r.bad, 0, 'intitulés lisibles'); assert(r.ranges, 'périodes et codes valides');
@@ -1066,6 +1069,25 @@ await test('Programmations proposées pour les autres disciplines et niveaux du 
   await page.waitForTimeout(1000);
   const p = await S(`const P = await import('./js/pedago.js'); const id = location.hash.split('/')[2]; const p = store.get(id); const ns = P.notionsOf(id); return { s: p.subject, n: ns.length, linked: ns.filter(n => n.competencyIds.length).length };`);
   eq(p.s, 'Questionner le monde', 'discipline'); eq(p.n, 20, '20 notions'); eq(p.linked, 20, 'toutes reliées au référentiel (vivant et espace-temps)');
+});
+
+await test('Programmations : cycle 3 et maternelle selon le programme en vigueur ; classe ULIS ou SEGPA (niveaux de référence)', async () => {
+  const r = await page.evaluate(async () => { const { inForce, MODELES } = await import('./js/prog-modeles.js');
+    const cm1 = await inForce('CM1'); const cm2 = await inForce('CM2'); const gs = await inForce('GS');
+    const hg = cm1.find(m => m.subject === 'Histoire-géographie'); const rev = hg.notions.find(n => /1789/.test(n.title));
+    return { cm1: cm1.map(m => m.pack).join(','), cm2hg: cm2.find(m => m.subject === 'Histoire-géographie').pack, gs: gs.length, gsDom: gs.every(m => m.domain),
+      rev: rev.period, revQ: rev.quote, bad: MODELES.flatMap(m => m.notions).filter(n => /: \S{0,3}$|›/.test(n.title)).length }; });
+  assert(r.cm1.includes('hg2026c3') && r.cm1.includes('fr2025'), 'CM1 : programmes 2025-2026'); eq(r.cm2hg, 'hg2020c3', 'CM2 : histoire-géo 2020 encore en vigueur');
+  eq(r.gs, 6, 'maternelle : six domaines'); assert(r.gsDom, 'domaines'); eq(r.rev, 5, '1789 en P5'); eq(r.revQ, 'cinquième période', 'repère officiel'); eq(r.bad, 0, 'intitulés propres');
+  // Une classe ULIS avec plusieurs niveaux de référence.
+  const cid = await S(`const cur = model.currentClass(); const c = await store.create('class', { ...cur, id: undefined, name: 'ULIS test', dispositif: 'ULIS', levels: ['CP', 'CE2', 'CM1'] }); await store.setSettings({ currentClassId: c.id }); return [cur.id, c.id];`);
+  await go('#/programmations'); await page.waitForTimeout(300);
+  await page.getByTestId('propose-prog').click(); await page.waitForTimeout(400);
+  const opts = await page.getByTestId('propose-model').locator('option').allInnerTexts();
+  assert(opts.includes('Mathématiques CP') && opts.includes('Questionner le monde CE2') && opts.includes('Histoire-géographie CM1'), 'une proposition par niveau de référence');
+  assert((await page.getByTestId('propose-dispositif').innerText()).includes('PPS'), 'rappel du PPS');
+  await page.keyboard.press('Escape');
+  await S(`await store.setSettings({ currentClassId: a[0] }); await store.remove(a[1]);`, cid);
 });
 
 await test('Cahier journal imprimé : date sur la même page, objectif complet, discipline et séquence, déroulement pleine largeur', async () => {

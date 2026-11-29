@@ -1734,3 +1734,8 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
 .rotation-badge { font-size: .7em; color: #555; font-weight: 600; }
 .rotation-block { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
 .reveal-ctl:not([hidden]) { display: inline-flex; align-items: center; gap: 6px; }
+.callout { background: var(--surface-2, #f3f6fb); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 6px; }
+
+/* ───── Ergonomie : sur grand écran, le menu de gauche suffit (pas d'onglets en double) ; téléphone allégé ───── */
+@media (min-width: 901px) { .rub-tabs { display: none !important; } }
+@media (max-width: 900px) { .hide-mobile { display: none !important; } .selectors:has(.hide-mobile) .sel:not(.hide-mobile) { flex: 1; width: 100%; } }

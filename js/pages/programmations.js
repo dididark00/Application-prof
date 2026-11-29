@@ -11,7 +11,7 @@ import { sectionFields, ownerBadge, ownerSelect } from '../pedago-ui.js';
 import { competencyIndex, competencyLabel } from './referentiels.js';
 import { parseCsv } from '../csv.js';
 import { printDocument } from '../print.js';
-import { MODELES, inForce } from '../prog-modeles.js';
+import { MODELES, inForce, rowsOf } from '../prog-modeles.js';
 import * as PR from '../programmes.js';
 
 const view = { mode: 'sous-domaines' };
@@ -60,6 +60,7 @@ async function proposeDialog(cls) {
         h('strong', {}, `${off} placement(s) viennent du programme lui-même`), ' (badge « repère officiel », citation au survol) ; les autres sont une proposition de l’application, à adapter à votre méthode, à votre manuel et à votre binôme. Rien n’est enregistré avant « Créer ».'),
       h('div', { class: 'table-wrap prop-preview' }, h('table', { class: 'table', 'data-testid': 'propose-preview' }, h('tbody', {}, rows.map(([k, xs]) => h('tr', {}, h('th', { scope: 'row' }, perLabel(k)),
         h('td', {}, h('ul', { class: 'plain' }, xs.map(n => h('li', {}, h('span', { class: 'muted small' }, `${n.subdomain} · `), n.title, ' ', n.quote ? h('span', { class: 'badge badge-ok', title: `« ${n.quote} »` }, 'repère officiel') : null))))))))),
+      cls.dispositif ? h('p', { class: 'small callout', 'data-testid': 'propose-dispositif' }, `${model.dispositifLabel(cls)} : une proposition par niveau de référence (${(cls.levels || []).join(', ')}). ${cls.dispositif === 'ULIS' ? 'Retenez ensuite les objectifs prioritaires du PPS de chaque élève.' : cls.dispositif === 'SEGPA' ? 'Les programmes de 6e et du cycle 4 ne sont pas inclus : le cycle 3 sert de référence.' : ''}`) : null,
       hasRef(cur) ? h('p', { class: 'small' }, '✓ Chaque notion sera reliée à ses compétences du référentiel officiel déjà importé (évaluations, livret, cahier journal).')
         : h('label', { class: 'inline small' }, importRef, `Importer aussi le référentiel officiel ${cur.subject} pour relier chaque notion à ses compétences (évaluations, livret, cahier journal)`));
   };
@@ -74,7 +75,7 @@ async function proposeDialog(cls) {
       if (!choice) return false;
       if (choice === 'add') target = existing;
     }
-    if (!hasRef(cur) && importRef.checked) { const { ensureOfficialPack } = await import('./referentiels.js'); for (const r of PR.forLevels([cur.level]).filter(r => r.pack === cur.pack)) await ensureOfficialPack(cls, cur.pack, r.sub); }
+    if (!hasRef(cur) && importRef.checked) { const { ensureOfficialPack } = await import('./referentiels.js'); for (const r of await rowsOf(cur)) await ensureOfficialPack(cls, cur.pack, r.sub, r.domain); }
     const p = await applyModel(cls, cur, target);
     toast(`Programmation ${cur.subject} ${cur.level} proposée : ${cur.notions.length} notions, à adapter`, { action: 'Annuler', onAction: () => store.undo() });
     location.hash = `#/programmation/${p.id}`;
@@ -84,7 +85,7 @@ async function proposeDialog(cls) {
 /** Crée (ou complète) une programmation à partir d'un modèle ; relie les compétences officielles déjà importées. */
 export async function applyModel(cls, m, target = null) {
   const year = store.get(cls.yearId); const periods = model.periodsOf(year);
-  const items = await (async () => { try { const rows = PR.forLevels([m.level]).filter(r => r.pack === m.pack); return (await Promise.all(rows.map(r => PR.packItems(r, [m.level])))).flat(); } catch { return []; } })();
+  const items = await (async () => { try { const rows = await rowsOf(m); return (await Promise.all(rows.map(r => PR.packItems(r, [m.level])))).flat(); } catch { return []; } })();
   const byCode = new Map(items.map(i => [i.code, i]));
   const refItems = new Map(); for (const r of store.all('referential').filter(x => !x.deletedAt)) for (const i of r.items || []) if (i.code && (i.levels || []).includes(m.level) && (!refItems.has(i.code) || r.status === 'validé')) refItems.set(i.code, i.id);
   const pid = target?.id || store.uid();

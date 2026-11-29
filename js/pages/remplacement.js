@@ -58,7 +58,7 @@ async function ensure(cls, k) {
 export function render({ rerender }) {
   const cls = model.currentClass();
   const missing = needClass();
-  if (missing) return h('div', { class: 'page' }, pageHeader('Dossiers remplacement et visite'), subTabs(), missing);
+  if (missing) return h('div', { class: 'page' }, pageHeader('Dossiers personnalisés (remplacement, visite)'), subTabs(), missing);
   const rec = recOf(cls, kind);
   if (!rec) { ensure(cls, kind); return h('div', { class: 'page' }, pageHeader(KINDS[kind])); }
   const up = (patch, label, quiet = true) => store.update(rec.id, patch, label, { quiet });
@@ -66,7 +66,7 @@ export function render({ rerender }) {
   const sessions = P.ofClass('session', cls.id);
   const nextDay = nextClassDay(cls);
   return h('div', { class: 'page' },
-    pageHeader('Dossiers remplacement et visite', { favKey: 'organisation/remplacement', subtitle: cls.name,
+    pageHeader('Dossiers personnalisés (remplacement, visite)', { favKey: 'organisation/remplacement', subtitle: cls.name,
       actions: [h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'dossier-print', onclick: () => printDocument(build(cls, store.get(rec.id))) }, icon('print', 16), 'Imprimer le dossier')] }),
     subTabs(),
     h('div', { class: 'seg', role: 'group', 'aria-label': 'Dossier' }, Object.entries(KINDS).map(([k, l]) => h('button', { type: 'button', class: kind === k ? 'on' : '', 'data-testid': `dossier-${k}`, onclick: () => { kind = k; rerender(); } }, l))),

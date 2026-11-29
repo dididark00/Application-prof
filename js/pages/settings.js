@@ -243,7 +243,8 @@ function classes() {
               toast('Classe mise à la corbeille', { action: 'Annuler', onAction: () => store.undo() });
             } }, icon('trash', 16)))),
         h('dl', { class: 'dl' },
-          h('dt', {}, 'Niveaux'), h('dd', {}, (c.levels || []).join(', ') || '—', ' · ', model.cycleLabel(c.levels)),
+          c.dispositif ? [h('dt', {}, 'Type'), h('dd', {}, model.dispositifLabel(c))] : null,
+          h('dt', {}, c.dispositif ? 'Niveaux de référence' : 'Niveaux'), h('dd', {}, (c.levels || []).join(', ') || '—', ' · ', model.cycleLabel(c.levels)),
           h('dt', {}, 'École'), h('dd', {}, c.school || '—'),
           h('dt', {}, 'Service'), h('dd', {}, [c.service?.type, c.service?.detail].filter(Boolean).join(' — ') || '—'),
           h('dt', {}, 'Binôme'), h('dd', {}, model.hasBinome(c) ? [c.binome?.name, c.binome?.detail].filter(Boolean).join(' — ') || 'oui' : 'non (classe à moi seule)'),
@@ -272,9 +273,15 @@ function classDialog(c, year) {
   binOn.addEventListener('change', syncBin); syncBin();
   // Temps plein : pas de binôme par défaut ; mi-temps ou temps partiel : binôme proposée.
   queueMicrotask(() => form.querySelector('[name=serviceType]')?.addEventListener('change', (e) => { binOn.checked = e.target.value !== 'temps plein'; syncBin(); }));
+  const levelLegend = (d) => (d ? 'Niveaux de référence des élèves (plusieurs possibles)' : 'Niveaux (plusieurs possibles pour une classe multiniveau)');
+  const lvLegend = h('legend', {}, levelLegend(editing ? c.dispositif || '' : ''));
+  const dispHint = h('small', { class: 'hint', 'data-testid': 'dispositif-hint' }, model.dispositifHint(editing ? c.dispositif || '' : ''));
   const form = h('form', { class: 'form', onsubmit: (e) => e.preventDefault() },
     field('Nom de la classe', h('input', { name: 'name', required: true, maxlength: 60, value: editing ? c.name : '', placeholder: 'ex. CE2 B' })),
-    h('fieldset', {}, h('legend', {}, 'Niveaux (plusieurs possibles pour une classe multiniveau)'),
+    field('Type de classe', h('select', { name: 'dispositif', 'data-testid': 'class-dispositif', onchange: (e) => { lvLegend.textContent = levelLegend(e.target.value); dispHint.textContent = model.dispositifHint(e.target.value); } },
+      model.DISPOSITIFS.map(([v, l]) => h('option', { value: v, selected: (editing ? c.dispositif || '' : '') === v }, l)))),
+    dispHint,
+    h('fieldset', {}, lvLegend,
       h('div', { class: 'chips' }, model.NIVEAUX.map(l => h('label', { class: 'chip' },
         h('input', { type: 'checkbox', checked: levels.has(l), onchange: (e) => { e.target.checked ? levels.add(l) : levels.delete(l); updCycle(); } }), l))),
       cyc),
@@ -295,7 +302,7 @@ function classDialog(c, year) {
       if (!d.name) { errors.textContent = 'Le nom est obligatoire.'; return false; }
       if (!levels.size) { errors.textContent = 'Choisissez au moins un niveau.'; return false; }
       if (!classDays.size) { errors.textContent = 'Choisissez au moins un jour de classe.'; return false; }
-      const data = { name: d.name, school: d.school, levels: model.sortLevels([...levels]), service: { type: d.serviceType, detail: d.serviceDetail }, binome: { name: d.binomeName, detail: d.binomeDetail, active: !!binOn.checked },
+      const data = { name: d.name, school: d.school, dispositif: d.dispositif || '', levels: model.sortLevels([...levels]), service: { type: d.serviceType, detail: d.serviceDetail }, binome: { name: d.binomeName, detail: d.binomeDetail, active: !!binOn.checked },
         classDays: [...classDays].sort(), serviceDays: [...serviceDays].sort() };
       if (editing) await store.update(c.id, data, `Modification de la classe ${d.name}`);
       else {

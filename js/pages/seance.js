@@ -150,7 +150,6 @@ function detail(id) {
         h('button', { class: 'btn', type: 'button', 'data-testid': 'duplicate-session', title: 'Crée une copie indépendante : la modifier ne change pas cette fiche', onclick: async () => { const c = await P.duplicateSession(s.id); toast('Copie indépendante créée'); location.hash = `#/seance/${c.id}`; } }, icon('copy', 16), 'Dupliquer'),
         h('button', { class: 'btn', type: 'button', 'data-testid': 'print-session', onclick: () => printDialog(s) }, icon('print', 16), 'Imprimer ou exporter'),
         h('a', { class: 'btn', href: `#/dossiers?s=${s.id}${(() => { const o = P.occurrencesOfSession(s.id).filter(x => x.status !== 'reportée').map(x => x.date).sort(); const d = o.find(x => x >= model.todayIso()) || o.at(-1); return d ? `&d=${d}` : ''; })()}`, 'data-testid': 'visit-dossier', title: 'Fiche, séquence, progression et cahier journal du jour, imprimés ensemble' }, 'Dossier de visite'),
-        h('button', { class: 'btn', type: 'button', 'data-testid': 'print-session-blank', onclick: () => printDialog(s, { blank: true }) }, 'Version vierge'),
         h('button', { class: 'btn btn-ghost-danger', type: 'button', 'aria-label': 'Mettre à la corbeille', onclick: async () => {
           const planned = occ.filter(o => o.status === 'prévue').length;
           if (!await confirmDialog('Mettre la fiche à la corbeille ?', `${occ.length ? `Elle est utilisée à ${occ.length} date(s) du cahier journal${planned ? `, dont ${planned} à venir` : ''}. Ces dates gardent le lien et retrouveront la fiche si vous la restaurez. ` : ''}Vous pourrez la restaurer depuis la corbeille.`, { confirmLabel: 'Mettre à la corbeille', danger: true })) return;
@@ -298,7 +297,10 @@ export function printDialog(s, { blank = false } = {}) {
   const boxes = [];
   const segBtns = FICHE_LAYOUTS.map(([k, l]) => h('button', { type: 'button', class: layout === k ? 'on' : '', 'data-testid': `layout-${k}`, onclick: (ev) => { layout = k; segBtns.forEach(b => b.classList.toggle('on', b === ev.currentTarget)); } }, l));
   const setAll = (v) => boxes.forEach(b => { b.checked = v; });
+  // Version vierge : même fenêtre (avant, un bouton à part dans la barre de la fiche).
+  const blankBox = h('input', { type: 'checkbox', checked: blank, 'data-testid': 'print-blank-session' });
   const body = h('div', { class: 'print-opts' },
+    h('label', { class: 'inline' }, blankBox, 'Version vierge, à remplir à la main (titres et cases vides)'),
     h('p', { class: 'print-opts-label' }, 'Mise en page'),
     h('div', { class: 'seg', role: 'group', 'aria-label': 'Mise en page' }, segBtns),
     h('p', { class: 'muted small' }, 'Tableau : votre fiche actuelle, en paysage. Sans tableau : les rubriques les unes sous les autres, en portrait.'),
@@ -307,13 +309,13 @@ export function printDialog(s, { blank = false } = {}) {
     FICHE_PARTS.map(g => h('fieldset', { class: 'print-opts-group' }, h('legend', {}, g.group),
       h('div', { class: 'chips' }, g.items.map(([k, l]) => { const b = h('input', { type: 'checkbox', value: k, checked: !hidden.has(k), 'data-testid': `part-${k}` }); boxes.push(b); return h('label', { class: 'chip' }, b, l); })))),
     h('p', { class: 'muted small' }, 'Pour un PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d’impression. Les rubriques vides ne sont imprimées qu’en mode Visite.'));
-  modal({ title: blank ? 'Imprimer la version vierge' : 'Imprimer ou exporter la fiche', body, actions: [
+  modal({ title: 'Imprimer ou exporter la fiche', body, actions: [
     { label: 'Annuler', onClick: () => {} },
     { label: 'Imprimer / PDF', primary: true, testid: 'print-session-go', onClick: async () => {
       const off = boxes.filter(b => !b.checked).map(b => b.value);
       await store.setSettings({ ficheExport: { layout, hidden: off } });
       const show = new Set(boxes.filter(b => b.checked).map(b => b.value));
-      printDocument(printSession(s.id, { blank, show, layout }), { orientation: layout === 'blocs' ? 'portrait' : 'landscape' });
+      printDocument(printSession(s.id, { blank: blankBox.checked, show, layout }), { orientation: layout === 'blocs' ? 'portrait' : 'landscape' });
     } }] });
 }
 
