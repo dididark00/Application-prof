@@ -1241,6 +1241,23 @@ await test('Fiche de séance : rubriques à cocher et mise en page sans tableau,
   await S(`await store.setSettings({ ficheExport: null })`);
 });
 
+await test('Évaluations : total mis à jour en direct (les deux), note globale sur 20 sans points par compétence', async () => {
+  const id = await S(`const cls = model.currentClass(); const e = await store.create('evaluation', { classId: cls.id, title: 'Éval barème', date: model.todayIso(), subject: 'Mathématiques', mode: 'les deux', items: [{ id: 'i1', label: 'Calcul', maxPoints: 4 }, { id: 'i2', label: 'Problème', maxPoints: 6 }], results: {}, versions: [] }); return e.id;`);
+  await go(`#/evaluations/${id}`); await page.waitForTimeout(300);
+  const pts = page.locator('[data-testid=eval-grid] tbody tr').first().locator('input.pts');
+  await pts.nth(0).fill('3'); await pts.nth(0).dispatchEvent('change'); await page.waitForTimeout(150);
+  await pts.nth(1).fill('4'); await pts.nth(1).dispatchEvent('change'); await page.waitForTimeout(200);
+  eq(await page.getByTestId('eval-total').first().innerText(), '7 / 10 → 14 / 20', 'total en direct et ramené sur 20');
+  await page.getByTestId('eval-pointsby').selectOption('global'); await page.getByTestId('eval-pointsby').dispatchEvent('change'); await page.waitForTimeout(400);
+  eq(await page.locator('[data-testid=eval-grid] tbody tr').first().locator('.eval-cell input.pts').count(), 0, 'plus de points par compétence');
+  await page.getByTestId('eval-notemax').fill('40'); await page.getByTestId('eval-notemax').dispatchEvent('change'); await page.waitForTimeout(400);
+  const note = page.getByTestId('eval-note').first(); await note.fill('30'); await note.dispatchEvent('change'); await page.waitForTimeout(250);
+  eq((await page.getByTestId('eval-conv').first().innerText()).trim(), '→ 15 / 20', 'note globale convertie');
+  const r = await S(`const ev = store.get(a); const E = await import('./js/pages/evaluations.js'); const sid = Object.keys(ev.results).find(k => ev.results[k].note != null); return E.noteText(E.noteOf(ev, ev.results[sid]));`, id);
+  eq(r, '30 / 40 → 15 / 20', 'calcul');
+  await S(`await store.remove(a)`, id);
+});
+
 await test('Aucune erreur dans la console', async () => { eq(errors.length, 0, errors.join(' | ')); });
 await browser.close();
 writeFileSync(`${OUT}resultats-livrets.txt`, results.join('\n'));

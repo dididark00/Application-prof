@@ -44,7 +44,7 @@ function stats(ev, cls) {
   let done = 0, absent = 0, toCatch = 0;
   for (const { student: s } of students) {
     const r = ev.results?.[s.id];
-    if (r?.absent) { absent++; if (r.catchup !== 'rattrapé') toCatch++; } else if (r && Object.values(r.items || {}).some(x => x?.level || (x?.points ?? '') !== '')) done++;
+    if (r?.absent) { absent++; if (r.catchup !== 'rattrapé') toCatch++; } else if (r && (r.note != null || Object.values(r.items || {}).some(x => x?.level || (x?.points ?? '') !== ''))) done++;
   }
   return { total: students.length, done, absent, toCatch };
 }
@@ -61,7 +61,8 @@ function newEval(cls) {
     h('div', { class: 'grid-3' },
       field('Discipline', h('select', { name: 'subject' }, model.subjects().map(s => h('option', { value: s }, s)))),
       field('Séquence', h('select', { name: 'sequenceId' }, h('option', { value: '' }, '—'), seqs.map(s => h('option', { value: s.id }, P.sequenceTitle(s))))),
-      field('Mode', h('select', { name: 'mode' }, [['maîtrise', 'Niveaux de maîtrise'], ['notes', 'Points / barème'], ['les deux', 'Les deux (saisis séparément)']].map(([v, l]) => h('option', { value: v }, l))))),
+      field('Mode', h('select', { name: 'mode' }, [['maîtrise', 'Niveaux de maîtrise'], ['notes', 'Points / barème'], ['les deux', 'Les deux (saisis séparément)']].map(([v, l]) => h('option', { value: v }, l)))),
+      field('Points (si notés)', h('select', { name: 'pointsBy', 'data-testid': 'new-eval-pointsby' }, [['items', 'Par compétence'], ['global', 'Une note globale sur 20']].map(([v, l]) => h('option', { value: v }, l))))),
     h('div', { class: 'grid-2' },
       field('Type', h('select', { name: 'kind', 'data-testid': 'eval-kind', onchange: (e) => { const c = e.target.form.querySelector('[name=inLivret]'); c.checked = e.target.value === 'sommative' || e.target.value === 'continu'; } }, EVAL_KINDS.map(([v, l]) => h('option', { value: v }, l)))),
       h('label', { class: 'inline', style: { alignSelf: 'end' } }, h('input', { type: 'checkbox', name: 'inLivret', checked: true, 'data-testid': 'eval-inlivret' }), 'Dans le livret')),
@@ -73,7 +74,7 @@ function newEval(cls) {
     const fromSeq = form.querySelector('[name=fromSeq]').checked && seq ? (seq.competencyIds || []).map(cid => ({ id: store.uid(), label: competencyLabel(cid), maxPoints: null, competencyId: cid })) : [];
     const items = [...fromSeq, ...d.items.split('\n').map(x => x.trim()).filter(Boolean).map(label => ({ id: store.uid(), label, maxPoints: null, competencyId: null }))];
     if (!items.length) { toast('Ajoutez au moins un item, ou choisissez une séquence qui a des compétences.'); return false; }
-    const ev = await store.create('evaluation', { classId: cls.id, title: d.title, date: d.date, subject: d.subject, sequenceId: d.sequenceId || null, mode: d.mode, kind: d.kind, inLivret: form.querySelector('[name=inLivret]').checked, items, results: {}, versions: [], conditions: '' }, `Évaluation « ${d.title} »`);
+    const ev = await store.create('evaluation', { classId: cls.id, title: d.title, date: d.date, subject: d.subject, sequenceId: d.sequenceId || null, mode: d.mode, pointsBy: d.pointsBy || 'items', noteMax: 20, noteOn: 20, kind: d.kind, inLivret: form.querySelector('[name=inLivret]').checked, items, results: {}, versions: [], conditions: '' }, `Évaluation « ${d.title} »`);
     location.hash = `#/evaluations/${ev.id}`;
   } }] });
 }
@@ -86,6 +87,8 @@ function detail(id, rerender) {
   const sc = scale();
   const idx = competencyIndex();
   const showLevel = ev.mode !== 'notes', showPts = ev.mode !== 'maîtrise';
+  const global = showPts && ev.pointsBy === 'global'; // une note par élève, sans points par compétence
+  const itemPts = showPts && !global;
   const saveRes = (sid, patch, label = 'Résultat', quiet = true) => { const cur = structuredClone(store.get(ev.id).results || {}); cur[sid] = { ...(cur[sid] || {}), ...patch }; return store.update(ev.id, { results: cur }, `${ev.title} : ${label}`, { quiet }); };
   const saveItem = (sid, itemId, patch) => { const cur = structuredClone(store.get(ev.id).results || {}); const r = cur[sid] || {}; r.items = { ...(r.items || {}), [itemId]: { ...(r.items?.[itemId] || {}), ...patch } }; cur[sid] = r; return store.update(ev.id, { results: cur }, `${ev.title} : saisie`, { quiet: true }); };
 
@@ -139,11 +142,11 @@ function detail(id, rerender) {
   const grid = h('div', { class: 'table-wrap' }, h('table', { class: 'table eval-grid', 'data-testid': 'eval-grid' },
     h('thead', {}, h('tr', {}, h('th', {}, 'Élève'), h('th', {}, 'Absent'), ev.items.map(it => h('th', { class: 'eval-item' }, h('button', { class: 'linklike', type: 'button', onclick: () => itemDialog(ev, it) }, it.label), it.competencyId && competencyLabel(it.competencyId, idx) !== it.label ? h('div', { class: 'small muted' }, competencyLabel(it.competencyId, idx)) : null, showPts && it.maxPoints ? h('div', { class: 'small muted' }, `/ ${it.maxPoints}`) : null,
       showLevel ? h('button', { class: 'btn btn-small fill-col', type: 'button', 'data-testid': 'fill-col', title: `Met « ${fillKey} » dans toutes les cases vides de la colonne (absents exclus)`, onclick: () => fillColumn(it) }, `Vides → ${fillKey}`) : null)),
-      showPts ? h('th', {}, 'Total') : null, (ev.versions || []).length ? h('th', {}, 'Version') : null, h('th', {}, 'Observation'))),
+      showPts ? h('th', {}, global ? `Note (sur ${Number(ev.noteMax) || 20})` : 'Total') : null, (ev.versions || []).length ? h('th', {}, 'Version') : null, h('th', {}, 'Observation'))),
     h('tbody', {}, students.map(({ student: s }, row) => {
-      const r = ev.results?.[s.id] || {};
-      const total = ev.items.reduce((t, it) => t + (Number(r.items?.[it.id]?.points) || 0), 0);
-      const max = ev.items.reduce((t, it) => t + (Number(it.maxPoints) || 0), 0);
+      const r = ev.results?.[s.id] || {}; let conv = null;
+      const totalCell = h('td', { class: 'nowrap', 'data-testid': 'eval-total' });
+      const refreshTotal = () => { totalCell.textContent = noteText(noteOf(store.get(ev.id), store.get(ev.id).results?.[s.id] || {})); };
       return h('tr', { class: r.absent ? 'row-absent' : '' }, h('td', {}, h('a', { href: `#/eleve/${s.id}?t=suivi` }, `${s.firstName} ${s.lastName}`)),
         h('td', {}, h('input', { type: 'checkbox', checked: !!r.absent, 'aria-label': `${s.firstName} absent`, 'data-testid': 'eval-absent', onchange: (e) => saveRes(s.id, { absent: e.target.checked, catchup: e.target.checked ? 'à rattraper' : null }, 'absence', false) }),
           r.absent ? h('select', { 'aria-label': 'Rattrapage', onchange: (e) => saveRes(s.id, { catchup: e.target.value, catchupDate: e.target.value === 'rattrapé' ? model.todayIso() : null }, 'rattrapage', false) }, ['à rattraper', 'rattrapé', 'non rattrapé'].map(x => h('option', { value: x, selected: r.catchup === x }, x))) : null),
@@ -151,9 +154,12 @@ function detail(id, rerender) {
           const v = r.items?.[it.id] || {};
           return h('td', {}, r.absent ? h('span', { class: 'muted' }, 'abs.') : h('div', { class: 'eval-cell' },
             showLevel ? levelSeg(s, it, v, row, col) : null,
-            showPts ? h('input', { type: 'number', step: '0.5', min: 0, max: it.maxPoints || null, value: v.points ?? '', class: 'pts', 'aria-label': `${s.firstName} — ${it.label} (points)`, onchange: (e) => saveItem(s.id, it.id, { points: e.target.value === '' ? null : Number(e.target.value) }) }) : null));
+            itemPts ? h('input', { type: 'number', step: '0.5', min: 0, max: it.maxPoints || null, value: v.points ?? '', class: 'pts', 'aria-label': `${s.firstName} — ${it.label} (points)`, onchange: async (e) => { await saveItem(s.id, it.id, { points: e.target.value === '' ? null : Number(e.target.value) }); refreshTotal(); } }) : null));
         }),
-        showPts ? h('td', { class: 'nowrap' }, r.absent ? '' : `${total}${max ? ' / ' + max : ''}`) : null,
+        showPts ? (global && !r.absent ? h('td', { class: 'nowrap' }, h('input', { type: 'number', step: '0.25', min: 0, max: Number(ev.noteMax) || 20, value: r.note ?? '', class: 'pts', 'data-testid': 'eval-note', 'aria-label': `${s.firstName} — note`,
+            onchange: async (e) => { await saveRes(s.id, { note: e.target.value === '' ? null : Number(e.target.value) }, 'note'); const n = noteOf(store.get(ev.id), store.get(ev.id).results?.[s.id]); conv.textContent = n?.conv != null ? ` → ${String(n.conv).replace('.', ',')} / ${n.on}` : ''; } }),
+            (() => { const n = noteOf(ev, r); return (conv = h('span', { class: 'small muted', 'data-testid': 'eval-conv' }, n?.conv != null ? ` → ${String(n.conv).replace('.', ',')} / ${n.on}` : '')); })())
+          : (refreshTotal(), totalCell)) : null,
         (ev.versions || []).length ? h('td', {}, h('select', { 'aria-label': 'Version passée', onchange: (e) => saveRes(s.id, { versionId: e.target.value || null }, 'version') }, h('option', { value: '' }, 'standard'), ev.versions.map(vv => h('option', { value: vv.id, selected: r.versionId === vv.id }, vv.label)))) : null,
         h('td', {}, bound({ type: 'text', compact: true, value: r.observation, placeholder: 'observation, conditions…', onSave: (v) => saveRes(s.id, { observation: v }, 'observation') })));
     })),
@@ -161,9 +167,9 @@ function detail(id, rerender) {
       showPts ? h('td', {}) : null, (ev.versions || []).length ? h('td', {}) : null, h('td', {}))) : null));
 
   const printDoc = (blank) => h('div', { class: 'print-doc' }, h('header', { class: 'print-head' }, h('h1', {}, ev.title), h('p', {}, [cls.name, model.frDate(ev.date), ev.subject].filter(Boolean).join(' · '))),
-    h('table', { class: 'print-table' }, h('thead', {}, h('tr', {}, h('th', { style: { width: '20%' } }, 'Élève'), ev.items.map(it => h('th', {}, it.label)), h('th', {}, 'Observation'))),
+    h('table', { class: 'print-table' }, h('thead', {}, h('tr', {}, h('th', { style: { width: '20%' } }, 'Élève'), ev.items.map(it => h('th', {}, it.label)), showPts ? h('th', {}, 'Note') : null, h('th', {}, 'Observation'))),
       h('tbody', {}, students.map(({ student: s }, row) => { const r = ev.results?.[s.id] || {};
-        return h('tr', {}, h('td', {}, `${(s.lastName || '').toUpperCase()} ${s.firstName}`), ev.items.map(it => h('td', {}, blank ? '' : r.absent ? 'abs.' : [r.items?.[it.id]?.level, r.items?.[it.id]?.points != null ? `${r.items[it.id].points}${it.maxPoints ? '/' + it.maxPoints : ''}` : ''].filter(Boolean).join(' · '))), h('td', {}, blank ? '' : r.observation || '')); }))),
+        return h('tr', {}, h('td', {}, `${(s.lastName || '').toUpperCase()} ${s.firstName}`), ev.items.map(it => h('td', {}, blank ? '' : r.absent ? 'abs.' : [r.items?.[it.id]?.level, r.items?.[it.id]?.points != null ? `${r.items[it.id].points}${it.maxPoints ? '/' + it.maxPoints : ''}` : ''].filter(Boolean).join(' · '))), showPts ? h('td', { class: 'nowrap' }, blank ? '' : noteText(noteOf(ev, r))) : null, h('td', {}, blank ? '' : r.observation || '')); }))),
     h('p', { class: 'print-foot' }, `Légende : ${displayScale().map(([k, l]) => `${k} = ${l}`).join(' · ')} · case vide = non évalué`));
 
   return h('div', { class: 'page' },
@@ -174,12 +180,15 @@ function detail(id, rerender) {
       h('button', { class: 'btn', type: 'button', onclick: () => versionDialog(ev) }, 'Version adaptée'),
       h('button', { class: 'btn', type: 'button', 'data-testid': 'print-eval', onclick: () => printDocument(printDoc(false), { orientation: 'landscape' }) }, icon('print', 16), 'Imprimer'),
       h('button', { class: 'btn', type: 'button', onclick: () => printDocument(printDoc(true), { orientation: 'landscape' }) }, 'Grille vierge'),
-      h('button', { class: 'btn', type: 'button', onclick: () => download(`${ev.title.replace(/[^\w-]+/g, '_')}.csv`, toCsv([['Nom', 'Prénom', 'Absent', ...ev.items.flatMap(it => [`${it.label} (maîtrise)`, `${it.label} (points)`]), 'Observation'],
-        ...students.map(({ student: s }) => { const r = ev.results?.[s.id] || {}; return [s.lastName, s.firstName, r.absent ? 'oui' : '', ...ev.items.flatMap(it => [r.items?.[it.id]?.level || '', r.items?.[it.id]?.points ?? '']), r.observation || '']; })]), 'text/csv;charset=utf-8') }, icon('download', 16), 'CSV'),
+      h('button', { class: 'btn', type: 'button', onclick: () => download(`${ev.title.replace(/[^\w-]+/g, '_')}.csv`, toCsv([['Nom', 'Prénom', 'Absent', ...ev.items.flatMap(it => [`${it.label} (maîtrise)`, `${it.label} (points)`]), 'Note', 'Note convertie', 'Observation'],
+        ...students.map(({ student: s }) => { const r = ev.results?.[s.id] || {}; return [s.lastName, s.firstName, r.absent ? 'oui' : '', ...ev.items.flatMap(it => [r.items?.[it.id]?.level || '', r.items?.[it.id]?.points ?? '']), (n => n?.raw != null ? `${n.raw}/${n.max}` : '')(noteOf(ev, r)), (n => n?.conv != null ? `${n.conv}/${n.on}` : '')(noteOf(ev, r)), r.observation || '']; })]), 'text/csv;charset=utf-8') }, icon('download', 16), 'CSV'),
       h('button', { class: 'btn btn-ghost-danger', type: 'button', 'aria-label': 'Mettre à la corbeille', onclick: async () => { if (!await confirmDialog('Mettre l’évaluation à la corbeille ?', 'Les résultats partent avec elle (restaurable).', { confirmLabel: 'Mettre à la corbeille', danger: true })) return; await store.remove(ev.id, 'Évaluation mise à la corbeille'); location.hash = '#/evaluations'; } }, icon('trash', 16))] }),
     h('section', { class: 'card' }, h('div', { class: 'grid-3' },
       bound({ label: 'Conditions de passation', type: 'text', value: ev.conditions, placeholder: 'ex. individuel, 30 min, consignes lues', onSave: (v) => store.update(ev.id, { conditions: v }, 'Conditions', { quiet: true }) }),
       bound({ label: 'Mode', type: 'select', value: ev.mode, options: [['maîtrise', 'Niveaux de maîtrise'], ['notes', 'Points'], ['les deux', 'Les deux']], onSave: (v) => store.update(ev.id, { mode: v }, 'Mode de l’évaluation') }),
+      ev.mode !== 'maîtrise' ? bound({ label: 'Points', type: 'select', value: ev.pointsBy || 'items', testid: 'eval-pointsby', options: [['items', 'Par compétence (barème de chaque item)'], ['global', 'Une note globale par élève']], onSave: (v) => store.update(ev.id, { pointsBy: v }, 'Barème') }) : null,
+      ev.mode !== 'maîtrise' && ev.pointsBy === 'global' ? bound({ label: 'Noté sur', type: 'number', value: ev.noteMax ?? 20, testid: 'eval-notemax', onSave: (v) => store.update(ev.id, { noteMax: Number(v) || 20 }, 'Barème') }) : null,
+      ev.mode !== 'maîtrise' ? bound({ label: 'Ramener sur', type: 'select', value: ev.noteOn === '' ? '' : String(ev.noteOn ?? 20), testid: 'eval-noteon', options: [['20', '20'], ['10', '10'], ['100', '100'], ['', 'Ne pas convertir']], onSave: (v) => store.update(ev.id, { noteOn: v === '' ? '' : Number(v) }, 'Barème') }) : null,
       bound({ label: 'Type', type: 'select', value: ev.kind || 'sommative', options: EVAL_KINDS, onSave: (v) => store.update(ev.id, { kind: v }, 'Type d’évaluation') }),
       h('label', { class: 'inline', style: { alignSelf: 'end' } }, h('input', { type: 'checkbox', checked: inLivret(ev), 'data-testid': 'eval-inlivret-toggle', onchange: (e) => store.update(ev.id, { inLivret: e.target.checked }, e.target.checked ? 'Évaluation dans le livret' : 'Évaluation hors livret') }), 'Dans le livret'),
       h('div', { class: 'field' }, h('label', {}, 'Légende'), h('p', { class: 'small' }, displayScale().map(([k, l]) => `${k} : ${l}`).join(' · '), h('br'), 'NE : non évalué · Abs : absent à cet exercice (ni l’un ni l’autre ne compte comme « non acquis »).'))),
@@ -189,6 +198,25 @@ function detail(id, rerender) {
   void rerender;
 }
 
+/**
+ * Note d'un élève : soit la somme des points par compétence, soit une note globale (sans points par compétence).
+ * « Ramener sur » (20 par défaut) convertit le barème : 27 / 36 → 15 / 20.
+ */
+export function noteOf(ev, r = {}) {
+  if (r.absent) return null;
+  const global = ev.pointsBy === 'global';
+  const itemsMax = (ev.items || []).reduce((t, it) => t + (Number(it.maxPoints) || 0), 0);
+  const max = global ? (Number(ev.noteMax) || 20) : itemsMax;
+  let raw = null;
+  if (global) raw = r.note ?? null;
+  else { const pts = (ev.items || []).map(it => r.items?.[it.id]?.points).filter(x => x != null && x !== ''); raw = pts.length ? pts.reduce((a, b) => a + Number(b), 0) : null; }
+  if (raw == null || raw === '') return { raw: null, max, on: null, conv: null };
+  const on = ev.noteOn === '' ? null : Number(ev.noteOn ?? 20);
+  const conv = on && max && max !== on ? Math.round(raw * on / max * 2) / 2 : null;
+  return { raw: Number(raw), max, on, conv };
+}
+export const noteText = (n) => (!n || n.raw == null ? '' : `${String(n.raw).replace('.', ',')}${n.max ? ' / ' + n.max : ''}${n.conv != null ? ` → ${String(n.conv).replace('.', ',')} / ${n.on}` : ''}`);
+
 /** Saisie élève par élève (copies en main) : gros boutons, absent, observation, suivant. */
 function byStudent(ev0, students, i) {
   const sc = scale();
@@ -196,24 +224,26 @@ function byStudent(ev0, students, i) {
   const ev = store.get(ev0.id);
   const r = ev.results?.[s.id] || {};
   const showLevel = ev.mode !== 'notes', showPts = ev.mode !== 'maîtrise';
-  const state = { absent: !!r.absent, items: structuredClone(r.items || {}), observation: r.observation || '' };
+  const global = showPts && ev.pointsBy === 'global';
+  const state = { absent: !!r.absent, items: structuredClone(r.items || {}), observation: r.observation || '', note: r.note ?? null };
   const body = h('div', { class: 'stack by-student' });
   const draw = () => {
     body.replaceChildren(
       h('p', { class: 'muted' }, `Élève ${i + 1} sur ${students.length}`),
       h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: state.absent, 'data-testid': 'bs-absent', onchange: (e) => { state.absent = e.target.checked; draw(); } }), 'Absent (à rattraper)'),
       state.absent ? null : h('div', { class: 'stack' }, ev.items.map(it => h('div', { class: 'bs-item' },
-        h('div', { class: 'bs-label' }, it.label, showPts && it.maxPoints ? h('span', { class: 'muted small' }, ` / ${it.maxPoints}`) : null),
+        h('div', { class: 'bs-label' }, it.label, showPts && !global && it.maxPoints ? h('span', { class: 'muted small' }, ` / ${it.maxPoints}`) : null),
         h('div', { class: 'row wrap' },
           showLevel ? h('div', { class: 'lvl-seg big', role: 'radiogroup', 'aria-label': it.label }, displayScale().map(([k, l]) => h('button', { type: 'button', class: `lvl-btn lvl-${k} ${state.items[it.id]?.level === k ? 'on' : ''}`, role: 'radio', 'aria-checked': String(state.items[it.id]?.level === k), title: l, 'data-testid': 'bs-level',
             onclick: () => { const cur = state.items[it.id]?.level; state.items[it.id] = { ...(state.items[it.id] || {}), level: cur === k ? '' : k }; draw(); } }, k))) : null,
-          showPts ? h('input', { type: 'number', step: '0.5', min: 0, class: 'pts', 'aria-label': `${it.label} (points)`, value: state.items[it.id]?.points ?? '', oninput: (e) => { state.items[it.id] = { ...(state.items[it.id] || {}), points: e.target.value === '' ? null : Number(e.target.value) }; } }) : null)))),
+          showPts && !global ? h('input', { type: 'number', step: '0.5', min: 0, class: 'pts', 'aria-label': `${it.label} (points)`, value: state.items[it.id]?.points ?? '', oninput: (e) => { state.items[it.id] = { ...(state.items[it.id] || {}), points: e.target.value === '' ? null : Number(e.target.value) }; } }) : null)))),
+      global && !state.absent ? h('div', { class: 'field' }, h('label', {}, `Note (sur ${Number(ev.noteMax) || 20})`), h('input', { type: 'number', step: '0.25', min: 0, max: Number(ev.noteMax) || 20, class: 'pts', 'data-testid': 'bs-note', value: state.note ?? '', oninput: (e) => { state.note = e.target.value === '' ? null : Number(e.target.value); } })) : null,
       h('div', { class: 'field' }, h('label', {}, 'Observation'), h('input', { type: 'text', value: state.observation, placeholder: 'facultatif', oninput: (e) => { state.observation = e.target.value; } })));
   };
   draw();
   const save = async () => {
     const cur = structuredClone(store.get(ev.id).results || {});
-    cur[s.id] = { ...(cur[s.id] || {}), absent: state.absent, catchup: state.absent ? (cur[s.id]?.catchup || 'à rattraper') : null, items: state.items, observation: state.observation };
+    cur[s.id] = { ...(cur[s.id] || {}), absent: state.absent, catchup: state.absent ? (cur[s.id]?.catchup || 'à rattraper') : null, items: state.items, observation: state.observation, ...(global ? { note: state.note } : {}) };
     await store.update(ev.id, { results: cur }, `${ev.title} : ${s.firstName}`, { quiet: true });
   };
   const actions = [{ label: 'Fermer' }];
