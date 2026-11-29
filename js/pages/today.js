@@ -31,6 +31,7 @@ export function render({ rerender } = {}) {
 
   const cards = [];
   let planCard = null;
+  const top = []; // « Maintenant » (ou « Pour demain ») et « En classe » : en haut, c'est ce qu'on cherche en premier.
   const missing = needClass();
   if (missing) cards.push(missing);
 
@@ -55,7 +56,8 @@ export function render({ rerender } = {}) {
   const nextDay = PL.nextClassDay;
   if (cls) {
     const plan = PL.dayPlan(cls, today);
-    planCard = (h('section', { class: 'card espace-card', 'data-testid': 'today-plan' },
+    // Jour de classe : la colonne « Pendant » montre déjà le plan ; la carte ne sert que les autres jours (ou en cas de conflit).
+    if (!plan.school.ok || !plan.myDay || plan.warnings.length) planCard = (h('section', { class: 'card espace-card', 'data-testid': 'today-plan' },
       h('div', { class: 'card-head' }, h('h2', { class: 'pill-title' }, 'Le plan du jour'), h('a', { class: 'btn btn-small', href: `#/cahier?d=${today}` }, 'Cahier journal')),
       !plan.school.ok ? h('p', { class: 'muted' }, plan.school.reason) : !plan.myDay ? h('p', { class: 'muted' }, `Jour de classe de ${cls.binome?.name || 'la binôme'}.`) : null,
       // Pas de classe (ou jour de la binôme) : aller directement au prochain jour où je suis en classe.
@@ -117,7 +119,7 @@ export function render({ rerender } = {}) {
   if (cls) {
     const halves = V.HALVES.map(([k, l]) => { const a = V.attendanceOf(cls.id, today, k); return { k, l, a, absents: a ? Object.values(a.marks || {}).filter(m => m.status && m.status !== 'présent').length : 0 }; });
     const svc = V.services().map(sv => ({ sv, n: V.serviceDay(cls, today, sv).filter(r => r.expected).length })).filter(x => x.n);
-    cards.unshift(h('section', { class: 'card', 'data-testid': 'today-class' }, h('h2', {}, 'En classe'),
+    top.unshift(h('section', { class: 'card', 'data-testid': 'today-class' }, h('h2', {}, 'En classe'),
       h('div', { class: 'row' }, halves.map(x => h('a', { class: `btn ${x.a?.validated ? '' : 'btn-primary'}`, href: `#/appel?d=${today}&h=${encodeURIComponent(x.k)}` }, `Appel ${x.l.toLowerCase()}`, x.a?.validated ? badge(`validé · ${x.absents} absent(s) ou retard(s)`, 'ok') : x.a ? badge('en cours', 'warn') : null))),
       svc.length ? h('p', { class: 'small' }, svc.map(x => `${x.sv} : ${x.n}`).join(' · ')) : null,
       (() => { const dl = declosOn(cls, today); return dl.length ? h('p', { class: 'small', 'data-testid': 'today-declo' }, h('strong', {}, 'Décloisonnement : '), dl.map(x => `${x.start}–${x.end} ${x.subject}${x.otherClass ? ' avec ' + x.otherClass : ''}`).join(' · ')) : null; })(),
@@ -133,7 +135,7 @@ export function render({ rerender } = {}) {
     const first = timed[0]?.start, last = timed.at(-1)?.end;
     if (plan.school.ok && plan.myDay && first && hm >= model.hhmm(model.minutes(first) - 45) && hm < last && (current || next)) {
       const line = (e, l) => e ? h('li', {}, h('strong', {}, `${l} · ${e.start}–${e.end} `), e.session ? h('a', { href: `#/seance/${e.session.id}` }, e.title) : e.title) : null;
-      cards.unshift(h('section', { class: 'card now-card', 'data-testid': 'today-now' }, h('div', { class: 'card-head' }, h('h2', {}, 'Maintenant'), h('a', { class: 'btn btn-small btn-primary', href: '#/enclasse' }, 'Mode en classe')),
+      top.unshift(h('section', { class: 'card now-card', 'data-testid': 'today-now' }, h('div', { class: 'card-head' }, h('h2', {}, 'Maintenant'), h('a', { class: 'btn btn-small btn-primary', href: '#/enclasse' }, 'Mode en classe')),
         h('ul', { class: 'plain' }, line(current, 'En cours'), line(next, 'Ensuite'))));
     } else if (last && hm >= last) {
       const undone = timed.filter(e => e.status === 'prévue' && (e.session || e.kind === 'occ')).length;
@@ -141,7 +143,7 @@ export function render({ rerender } = {}) {
       const tp = PL.dayPlan(cls, tm);
       const empty = tp.entries.filter(e => e.kind === 'slot' && !e.sessionId).length;
       const mats = PL.materials(cls, [tm]).filter(r => r.kind !== 'copie' || r.status === 'à faire');
-      cards.unshift(h('section', { class: 'card', 'data-testid': 'today-tomorrow' }, h('div', { class: 'card-head' }, h('h2', {}, `Pour ${tm === model.addDays(today, 1) ? 'demain' : model.frDate(tm, { weekday: 'long', day: 'numeric' })}`), h('a', { class: 'btn btn-small', href: `#/cahier?d=${tm}` }, 'Cahier journal')),
+      top.unshift(h('section', { class: 'card', 'data-testid': 'today-tomorrow' }, h('div', { class: 'card-head' }, h('h2', {}, `Pour ${tm === model.addDays(today, 1) ? 'demain' : model.frDate(tm, { weekday: 'long', day: 'numeric' })}`), h('a', { class: 'btn btn-small', href: `#/cahier?d=${tm}` }, 'Cahier journal')),
         h('ul', { class: 'plain small' },
           undone ? h('li', {}, `${undone} séance(s) d’aujourd’hui sans bilan (faite, partielle, reportée) : `, h('a', { href: `#/cahier?d=${today}` }, 'compléter')) : h('li', {}, '✓ Journée d’aujourd’hui complétée.'),
           h('li', {}, `${tp.entries.length} activité(s) prévue(s)${empty ? `, dont ${empty} créneau(x) sans fiche` : ''}.`),
@@ -156,6 +158,6 @@ export function render({ rerender } = {}) {
     pageHeader(model.frDate(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(/^./, c => c.toUpperCase()),
       { favKey: 'aujourdhui/journee', subtitle: `${s.userName ? `Bonjour ${s.userName} · ` : ''}${y ? `${y.label} · ` : ''}${situation}${noSchool ? ` · ${noSchool.label}` : ''}` }),
     subTabs(),
-    espace({ cls, planCard, rerender }),
+    espace({ cls, planCard, rerender, top: top.length ? h('div', { class: 'dash dash-top', 'data-testid': 'today-top' }, top) : null }),
     h('div', { class: 'dash' }, cards));
 }

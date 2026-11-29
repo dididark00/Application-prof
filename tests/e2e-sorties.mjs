@@ -209,7 +209,7 @@ await test('Vider une semaine du cahier journal (faites gardées), annulable', a
 
 await test('Mon espace : à faire aujourd’hui, important, matériel, notes, semaine, plan du jour', async () => {
   await go('#/aujourdhui');
-  for (const t of ['espace-banner', 'espace-todo', 'espace-materiel', 'espace-notes-card', 'espace-week', 'today-plan']) assert(await page.getByTestId(t).count() === 1, `bloc ${t}`);
+  for (const t of ['espace-banner', 'espace-todo', 'espace-materiel', 'espace-notes-card', 'espace-week', 'moments']) assert(await page.getByTestId(t).count() === 1, `bloc ${t}`);
   await page.getByTestId('espace-add').fill('Préparer la séance d’art (exemple)'); await page.getByTestId('espace-add').press('Enter'); await page.waitForTimeout(300);
   assert((await page.getByTestId('espace-todo').innerText()).includes('Préparer la séance d’art (exemple)'), 'tâche ajoutée pour aujourd’hui');
   await page.getByTestId('espace-todo').getByTestId('task-card').filter({ hasText: 'séance d’art' }).locator('input[type=checkbox]').click(); await page.waitForTimeout(300);

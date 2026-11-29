@@ -89,7 +89,7 @@ function renderTopbar() {
     onchange: (e) => store.setSettings({ currentClassId: e.target.value || null }) },
     classes.length ? classes.map(c => h('option', { value: c.id, selected: c.id === s.currentClassId }, c.name + (c.demo && !/démo/i.test(c.name) ? ' · démo' : ''))) : h('option', { value: '' }, 'Aucune classe'));
 
-  const searchInput = h('input', { type: 'search', name: 'q', placeholder: 'Rechercher…', 'aria-label': 'Recherche globale', value: parseHash().name === 'recherche' ? (parseHash().query.q || '') : '' });
+  const searchInput = h('input', { type: 'search', name: 'q', placeholder: 'Rechercher une page, un élève, une séance…', 'aria-label': 'Recherche globale', value: parseHash().name === 'recherche' ? (parseHash().query.q || '') : '' });
   const searchForm = h('form', { class: 'search-form', role: 'search', onsubmit: (e) => { e.preventDefault(); navigate(`#/recherche?q=${encodeURIComponent(searchInput.value.trim())}`); } },
     icon('search', 16), searchInput);
 

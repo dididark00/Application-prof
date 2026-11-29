@@ -97,7 +97,7 @@ function moments(cls, today) {
       h('a', { class: 'moment-row', href: `#/cahier?d=${today}` }, h('span', { class: 'moment-title' }, h('strong', {}, 'Bilan du jour'), h('small', {}, 'deux lignes au cahier journal')))]));
 }
 
-export function espace({ cls, planCard, rerender }) {
+export function espace({ cls, planCard, rerender, top = null }) {
   const s = store.getSettings();
   const today = model.todayIso();
   const open = store.all('task').filter(t => !t.done);
@@ -127,6 +127,7 @@ export function espace({ cls, planCard, rerender }) {
     planCard);
   return h('div', { class: 'espace' },
     h('div', { class: 'dash-banner', 'data-testid': 'espace-banner' }, h('span', {}, (s.dashTitle || 'Mon espace enseignante').toUpperCase())),
+    top,
     cls ? moments(cls, today) : null,
     h('div', { class: 'espace-grid' }, left, right));
 }

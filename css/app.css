@@ -1739,3 +1739,10 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
 /* ───── Ergonomie : sur grand écran, le menu de gauche suffit (pas d'onglets en double) ; téléphone allégé ───── */
 @media (min-width: 901px) { .rub-tabs { display: none !important; } }
 @media (max-width: 900px) { .hide-mobile { display: none !important; } .selectors:has(.hide-mobile) .sel:not(.hide-mobile) { flex: 1; width: 100%; } }
+
+/* ───── Aujourd'hui : bandeau discret, l'essentiel en haut ───── */
+.dash-banner { padding: 10px 18px !important; margin: 0 0 12px !important; text-align: left !important; border-radius: 14px !important; }
+.dash-banner span { font-size: clamp(.95rem, 1.6vw, 1.15rem) !important; letter-spacing: .08em !important; }
+[data-theme="lavande"] .dash-banner { box-shadow: 0 1px 2px rgba(60,40,110,.06), 0 6px 16px rgba(106,79,196,.12), inset 0 1px 0 rgba(255,255,255,.8) !important; }
+.dash-top { margin: 0 0 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.dash .av-sugg li { flex-direction: column; align-items: flex-start; gap: 6px; }

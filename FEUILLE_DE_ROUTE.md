@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (252) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 263 entrées.
+Légende : ✅ Réalisé (253) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 264 entrées.
 
 ## Étape 1 — Socle
 
@@ -291,3 +291,4 @@ Légende : ✅ Réalisé (252) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §5 Préparation | Programmations proposées pour toutes les disciplines et tous les niveaux du cycle 2, selon le programme en vigueur cette année : CP (nouveaux programmes 2026 : histoire-géographie, sciences, EPS, langues vivantes), CE1 et CE2 (Questionner le monde, EPS et langues vivantes de 2020), français, mathématiques, EMC, arts plastiques et éducation musicale ; repères officiels cités quand le programme situe la notion, sinon proposition ; tous les objectifs reliés au référentiel | Générées par tools/prog-gen.mjs à partir des référentiels |
 | ✅ | §5 Préparation | Programmations proposées aussi pour la maternelle (six domaines, TPS à GS, programme 2025) et le cycle 3 (CM1 : programmes 2025-2026 ; CM2 : français et maths 2025, autres disciplines 2020 ou 2023) ; type de classe ULIS, SEGPA, UPE2A ou autre dispositif : les niveaux deviennent des niveaux de référence, une proposition par niveau, rappel du PPS | Programmes de 6e et du cycle 4 non inclus |
 | ✅ | §2 Ergonomie | Revue d’ergonomie : sur grand écran, plus d’onglets en double avec le menu de gauche (ils restent sur tablette et téléphone) ; sur téléphone, le choix de l’année n’apparaît que s’il y a plusieurs années ; « démo » plus répété dans le nom de classe ; jour sans classe : bouton « Préparer lundi… » vers le prochain jour de classe ; « Version vierge » rangée dans la fenêtre d’impression de la fiche ; deux pages de dossiers aux noms distincts |  |
+| ✅ | §2 Ergonomie | Aujourd’hui réorganisé : bandeau d’accueil discret ; « Maintenant » (ou « Pour demain ») et « En classe » (appel, cantine, projection, timer, mode en classe) tout en haut ; plus de « plan du jour » en double avec la colonne « Pendant » les jours de classe ; suggestions lisibles ; recherche « une page, un élève, une séance… » |  |

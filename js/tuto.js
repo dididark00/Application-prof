@@ -4,7 +4,7 @@ import { h } from './ui.js';
 
 /** Astuce par page : [titre, lignes]. */
 export const TIPS = {
-  aujourdhui: ['Votre page d’accueil', ['« À faire aujourd’hui » : tapez une tâche puis Entrée. Cochez-la quand c’est fait.', 'À droite, la semaine (tâches et rendez-vous, « + » pour ajouter) et le plan du jour.', 'Pendant la classe, la carte « Maintenant » et le bouton « Mode en classe » ; le soir, « Pour demain ».']],
+  aujourdhui: ['Votre page d’accueil', ['« À faire aujourd’hui » : tapez une tâche puis Entrée. Cochez-la quand c’est fait.', 'En haut, « Maintenant » et « En classe » (appel, projection, timer) ; puis la journée en trois colonnes : avant, pendant, après.', 'Pendant la classe, la carte « Maintenant » et le bouton « Mode en classe » ; le soir, « Pour demain ».']],
   enclasse: ['Mode en classe', ['Gros boutons pour la tablette ou le téléphone : appel, timer, projeter.', 'Pour noter au carnet : touchez un prénom, puis le motif. C’est tout.']],
   taches: ['Mes tâches', ['Calendrier de la semaine, Liste ou Archives ; deux listes : « À faire » et « À imprimer ».', 'Dans une tâche : durée estimée, priorité, « important » (remonte sur Aujourd’hui).']],
   appel: ['Appel', ['Touchez un élève pour changer son statut (présent, absent, retard).', 'Validez l’appel : il alimente le registre, la cantine et le radar.']],
@@ -35,7 +35,7 @@ export const TIPS = {
 
 /** Visite guidée : les grandes étapes, une page à la fois. */
 export const TOUR = [
-  ['#/aujourdhui', 'Bienvenue', 'Voici votre espace : à faire aujourd’hui, important, matériel à préparer, notes, la semaine et le plan du jour.'],
+  ['#/aujourdhui', 'Bienvenue', 'Voici votre espace : en haut ce qui se passe maintenant et l’appel, puis la journée (avant, pendant, après), vos tâches, le matériel, les notes et la semaine.'],
   ['#/reglages/classes', 'Votre classe', 'Commencez par l’année, la classe (niveaux, jours, binôme) et les élèves. Les données de démonstration s’enlèvent dans Réglages.'],
   ['#/edt', 'L’emploi du temps', 'Créez-le ou importez-le. Il donne les créneaux du cahier journal, période par période.'],
   ['#/importer', 'Importer vos documents', 'Programmation, progression, séquences et séances, emploi du temps : depuis un tableur, sans tout ressaisir.'],
