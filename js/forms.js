@@ -11,10 +11,12 @@ function autoGrow(ta) { ta.style.height = 'auto'; ta.style.height = `${Math.min(
 /** Propositions cliquables sous un champ texte (ex. domaines d'une discipline). Écrire autre chose reste possible. */
 export function suggestChips(input, list, onPick = null) {
   const box = h('div', { class: 'suggest-chips', 'data-testid': 'suggest-chips' });
-  const draw = (xs) => { box.replaceChildren(...xs.map(v => h('button', { type: 'button', class: `chip ${input.value === v ? 'on' : ''}`, onclick: () => {
+  const draw = (xs) => { box.replaceChildren(...xs.map(v => h('button', { type: 'button', class: `chip ${input.value === v ? 'on' : ''}`, onmousedown: (e) => e.preventDefault(), onclick: () => {
     input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); onPick ? onPick(v) : input.dispatchEvent(new Event('change', { bubbles: true })); draw(xs);
   } }, v))); box.hidden = !xs.length; };
   draw(list || []);
+  // Champ déjà rempli : les suggestions se replient et reviennent quand on clique dans le champ.
+  const fill = () => box.classList.toggle('filled', !!input.value); fill(); input.addEventListener('input', fill); input.addEventListener('change', fill);
   box.update = draw;
   return box;
 }

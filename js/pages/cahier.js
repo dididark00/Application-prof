@@ -69,7 +69,7 @@ function dayView(cls, date, nav) {
         h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'add-activity', onclick: () => activityDialog(cls, null, date) }, icon('plus', 16), 'Activité'),
         h('button', { class: 'btn', type: 'button', 'data-testid': 'print-day', onclick: () => printDayAsk(cls, date, plan) }, icon('print', 16), 'Imprimer'),
         journalMore(cls, date)] }),
-    subTabs(), nav, h('div', { class: 'row wrap cj-tools' }, detailToggle(), layoutToggle(), offToggle(plan), progressOf(cls, plan)),
+    subTabs(), h('div', { class: 'cj-toolbar', 'data-testid': 'cj-toolbar' }, nav, h('div', { class: 'row wrap cj-tools' }, detailToggle(), layoutToggle(), offToggle(plan), progressOf(cls, plan))),
     prepareBanner(cls, date),
     !plan.school.ok ? h('p', { class: 'banner' }, plan.school.reason) : null,
     plan.school.ok && !plan.myDay ? h('p', { class: 'banner info' }, `Jour de classe de ${cls.binome?.name || 'la binôme'}.`) : null,

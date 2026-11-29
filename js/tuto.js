@@ -54,14 +54,19 @@ const tipsOn = () => store.getSettings().tips !== false;
 const dismissed = () => new Set(store.getSettings().tipsDismissed || []);
 
 /** Carte d'astuce pour la page (null si désactivé ou déjà vu). */
-export function tipFor(route) {
+// Une astuce s'affiche d'elle-même la première fois seulement ; ensuite elle reste rangée derrière l'ampoule du titre.
+const seen = () => new Set(store.getSettings().tipsSeen || []);
+export const hasTip = (route) => !!TIPS[route] && tipsOn();
+export function tipAuto(route) { return hasTip(route) && !dismissed().has(route) && !seen().has(route) && tourStep() == null; }
+export function markSeen(route) { if (!seen().has(route)) store.setSettings({ tipsSeen: [...seen(), route] }); }
+export function tipFor(route, { force = false } = {}) {
   const t = TIPS[route];
-  if (!t || !tipsOn() || dismissed().has(route) || tourStep() != null) return null;
+  if (!t || !tipsOn() || (!force && dismissed().has(route)) || tourStep() != null) return null;
   return h('aside', { class: 'tip-card', 'data-testid': 'tip-card', role: 'note' },
     h('strong', {}, `💡 ${t[0]}`), h('ul', {}, t[1].map(x => h('li', {}, x))),
     h('div', { class: 'row' },
-      h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'tip-ok', onclick: () => store.setSettings({ tipsDismissed: [...dismissed(), route] }) }, 'Compris'),
-      h('button', { class: 'btn btn-small btn-link', type: 'button', 'data-testid': 'tip-off', onclick: () => store.setSettings({ tips: false }) }, 'Ne plus afficher les astuces'),
+      h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'tip-ok', onclick: (e) => { e.currentTarget.closest('.tip-card')?.remove(); window.dispatchEvent(new Event('classeur-tip-closed')); store.setSettings({ tipsDismissed: [...dismissed(), route] }); } }, 'Compris'),
+      h('button', { class: 'btn btn-small btn-link', type: 'button', 'data-testid': 'tip-off', onclick: () => { window.dispatchEvent(new Event('classeur-tip-closed')); store.setSettings({ tips: false }); } }, 'Ne plus afficher les astuces'),
       h('button', { class: 'btn btn-small btn-link', type: 'button', onclick: () => startTour() }, 'Visite guidée')));
 }
 

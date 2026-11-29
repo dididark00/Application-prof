@@ -145,7 +145,7 @@ await test('Programmation → progression : statut de notion déduit, suggestion
 
 await test('Lier / dupliquer : la copie d’une fiche est indépendante', async () => {
   await go(`#/seance/${ids.s1}`);
-  await page.getByTestId('duplicate-session').click(); await page.waitForTimeout(300);
+  await page.getByTestId('session-more').click(); await page.getByTestId('duplicate-session').click(); await page.waitForTimeout(300);
   const copyId = await S(`return store.all('session').find(s => s.copiedFrom === a).id`, ids.s1);
   await S(`await store.update(a, { objective: 'Objectif de la copie' })`, copyId);
   assert((await S(`return store.get(a).objective`, ids.s1)) !== 'Objectif de la copie', 'l’original a changé');

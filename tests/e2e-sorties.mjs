@@ -235,11 +235,17 @@ await test('Mes tâches : durée, priorité, important, liste « À imprimer »,
 });
 
 await test('Tutoriel : astuce par page désactivable, visite guidée', async () => {
-  await S(`await store.setSettings({ tips: true, tipsDismissed: [] });`);
+  await S(`await store.setSettings({ tips: true, tipsDismissed: [], tipsSeen: [] });`);
   await go('#/cahier');
   assert((await page.getByTestId('tip-card').innerText()).includes('Préparer la semaine'), 'astuce du cahier journal');
   await page.getByTestId('tip-ok').click(); await page.waitForTimeout(250);
   eq(await page.getByTestId('tip-card').count(), 0, 'masquée pour cette page');
+  await page.getByTestId('tip-bulb').click(); await page.waitForTimeout(150);
+  eq(await page.getByTestId('tip-card').count(), 1, 'l’ampoule du titre la ressort');
+  await go('#/edt'); await page.waitForTimeout(150); const firstEdt = await page.getByTestId('tip-card').count();
+  await go('#/agenda'); await go('#/edt'); await page.waitForTimeout(150);
+  eq(firstEdt, 1, 'astuce affichée à la première visite'); eq(await page.getByTestId('tip-card').count(), 0, 'pas à la visite suivante');
+  assert(await page.getByTestId('tip-bulb').count() === 1, 'ampoule disponible');
   await go('#/sorties'); assert(await page.getByTestId('tip-card').count() === 1, 'astuce sur une autre page');
   await page.getByTestId('tip-off').click(); await page.waitForTimeout(250);
   await go('#/edt'); eq(await page.getByTestId('tip-card').count(), 0, 'astuces désactivées');

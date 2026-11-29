@@ -1216,7 +1216,7 @@ await test('Disciplines et domaines : compléter avec le cycle 2 (programmes 202
   const sid = await S(`const s = store.all('session').find(x => x.classId === model.currentClass().id && !x.deletedAt); await store.update(s.id, { subject: 'Histoire-géographie' }, 'essai'); return s.id;`);
   await go(`#/seance/${sid}`); await page.waitForTimeout(400);
   const chips = page.locator('.suggest-field', { has: page.getByTestId('f-subdomain') }).getByTestId('suggest-chips');
-  await chips.locator('button', { hasText: 'Géographie' }).click(); await page.waitForTimeout(300);
+  await page.getByTestId('f-subdomain').click(); await chips.locator('button', { hasText: 'Géographie' }).click(); await page.waitForTimeout(300);
   eq(await S(`return store.get(a).subdomain;`, sid), 'Géographie', 'sous-domaine choisi en un clic dans la fiche');
   await S(`await store.setSettings({ subjects: a.s, subjectDomains: a.d });`, saved);
 });

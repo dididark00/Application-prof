@@ -167,6 +167,8 @@ const ROUTES = {
 };
 
 let rendering = false;
+let tipOpen = null; // page dont l'astuce est ouverte
+window.addEventListener('classeur-tip-closed', () => { tipOpen = null; });
 let pending = false;
 // Pages les plus ouvertes sur cet appareil (raccourcis du menu « Plus ») : simple confort, jamais indispensable.
 function countVisit(name) {
@@ -187,8 +189,14 @@ export async function render() {
     const node = await page.render({ params: route.params, query: route.query, navigate, rerender: render });
     main.append(node);
     // Astuce de la page (désactivable) et visite guidée en cours.
-    const tip = Tuto.tipFor(route.name === 'reglages' ? 'reglages' : route.name);
-    if (tip) { const anchor = node.querySelector?.('.subtabs') || node.querySelector?.('.page-head'); if (anchor) anchor.after(tip); else node.prepend?.(tip); }
+    // Première visite : l'astuce s'affiche (et reste tant qu'on est sur la page) ; ensuite, l'ampoule 💡 du titre la ressort.
+    const tipRoute = route.name === 'reglages' ? 'reglages' : route.name;
+    const placeTip = (tip) => { const anchor = [...node.querySelectorAll?.('.subtabs') || []].filter(x => x.offsetParent !== null).at(-1) || node.querySelector?.('.page-head'); if (anchor) anchor.after(tip); else node.prepend?.(tip); };
+    if (!sameRoute) tipOpen = Tuto.tipAuto(tipRoute) ? tipRoute : null;
+    if (tipOpen === tipRoute) { const tip = Tuto.tipFor(tipRoute, { force: true }); if (tip) { placeTip(tip); Tuto.markSeen(tipRoute); } }
+    const h1 = node.querySelector?.('.page-head h1');
+    if (h1 && Tuto.hasTip(tipRoute) && !node.querySelector('.tip-card')) h1.append(h('button', { type: 'button', class: 'tip-bulb', title: 'Astuces de la page', 'aria-label': 'Afficher les astuces de la page', 'data-testid': 'tip-bulb',
+      onclick: (e) => { e.currentTarget.remove(); tipOpen = tipRoute; const tip = Tuto.tipFor(tipRoute, { force: true }); if (tip) placeTip(tip); } }, '💡'));
     Tuto.mountTour();
     if (!sameRoute) countVisit(route.name);
     main.dataset.route = location.hash;
