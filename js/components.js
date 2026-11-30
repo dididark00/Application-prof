@@ -1,7 +1,7 @@
 import * as store from './store.js';
 import * as model from './model.js';
 import { h, icon, toast } from './ui.js';
-import { visibleRubriques, subHref, currentLocation, groupsOf } from './router.js';
+import { visibleRubriques, subHref, currentLocation, groupsOf, KANJI } from './router.js';
 
 /** En-tête de page avec étoile de favori et actions. */
 export function pageHeader(title, { subtitle, favKey, actions = [] } = {}) {
@@ -17,8 +17,11 @@ export function pageHeader(title, { subtitle, favKey, actions = [] } = {}) {
         toast(on ? 'Retiré des favoris' : 'Ajouté aux favoris');
       } }, icon('star', 18));
   }
+  // Petite ligne au-dessus du titre : la rubrique (et son kanji), comme sur les intercalaires du classeur.
+  const loc = currentLocation(); const rub = visibleRubriques().find(r => r.id === loc.rub);
+  const kicker = rub ? h('span', { class: 'page-kicker', 'data-rub': rub.id }, KANJI[rub.id] ? h('span', { lang: 'ja', class: 'kicker-kanji', 'aria-hidden': 'true' }, `${KANJI[rub.id]} · `) : null, rub.titre) : null;
   return h('header', { class: 'page-head' },
-    h('div', { class: 'page-title' }, h('h1', {}, title, star), subtitle ? h('p', { class: 'muted' }, subtitle) : null),
+    h('div', { class: 'page-title' }, kicker, h('h1', {}, title, star), subtitle ? h('p', { class: 'muted' }, subtitle) : null),
     actions.length ? h('div', { class: 'page-actions' }, actions) : null);
 }
 
@@ -29,10 +32,10 @@ export function subTabs() {
   if (!rub || rub.sous.length < 2) return null;
   const tab = (s) => h('a', { href: subHref(rub, s), class: `${loc.sub === s.id ? 'active' : ''} ${s.route ? '' : 'later'}`, 'aria-current': loc.sub === s.id ? 'page' : null }, s.titre);
   const groups = groupsOf(rub);
-  if (groups.length < 2) return h('nav', { class: 'subtabs rub-tabs', 'aria-label': rub.titre }, rub.sous.map(tab));
+  if (groups.length < 2) return h('nav', { class: 'subtabs rub-tabs', 'data-rub': rub.id, 'aria-label': rub.titre }, rub.sous.map(tab));
   // Rubrique chargée : les groupes en premier niveau, puis les pages du groupe affiché.
   const cur = groups.find(g => g.sous.some(s => s.id === loc.sub)) || groups[0];
-  return h('div', { class: 'subtabs-wrap rub-tabs' },
+  return h('div', { class: 'subtabs-wrap rub-tabs', 'data-rub': rub.id },
     h('nav', { class: 'subtabs subtabs-groups', 'aria-label': `${rub.titre} : groupes`, 'data-testid': 'subtabs-groups' },
       groups.map(g => h('a', { href: subHref(rub, g.sous.find(s => s.route) || g.sous[0]), class: g === cur ? 'active' : '', 'aria-current': g === cur ? 'true' : null }, g.name))),
     cur.sous.length > 1 ? h('nav', { class: 'subtabs', 'aria-label': cur.name }, cur.sous.map(tab)) : null);

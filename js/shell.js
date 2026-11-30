@@ -3,12 +3,11 @@ import * as store from './store.js';
 import * as model from './model.js';
 import { h, icon, toast } from './ui.js';
 import * as T from './timer.js';
-import { visibleRubriques, subHref, currentLocation, parseHash, allPages, navigate, groupsOf } from './router.js';
+import { visibleRubriques, subHref, currentLocation, parseHash, allPages, navigate, groupsOf, KANJI } from './router.js';
 
 let opts = {};
 
 // Petits kanji du menu, affichés seulement avec les ambiances japonaises (sakura, Kyoto, Kanagawa) : décoratifs, lus comme du texte caché.
-const KANJI = { aujourdhui: '今日', preparer: '準備', planifier: '計画', classe: '学級', familles: '家族', organisation: '整理', reglages: '設定' };
 
 export function renderShell(o) {
   opts = o;

@@ -79,7 +79,8 @@ function dayView(cls, date, nav) {
       h('ul', {}, plan.warnings.map(w => h('li', {}, w.message, ' ',
         [w.a, w.b].filter(x => x.kind !== 'event' && x.status === 'prévue').map(x => h('button', { class: 'btn btn-small btn-wrap', type: 'button', 'data-testid': 'propose-postpone', onclick: () => postponeDialog(cls, x) }, `Reporter « ${x.title} »`))))),
       h('p', { class: 'muted small' }, 'Rien n’est déplacé automatiquement : choisissez ce que vous reportez.')) : null,
-    vplan.entries.length && split() ? splitView(cls, date, vplan, inConflict)
+    vplan.entries.length && layoutPref() === 'tableau' ? tableView(cls, date, vplan, inConflict)
+    : vplan.entries.length && split() ? splitView(cls, date, vplan, inConflict)
     : vplan.entries.length ? (multi ? parallel(cls, vplan, inConflict) : PL.otherGroups(cls, vplan.entries).length ? sideBySide(cls, vplan, inConflict) : h('div', { class: 'stack', 'data-testid': 'day-entries' }, vplan.entries.map(e => entryCard(cls, e, inConflict))))
     : plan.entries.length ? h('p', { class: 'muted' }, 'Toutes les activités du jour sont annulées ou reportées (masquées).')
       : emptyState(plan.school.ok ? 'Aucun créneau ce jour' : 'Pas de classe', plan.school.ok ? 'Créez l’emploi du temps (Planifier › Emploi du temps) ou ajoutez une activité ponctuelle.' : ''),
@@ -203,15 +204,43 @@ function draggable(card, cls, e, all) {
   card.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && armed) end(ev, true); });
 }
 
+// ───────── Tableau : une ligne par moment — heure, séance et objectif, état, bilan (saisi directement dans la ligne)
+function tableView(cls, date, plan, inConflict) {
+  const today = model.todayIso();
+  const rows = plan.entries.map(e => {
+    const s = e.session ? store.get(e.session.id) || e.session : null;
+    const occ = e.occ || {};
+    const done = e.status === 'faite' || e.status === 'partielle';
+    const off = e.status === 'annulée' || e.status === 'reportée';
+    const canBilan = e.kind !== 'event' && !off && (s || e.kind === 'occ' || e.date <= today);
+    return h('tr', { class: `cjt-row${done ? ' done' : ''}${off ? ' off' : ''}${inConflict.has(e.key) ? ' conflict' : ''}`, 'data-testid': 'cjt-row', 'data-key': e.key },
+      h('td', { class: 'cjt-bar' }, h('span', { style: { background: model.subjectColor(e.subject) } })),
+      h('td', { class: 'cjt-time' }, e.allDay ? 'Journée' : `${e.start || ''}${e.end ? `–${e.end}` : ''}`),
+      h('td', { class: 'cjt-what' },
+        s ? h('a', { href: `#/seance/${s.id}`, class: 'cjt-title' }, e.title) : h('strong', { class: 'cjt-title' }, e.title),
+        h('span', { class: 'small muted' }, [e.subject, s?.objective].filter(Boolean).join(' · ') || (e.kind === 'event' ? 'Événement' : ''))),
+      h('td', { class: 'cjt-state' }, e.kind === 'event' ? null : off ? h('span', { class: 'tag' }, e.status)
+        : h('button', { type: 'button', class: `btn btn-small${done ? ' btn-ok' : ''}`, 'data-testid': 'cjt-done', 'aria-pressed': done ? 'true' : 'false',
+          onclick: async () => { await PL.setStatus(e, cls, done ? 'prévue' : 'faite'); } }, done ? '✓ Faite' : 'Faite ?')),
+      h('td', { class: 'cjt-bilan' }, canBilan ? bound({ label: `Bilan — ${e.title}`, value: occ.note, placeholder: done ? 'Écrire le bilan…' : 'Bilan (après la séance)', testid: 'cjt-bilan', compact: true,
+        onSave: (v) => PL.patchEntry(e, cls, { note: v }, `Bilan du ${model.frShort(e.date)}`, { quiet: e.kind === 'occ' }) }) : null));
+  });
+  return h('div', { class: 'card cjt-card', 'data-testid': 'day-entries' },
+    h('table', { class: 'cjt', 'data-testid': 'cj-table' },
+      h('thead', {}, h('tr', {}, h('th', { 'aria-label': 'Matière' }), h('th', {}, 'Heure'), h('th', {}, 'Séance et objectif'), h('th', {}, 'État'), h('th', {}, 'Bilan'))),
+      h('tbody', {}, rows)),
+    h('p', { class: 'small muted' }, 'Pour tout modifier (déroulé, report, devoirs…), passez en « Deux panneaux » ou ouvrez la fiche de séance.'));
+}
+
 // ───────── Deux panneaux : la journée à gauche, l'activité choisie à droite (écran large)
 const LAYOUT_KEY = 'classeur.cahier.layout';
-const layoutPref = () => { try { return localStorage.getItem(LAYOUT_KEY) === 'liste' ? 'liste' : 'panneaux'; } catch { return 'panneaux'; } };
+const layoutPref = () => { try { const v = localStorage.getItem(LAYOUT_KEY); return v === 'liste' || v === 'tableau' ? v : 'panneaux'; } catch { return 'panneaux'; } };
 const split = () => layoutPref() === 'panneaux' && (typeof window === 'undefined' || window.innerWidth >= 1000);
 let selected = { date: null, key: null };
 
 function layoutToggle() {
   const on = layoutPref();
-  return h('div', { class: 'seg seg-inline cj-layout', role: 'group', 'aria-label': 'Disposition' }, [['panneaux', 'Deux panneaux'], ['liste', 'Liste complète']].map(([v, l]) =>
+  return h('div', { class: 'seg seg-inline cj-layout', role: 'group', 'aria-label': 'Disposition' }, [['panneaux', 'Deux panneaux'], ['tableau', 'Tableau'], ['liste', 'Liste complète']].map(([v, l]) =>
     h('button', { type: 'button', class: on === v ? 'on' : '', 'data-testid': `layout-${v}`, onclick: () => { try { localStorage.setItem(LAYOUT_KEY, v); } catch { /* préférence non conservée */ } rerender(); } }, l)));
 }
 

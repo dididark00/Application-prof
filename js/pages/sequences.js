@@ -41,9 +41,14 @@ function list() {
     seqs.length ? h('div', { class: 'dash' }, seqs.map(s => {
       const ses = P.sessionsOfSequence(s.id);
       const prog = P.journalProgress(ses.map(x => x.id));
-      return h('a', { class: 'card card-link', href: `#/sequence/${s.id}` },
+      const pct = ses.length ? Math.round(prog.done / ses.length * 100) : 0;
+      return h('a', { class: 'card card-link seq-card', href: `#/sequence/${s.id}`, 'data-testid': 'seq-card', style: { borderTopColor: model.subjectColor(s.subject) } },
+        h('div', { class: 'seq-card-top' }, h('span', { class: 'seq-dot', style: { background: model.subjectColor(s.subject) } }),
+          h('span', { class: 'seq-kicker' }, [s.subject, s.subdomain].filter(Boolean).join(' · ')),
+          ses.length && prog.done >= ses.length ? h('span', { class: 'tag tag-ok' }, '✓ terminée') : prog.done ? h('span', { class: 'tag tag-now' }, 'en cours') : null),
         h('h2', {}, P.sequenceTitle(s)),
         h('p', { class: 'muted' }, [s.subject, s.subdomain, model.periodLabel(year, s.periodId), (s.levels || []).join(', ')].filter(Boolean).join(' · '), ' ', ownerBadge(s.owner, cls)),
+        ses.length ? h('div', { class: 'seq-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(ses.length), 'aria-valuenow': String(prog.done), 'aria-label': 'Séances faites' }, h('span', { style: { width: `${pct}%` } })) : null,
         h('p', {}, `${ses.length} séance(s)`, ses.length ? ` · ${prog.done} faite(s) au cahier journal` : ''));
     })) : emptyState('Aucune séquence', 'Une séquence regroupe des fiches de séance numérotées, liées aux notions de la programmation.'));
 }

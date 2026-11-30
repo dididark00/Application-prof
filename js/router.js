@@ -63,3 +63,6 @@ export function consumeFlag(name) {
   try { history.replaceState(null, '', next || '#/'); } catch { /* */ }
   return true;
 }
+
+/** Petit kanji de chaque rubrique (ambiances japonaises). */
+export const KANJI = { aujourdhui: '今日', preparer: '準備', planifier: '計画', classe: '学級', familles: '家族', organisation: '整理', reglages: '設定' };

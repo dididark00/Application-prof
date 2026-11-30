@@ -208,6 +208,28 @@ await test('Aujourd’hui en trois vues : tuile « En ce moment », frise « Ma 
   eq(errs2.length, 0, errs2.join(' | '));
 });
 
+await test('Cahier journal en tableau : heure, séance et objectif, état, bilan saisi dans la ligne ; ligne de rubrique au-dessus des titres', async () => {
+  const c2 = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const p2 = await c2.newPage(); const errs2 = []; p2.on('pageerror', e => errs2.push(e.message));
+  await p2.clock.setFixedTime(new Date('2026-11-09T16:40:00'));
+  await p2.goto(BASE); await p2.waitForFunction(() => window.__classeurReady === true); await p2.waitForTimeout(300);
+  await p2.evaluate(async () => { const D = await import('./js/demo.js'); await D.loadDemo(); }); await p2.waitForTimeout(500);
+  await p2.evaluate(() => { location.hash = '#/cahier?d=2026-11-09'; }); await p2.waitForTimeout(500);
+  assert((await p2.locator('.page-kicker').first().innerText()).toLowerCase().includes('planifier'), 'rubrique au-dessus du titre');
+  await p2.getByTestId('layout-tableau').click(); await p2.waitForTimeout(400);
+  const rows = p2.getByTestId('cjt-row');
+  assert(await rows.count() >= 3, 'une ligne par moment');
+  const first = rows.first();
+  await first.getByTestId('cjt-done').click(); await p2.waitForTimeout(400);
+  assert((await p2.getByTestId('cjt-row').first().getByTestId('cjt-done').innerText()).includes('Faite'), 'cochée faite');
+  const b = p2.getByTestId('cjt-row').first().getByTestId('cjt-bilan');
+  await b.fill('Bien passé (exemple)'); await b.blur(); await p2.waitForTimeout(400);
+  await p2.reload(); await p2.waitForFunction(() => window.__classeurReady === true); await p2.waitForTimeout(500);
+  eq(await p2.getByTestId('cjt-row').first().getByTestId('cjt-bilan').inputValue(), 'Bien passé (exemple)', 'bilan gardé, tableau retenu');
+  await p2.getByTestId('cjt-row').first().getByTestId('cjt-done').click(); await p2.waitForTimeout(300);
+  await c2.close();
+  eq(errs2.length, 0, errs2.join(' | '));
+});
+
 await test('Cahier journal détaillé : programme, séquence, compétences en toutes lettres, déroulé avec consignes', async () => {
   const sid = await S(`const cls = store.all('class').find(c => c.name === 'CE2 (démo)'); await store.setSettings({ currentYearId: cls.yearId, currentClassId: cls.id });
     const seq = store.all('sequence').find(s => s.classId === cls.id && s.title.includes('10 000'));
