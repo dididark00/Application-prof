@@ -254,5 +254,104 @@
 "levels": [
 "CM2"
 ]
+},
+{
+"id": "fr2020c4",
+"title": "Français — cycle 4 (2020)",
+"subject": "Français",
+"count": 95,
+"levels": [
+"5e",
+"4e",
+"3e"
+]
+},
+{
+"id": "ma2020c4",
+"title": "Mathématiques — cycle 4 (2020)",
+"subject": "Mathématiques",
+"count": 90,
+"levels": [
+"5e",
+"4e",
+"3e"
+]
+},
+{
+"id": "hg2020c4",
+"title": "Histoire-géographie — cycle 4 (2020)",
+"subject": "Histoire-géographie",
+"count": 47,
+"levels": [
+"5e",
+"4e",
+"3e"
+]
+},
+{
+"id": "pc2020c4",
+"title": "Physique-chimie — cycle 4 (2020)",
+"subject": "Physique-chimie",
+"count": 66,
+"levels": [
+"5e",
+"4e",
+"3e"
+]
+},
+{
+"id": "svt2020c4",
+"title": "Sciences de la vie et de la Terre — cycle 4 (2020)",
+"subject": "SVT",
+"count": 50,
+"levels": [
+"5e",
+"4e",
+"3e"
+]
+},
+{
+"id": "te2020c4",
+"title": "Technologie — cycle 4 (2020)",
+"subject": "Technologie",
+"count": 72,
+"levels": [
+"5e",
+"4e",
+"3e"
+]
+},
+{
+"id": "ap2020c4",
+"title": "Arts plastiques — cycle 4 (2020)",
+"subject": "Arts plastiques",
+"count": 11,
+"levels": [
+"5e",
+"4e",
+"3e"
+]
+},
+{
+"id": "em2020c4",
+"title": "Éducation musicale — cycle 4 (2020)",
+"subject": "Éducation musicale",
+"count": 28,
+"levels": [
+"5e",
+"4e",
+"3e"
+]
+},
+{
+"id": "eps2020c4",
+"title": "EPS — cycle 4 (2020)",
+"subject": "EPS",
+"count": 17,
+"levels": [
+"5e",
+"4e",
+"3e"
+]
 }
 ]

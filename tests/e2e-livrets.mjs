@@ -1326,6 +1326,19 @@ await test('Programme importé de son PDF : nouveau / modifié / identique / ret
   eq(await S(`const m = await import('./js/model.js'); return ['6E', 'sixième', 'cm1', '5ème', 'xx'].map(m.normLevel).join(',');`), '6e,6e,CM1,5e,', 'niveaux reconnus');
 });
 
+await test('SEGPA : programmes du cycle 4 (2020) fournis pour la 4e, nouveau programme de 5e à importer depuis son PDF', async () => {
+  const prev = await S(`const m = await import('./js/model.js'); const c = m.currentClass(); const old = { levels: c.levels, dispositif: c.dispositif || '' }; await store.update(c.id, { levels: ['4e', '5e'], dispositif: 'SEGPA' }); return old;`);
+  await go('#/referentiels'); await page.waitForTimeout(300);
+  const rows = page.getByTestId('official-row');
+  const txt = (await rows.allInnerTexts()).join(' | ');
+  assert(/Programme du cycle 4 \(version consolidée 2020\)/.test(txt) && txt.includes('Physique-chimie') && txt.includes('BO n° 10 du 5 mars 2026'), `lignes du collège : ${txt.slice(0, 300)}`);
+  assert(await page.getByTestId('official-pdf').count() >= 2, 'nouveau programme de 5e : import du PDF proposé');
+  await rows.filter({ has: page.locator('strong', { hasText: /^Mathématiques$/ }) }).filter({ hasText: '2020' }).getByTestId('official-import').click(); await page.waitForTimeout(800);
+  const r = await S(`const x = store.all('referential').find(r => (r.source || '').includes('cycle 4') || (r.name || '').includes('cycle 4')); return x ? { n: x.items.length, lv: [...new Set(x.items.flatMap(i => i.levels))] } : null;`);
+  assert(r && r.n >= 50 && r.lv.includes('4e') && !r.lv.includes('CM2'), `compétences du cycle 4 importées : ${JSON.stringify(r)}`);
+  await S(`const m = await import('./js/model.js'); const c = m.currentClass(); await store.update(c.id, a);`, prev);
+});
+
 await test('Manuels : sommaire tapé (lu comme une photo), relié aux notions ; proposition de la période suivante depuis le manuel ou les programmes, modifiable, sans doublon', async () => {
   const c2 = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const p2 = await c2.newPage(); const errs2 = []; p2.on('pageerror', e => errs2.push(e.message));
   await p2.clock.setFixedTime(new Date('2026-12-10T10:00:00'));

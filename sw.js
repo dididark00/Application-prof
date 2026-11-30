@@ -1,7 +1,7 @@
 // Fichier généré par tools/build-sw.mjs — ne pas modifier à la main.
 // Met en cache l'application pour un fonctionnement hors connexion.
 // Les données ne passent jamais par ce fichier : elles restent dans IndexedDB.
-const CACHE = 'classeur-503047fdc790';
+const CACHE = 'classeur-ce566784c43b';
 const OCR_CACHE = 'ocr-tesseract-wasm-1';
 const ASSETS = [
   "./",
@@ -10,17 +10,22 @@ const ASSETS = [
   "data/maps/SOURCES.txt",
   "data/maps/france.json",
   "data/maps/monde.json",
+  "data/programmes/ap2020c4.json",
   "data/programmes/arts2020c2.json",
   "data/programmes/arts2020c3.json",
+  "data/programmes/em2020c4.json",
   "data/programmes/emc2024.json",
   "data/programmes/eps2020c2.json",
   "data/programmes/eps2020c3.json",
+  "data/programmes/eps2020c4.json",
   "data/programmes/eps2026c2.json",
   "data/programmes/eps2026c3.json",
   "data/programmes/evar2025.json",
+  "data/programmes/fr2020c4.json",
   "data/programmes/fr2024.json",
   "data/programmes/fr2025.json",
   "data/programmes/hg2020c3.json",
+  "data/programmes/hg2020c4.json",
   "data/programmes/hg2026c2.json",
   "data/programmes/hg2026c3.json",
   "data/programmes/index.json",
@@ -28,13 +33,17 @@ const ASSETS = [
   "data/programmes/lv2020c3.json",
   "data/programmes/lv2026c2.json",
   "data/programmes/lv2026c3.json",
+  "data/programmes/ma2020c4.json",
   "data/programmes/ma2024.json",
   "data/programmes/ma2025.json",
   "data/programmes/mat2026.json",
+  "data/programmes/pc2020c4.json",
   "data/programmes/qlm2020.json",
   "data/programmes/st2023.json",
   "data/programmes/st2026c2.json",
   "data/programmes/st2026c3.json",
+  "data/programmes/svt2020c4.json",
+  "data/programmes/te2020c4.json",
   "fonts/Andika-Bold.woff2",
   "fonts/Andika-Regular.woff2",
   "fonts/BarlowCondensed-Bold.woff",

@@ -139,6 +139,7 @@ function officialCard(refs) {
       h('td', { class: 'nowrap' }, r.pdf ? h('a', { class: 'btn btn-small', href: r.pdf, target: '_blank', rel: 'noopener' }, icon('download', 14), 'Texte (PDF)') : null, ' ',
         existing ? h('a', { class: 'btn btn-small', href: `#/referentiels/${existing.id}` }, 'Ouvrir le référentiel')
           : r.pack ? h('button', { class: 'btn btn-small btn-primary', type: 'button', 'data-testid': 'official-import', onclick: (e) => importOfficial(r, name, source, key, e.currentTarget) }, icon('download', 14), 'Importer les compétences')
+          : (r.note || '').includes('Importer un programme') ? h('button', { class: 'btn btn-small btn-primary', type: 'button', 'data-testid': 'official-pdf', onclick: () => importPdfDialog() }, '📄 Importer le PDF')
           : h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'official-create', onclick: () => newDialog(null, { name, publishedAt: r.t.date, levels: r.levels, source }) }, icon('plus', 14), 'Créer le référentiel')));
   }));
   return h('div', { class: 'card', 'data-testid': 'official' },
@@ -147,7 +148,7 @@ function officialCard(refs) {
       h('a', { class: 'btn btn-small', href: '#/sequences?link=1', 'data-testid': 'go-link' }, 'Relier les compétences à mes séquences'),
       mine.length ? h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: offState.all, 'data-testid': 'official-all', onchange: (e) => { offState.all = e.target.checked; rerenderRef(); } }), 'Tous les niveaux (TPS au CM2)') : null),
     h('p', { class: 'muted small' }, `${offState.all || !mine.length ? 'Tous les niveaux' : `Niveaux de la classe : ${mine.join(', ')}`}. Références relevées le ${model.frDate(PR.CHECKED_AT)} sur Éduscol (`,
-      ...[1, 2, 3].flatMap((c, i) => [i ? ', ' : '', h('a', { href: PR.EDUSCOL[c], target: '_blank', rel: 'noopener' }, `cycle ${c}`)]),
+      ...[1, 2, 3, 4].flatMap((c, i) => [i ? ', ' : '', h('a', { href: PR.EDUSCOL[c], target: '_blank', rel: 'noopener' }, `cycle ${c}`)]),
       '). Les programmes changent progressivement : vérifiez sur Éduscol en début d’année.'),
     h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('thead', {}, h('tr', {}, h('th', {}, 'Discipline / domaine'), h('th', {}, 'Niveaux'), h('th', {}, 'Texte officiel'), h('th', {}, ''))), body)),
     h('p', { class: 'muted small' }, '« Importer les compétences » crée un référentiel « à vérifier » à partir des textes officiels (extraction automatique des PDF du ministère, avec la page de chaque intitulé). Relisez-le, puis validez-le : seuls les référentiels validés sont proposés dans les fiches.'));

@@ -10,6 +10,7 @@ export const EDUSCOL = {
   1: 'https://eduscol.education.gouv.fr/4341/enseigner-au-cycle-1',
   2: 'https://eduscol.education.gouv.fr/4347/enseigner-au-cycle-2',
   3: 'https://eduscol.education.gouv.fr/4356/enseigner-au-cycle-3',
+  4: 'https://eduscol.education.gouv.fr/4362/enseigner-au-cycle-4',
 };
 
 const PDF2020_C2 = 'https://cache.media.education.gouv.fr/file/31/88/5/ensel714_annexe1_1312885.pdf';
@@ -27,6 +28,8 @@ export const TEXTS = {
   evar2025: { title: 'Programme d’éducation à la vie affective et relationnelle', bo: 'BO n° 6 du 6 février 2025', date: '2025-02-06', boUrl: 'https://www.education.gouv.fr/bo/2025/Hebdo6/MENE2503064A', pdf: 'https://www.education.gouv.fr/sites/default/files/document/Programme%20d%E2%80%99%C3%A9ducation%20%C3%A0%20la%20vie%20affective%20et%20relationnelle%20%C3%A0%20l%E2%80%99%C3%A9cole%20%C3%A9l%C3%A9mentaire-405261.pdf' },
   c2_2020: { title: 'Programme du cycle 2 (version consolidée 2020)', bo: 'BO n° 31 du 30 juillet 2020', date: '2020-07-30', boUrl: 'https://www.education.gouv.fr/bo/20/Hebdo31/MENE2018714A.htm', pdf: PDF2020_C2 },
   c3_2020: { title: 'Programme du cycle 3 (version consolidée 2020)', bo: 'BO n° 31 du 30 juillet 2020', date: '2020-07-30', boUrl: 'https://www.education.gouv.fr/bo/20/Hebdo31/MENE2018714A.htm', pdf: PDF2020_C3 },
+  c4_2020: { title: 'Programme du cycle 4 (version consolidée 2020)', bo: 'BO n° 31 du 30 juillet 2020', date: '2020-07-30', boUrl: 'https://www.education.gouv.fr/bo/20/Hebdo31/MENE2018714A.htm', pdf: null },
+  c4fm2026: { title: 'Programmes de français et de mathématiques du cycle 4 (2026)', bo: 'BO n° 10 du 5 mars 2026', date: '2026-03-05', boUrl: 'https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A' },
   sciences2023: { title: 'Programme de sciences et technologie du cycle 3 (2023)', bo: 'BO n° 25 du 22 juin 2023', date: '2023-06-22', boUrl: 'https://www.education.gouv.fr/bo/2023/Hebdo25/MENE2314101A', pdf: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%20%E2%80%93%20Programme%20de%20sciences%20et%20technologie%20du%20cycle%203-365166.pdf' },
 };
 
@@ -89,6 +92,26 @@ APPLY.CE1 = APPLY.CE2 = [
   e('Langues vivantes', 'c2_2020', null, { pack: 'lv2020c2' }), e('EPS', 'c2_2020', null, { pack: 'eps2020c2' }), e('Arts plastiques et éducation musicale', 'c2_2020', null, { pack: 'arts2020c2' }),
 ];
 APPLY.CE2 = APPLY.CE2.map(x => (x.text === 'emc2024' ? { ...x, nouveau: true } : x));
+
+// ───── Collège (classes de SEGPA). Le cycle 4 de 2020 est fourni (extrait du texte officiel, à relire) ;
+// les textes plus récents s'ajoutent depuis leur PDF (Programmes › Importer un programme).
+const IMPORT = 'à importer depuis son PDF officiel (Programmes › Importer un programme)';
+const C4 = (subject, pack) => e(subject, 'c4_2020', null, { pack });
+const C4_AUTRES = [C4('Histoire-géographie', 'hg2020c4'), C4('Physique-chimie', 'pc2020c4'), C4('Sciences de la vie et de la Terre', 'svt2020c4'), C4('Technologie', 'te2020c4'),
+  C4('Arts plastiques', 'ap2020c4'), C4('Éducation musicale', 'em2020c4'), C4('EPS', 'eps2020c4')];
+const EMC_COL = e('Enseignement moral et civique', 'emc2024', null, { note: `Programme d’EMC 2024 : intitulés du collège ${IMPORT}.` });
+APPLY['6e'] = [
+  e('Français', 'fm2025', PDF.fr_c3, { note: `Programme du cycle 3 (2025) : le Classeur fournit CM1-CM2 ; intitulés de 6e ${IMPORT}.` }),
+  e('Mathématiques', 'fm2025', PDF.ma_c3, { note: `Programme du cycle 3 (2025) : le Classeur fournit CM1-CM2 ; intitulés de 6e ${IMPORT}.` }),
+  e('Histoire-géographie, sciences et technologie, arts, EPS', 'c3_2020', null, { note: `Programme du cycle 3 (2020, sciences 2023) : intitulés de 6e ${IMPORT}.` }),
+  EMC_COL,
+];
+APPLY['5e'] = [
+  e('Français', 'c4fm2026', null, { nouveau: true, note: `Nouveau programme du cycle 4 en 5e (BO n° 10 du 5 mars 2026) : ${IMPORT}.` }),
+  e('Mathématiques', 'c4fm2026', null, { nouveau: true, note: `Nouveau programme du cycle 4 en 5e (BO n° 10 du 5 mars 2026) : ${IMPORT}.` }),
+  EMC_COL, ...C4_AUTRES,
+];
+APPLY['4e'] = APPLY['3e'] = [C4('Français', 'fr2020c4'), C4('Mathématiques', 'ma2020c4'), EMC_COL, ...C4_AUTRES];
 
 /** Compétences extraites des textes officiels (data/programmes), chargées à la demande. */
 const PACKS = {};
