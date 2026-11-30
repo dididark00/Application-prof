@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (269) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 280 entrées.
+Légende : ✅ Réalisé (270) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 281 entrées.
 
 ## Étape 1 — Socle
 
@@ -308,3 +308,4 @@ Légende : ✅ Réalisé (269) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §5 Préparation | SEGPA : programme officiel du cycle 4 (version consolidée 2020) fourni pour la 4e et la 3e en français et mathématiques, et de la 5e à la 3e en histoire-géographie, physique-chimie, SVT, technologie, arts plastiques, éducation musicale, EPS (extrait du texte, texte supprimé ignoré, intitulés à relire signalés) ; nouveau programme de 5e et textes de 6e à importer depuis leur PDF | Programmes › Programmes officiels en vigueur, pour une classe SEGPA (niveaux 6e à 3e). |
 | ✅ | §5 Préparation | Atelier de frises : 50 modèles (géométriques et calligraphiques, 5 par niveau et par type, CP à CM2, CC0), filtres (niveaux, niveau inférieur, type, gestes, palette, longueur), « Nouvelle frise » sans doublon jusqu’à épuisement, projection plein écran en deux étapes du même motif (sens du tracé, modèle colorié), impression Seyès taille réelle ou agrandie (modèle, contour, amorce puis quadrillage vierge, pointillés, motifs jamais coupés), impression ou PDF (sans SVG ni PowerPoint, inutiles), favoris, historique, lien depuis le cahier journal, rituel conseillé | Préparer › Créer › Atelier de frises. Hors ligne. PDF par la fenêtre d’impression. |
 | ✅ | §2 Ergonomie | Nouveau nom « Neko 猫 » et nouvelle mascotte (petit chat kawaii original sur fond holographique) : icône de l’application, onglet du navigateur, haut de l’appli ; données, réglages et sauvegardes inchangés | Un nom choisi dans Réglages reste prioritaire. Atelier de frises : export PDF par la fenêtre d’impression (export SVG retiré). |
+| ✅ | §2 Ergonomie | Ciel du soir derrière les pages (ambiances « Holographique · sakura » le soir et « Nuit de Kyoto ») : étoiles qui scintillent, étoiles filantes, lune et rayons, ombre de Tokyo à l’horizon, collines et brume ; reflets lumineux doux sur la tuile « En ce moment » et le bandeau du jour ; animé, fixe ou sans ciel au choix | Réglages › Général › Apparence › Ciel du soir. Dessiné sur l’appareil, jamais imprimé, fixe si l’appareil demande moins d’animations, arrêté quand l’onglet est caché. |

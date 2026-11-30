@@ -1,6 +1,7 @@
 // Thème de couleurs et mode sombre. Le choix est enregistré dans les réglages (donc dans la
 // sauvegarde) et recopié sur l'appareil pour s'appliquer dès l'ouverture, sans clignotement.
 import * as store from './store.js';
+import { sync as syncSky } from './sky.js';
 
 export const THEMES = [
   ['sakura', 'Holographique · sakura (le soir : nuit de Kyoto)', ['#fcf9ff', '#c2186b', '#d3b8ff']],
@@ -95,6 +96,7 @@ export function apply(t = current()) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#fdf8f4';
   try { localStorage.setItem(KEY, JSON.stringify({ name: t.name, mode: t.mode, custom: t.custom })); } catch { /* ignoré */ }
+  try { syncSky(); } catch { /* le ciel est un décor : jamais bloquant */ }
 }
 export async function set(patch) {
   const t = { ...current(), ...patch };
