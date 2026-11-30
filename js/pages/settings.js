@@ -99,6 +99,9 @@ function appearance() {
       custom('accent', 'Couleur principale', 'Boutons, liens, titres actifs. Assombrie automatiquement si besoin pour rester lisible.'),
       custom('menu', 'Couleur du menu actif'),
       custom('fond', 'Couleur du fond')) : h('p', { class: 'muted small' }, 'Choisissez « Mes couleurs » pour composer votre propre thème.'),
+    field('Menu', h('select', { 'data-testid': 'nav-style', onchange: (e) => store.setSettings({ navStyle: e.target.value }).then(() => toast(e.target.value === 'classique' ? 'Menu à gauche' : 'Onglets de couleur')) },
+      [['onglets', 'Onglets de couleur à droite (nouveau)'], ['classique', 'Menu à gauche (classique)']].map(([v, l]) => h('option', { value: v, selected: (store.getSettings().navStyle === 'classique' ? 'classique' : 'onglets') === v }, l))),
+      'Les onglets de couleur rangent les rubriques comme les intercalaires d’un classeur ; les pages de la rubrique s’affichent en haut de chaque page.'),
     field('Mode sombre', h('select', { 'data-testid': 'theme-mode', onchange: (e) => Theme.set({ mode: e.target.value }) }, Theme.MODES.map(([v, l]) => h('option', { value: v, selected: t.mode === v }, l))), 'Le soir, l’application passe dans la version sombre du même thème. Impressions, projection et diaporamas restent sur fond blanc.'));
 }
 

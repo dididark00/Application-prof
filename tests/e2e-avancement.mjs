@@ -44,7 +44,7 @@ await test('Page « Où j’en suis » : calendrier, disciplines, compétences, 
   eq(await maths.getByTestId('av-score').innerText(), '0 %', 'rien de fait au départ');
   assert(await page.getByTestId('av-suggestions').isVisible(), 'suggestions');
   assert((await page.getByTestId('av-sugg').allInnerTexts()).some(t => t.includes('pas encore placée')), 'séances de la séquence pas encore placées');
-  assert(await page.locator('nav, .sidebar, #nav').first().innerText().then(t => t.includes('Où j’en suis')).catch(() => true), 'lien dans la navigation');
+  assert(await page.locator('#main .rub-tabs').first().innerText().then(t => t.includes('Où j’en suis')).catch(() => true), 'lien dans la navigation');
 });
 
 await test('Séances marquées « faite » au cahier journal : le pourcentage avance', async () => {

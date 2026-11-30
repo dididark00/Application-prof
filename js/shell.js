@@ -15,7 +15,11 @@ export function renderShell(o) {
   refreshChrome();
 }
 
+/** Menu : « onglets » (onglets de couleur à droite de la page, nouveau) ou « classique » (menu à gauche). */
+export function navStyle() { return store.getSettings().navStyle === 'classique' ? 'classique' : 'onglets'; }
+
 export function refreshChrome() {
+  document.documentElement.dataset.nav = navStyle();
   renderSidebar();
   renderTopbar();
   renderBottom();
@@ -27,6 +31,24 @@ const NAV_OPEN_KEY = 'classeur.navGroups';
 function navOpen() { try { return JSON.parse(localStorage.getItem(NAV_OPEN_KEY) || '{}'); } catch { return {}; } }
 function setNavOpen(key, v) { try { const o = navOpen(); o[key] = v; localStorage.setItem(NAV_OPEN_KEY, JSON.stringify(o)); } catch { /* préférence non conservée */ } }
 
+function renderTabs(side, s, loc, route, favs) {
+  const tab = (attrs, ...kids) => h('a', { class: `nav-main nav-tab ${attrs.active ? 'active' : ''}`, href: attrs.href, 'data-rub': attrs.rub,
+    'aria-current': attrs.active ? 'page' : null, 'data-kanji': KANJI[attrs.rub] || null, title: attrs.title || null }, ...kids);
+  side.replaceChildren(...[
+    h('nav', { class: 'nav-tabs', 'aria-label': 'Rubriques' }, visibleRubriques().map(r => {
+      const first = r.sous.find(x => x.route) || r.sous[0];
+      return tab({ rub: r.id, href: first ? subHref(r, first) : '#/', active: loc.rub === r.id && route.name !== 'reglages' }, h('span', {}, r.titre));
+    })),
+    h('div', { class: 'nav-tabs nav-tabs-end' },
+      favs.length ? h('details', { class: 'nav-favs' },
+        h('summary', { class: 'nav-main nav-tab nav-tab-ic', 'data-rub': 'favoris', 'aria-label': 'Favoris', title: 'Favoris' }, icon('star', 18)),
+        h('div', { class: 'nav-favs-menu' }, h('p', { class: 'nav-label' }, 'Favoris'),
+          favs.map(f => h('a', { class: `nav-sub ${location.hash === f.href ? 'active' : ''}`, href: f.href }, icon('star', 14), f.title)))) : null,
+      h('a', { class: `nav-main nav-tab nav-tab-ic ${route.name === 'reglages' ? 'active' : ''}`, href: '#/reglages', 'data-rub': 'reglages', 'aria-label': 'Réglages', title: 'Réglages', 'aria-current': route.name === 'reglages' ? 'page' : null }, icon('settings', 18)),
+      hasDemo() ? h('p', { class: 'demo-flag', title: 'Données fictives de démonstration présentes' }, 'Données fictives') : null),
+  ].filter(Boolean));
+}
+
 function renderSidebar() {
   const s = store.getSettings();
   const loc = currentLocation();
@@ -34,6 +56,7 @@ function renderSidebar() {
   const pages = allPages();
   const favs = (s.favorites || []).map(k => pages.find(p => p.key === k)).filter(Boolean);
   const side = document.getElementById('sidebar');
+  if (navStyle() === 'onglets') return renderTabs(side, s, loc, route, favs);
   side.replaceChildren(...[
     h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, (s.appName || 'C').slice(0, 1)), h('span', {}, s.appName || 'Classeur'), h('span', { class: 'brand-kanji', lang: 'ja', 'aria-hidden': 'true' }, '教室')),
     favs.length ? h('div', { class: 'nav-group' }, h('p', { class: 'nav-label' }, 'Favoris'),
@@ -101,7 +124,7 @@ function renderTopbar() {
     onclick: async () => { const l = await store.undo(); if (l) toast(`Annulé : ${l}`); } }, icon('undo'));
 
   top.replaceChildren(
-    h('span', { class: 'mobile-brand' }, s.appName || 'Classeur'),
+    h('a', { class: 'mobile-brand', href: '#/aujourdhui' }, s.appName || 'Classeur', h('span', { class: 'brand-kanji', lang: 'ja', 'aria-hidden': 'true' }, '教室')),
     h('div', { class: 'top-left' }, h('div', { class: 'selectors' }, yearSel, classSel)),
     searchForm,
     h('div', { class: 'top-right' },
@@ -116,12 +139,15 @@ function renderTopbar() {
 function renderBottom() {
   const loc = currentLocation();
   const route = parseHash();
+  const prep = visibleRubriques().find(r => r.id === 'preparer');
+  const prepFirst = prep && (prep.sous.find(x => x.route) || prep.sous[0]);
   const items = [
-    { href: '#/aujourdhui', label: 'Aujourd’hui', ic: 'sun', active: loc.rub === 'aujourdhui' },
-    { href: '#/cahier', label: 'Planifier', ic: 'calendar', active: loc.rub === 'planifier' },
-    { href: '#/eleves', label: 'Ma classe', ic: 'users', active: loc.rub === 'classe' },
-    { href: '#/plus', label: 'Plus', ic: 'menu', active: !['aujourdhui', 'planifier', 'classe'].includes(loc.rub) || route.name === 'plus' },
-  ];
+    { href: '#/aujourdhui', label: 'Aujourd’hui', ic: 'sun', rub: 'aujourdhui', active: loc.rub === 'aujourdhui' },
+    navStyle() === 'onglets' && prepFirst ? { href: subHref(prep, prepFirst), label: 'Préparer', ic: 'book', rub: 'preparer', active: loc.rub === 'preparer' } : null,
+    { href: '#/cahier', label: 'Planifier', ic: 'calendar', rub: 'planifier', active: loc.rub === 'planifier' },
+    { href: '#/eleves', label: 'Ma classe', ic: 'users', rub: 'classe', active: loc.rub === 'classe' },
+    { href: '#/plus', label: 'Plus', ic: 'menu', rub: 'plus', active: !['aujourdhui', 'planifier', 'classe', ...(navStyle() === 'onglets' ? ['preparer'] : [])].includes(loc.rub) || route.name === 'plus' },
+  ].filter(Boolean);
   document.getElementById('bottomnav').replaceChildren(...items.map(i =>
-    h('a', { href: i.href, class: i.active ? 'active' : '', 'aria-current': i.active ? 'page' : null }, icon(i.ic), h('span', {}, i.label))));
+    h('a', { href: i.href, class: i.active ? 'active' : '', 'data-rub': i.rub, 'aria-current': i.active ? 'page' : null }, icon(i.ic), h('span', {}, i.label))));
 }

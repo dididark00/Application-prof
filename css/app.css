@@ -130,7 +130,7 @@ p { margin: 0 0 .6rem; }
 .workspace { min-width: 0; display: flex; flex-direction: column; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--topbar-bg); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
 .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.mobile-brand { display: none; font-weight: 700; }
+.mobile-brand { display: none; font-weight: 700; text-decoration: none; color: inherit; }
 .selectors { display: flex; gap: 6px; }
 .sel { max-width: 180px; }
 .search-form { flex: 1; display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; max-width: 420px; color: var(--ink-2); }
@@ -1737,7 +1737,7 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
 .callout { background: var(--surface-2, #f3f6fb); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 6px; }
 
 /* ───── Ergonomie : sur grand écran, le menu de gauche suffit (pas d'onglets en double) ; téléphone allégé ───── */
-@media (min-width: 901px) { .rub-tabs { display: none !important; } }
+@media (min-width: 901px) { :root:not([data-nav="onglets"]) .rub-tabs { display: none !important; } }
 @media (max-width: 900px) { .hide-mobile { display: none !important; } .selectors:has(.hide-mobile) .sel:not(.hide-mobile) { flex: 1; width: 100%; } }
 
 /* ───── Aujourd'hui : bandeau discret, l'essentiel en haut ───── */
@@ -1830,3 +1830,48 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
 [data-ambiance] .search-form { border: 1.5px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--holo) border-box; }
 @media print { [data-ambiance][data-theme] body { background: #ffffff; } }
 [data-ambiance][data-theme] .dash-banner { padding: 18px 22px !important; }
+
+
+/* ───── Onglets de couleur (v0.12) : les rubriques comme les intercalaires d'un classeur, à droite de la page ───── */
+:root { --tab-aujourdhui: #f3e9fb; --tab-preparer: #ffc6e6; --tab-planifier: #dcc8ff; --tab-classe: #b9eef7; --tab-familles: #ffdcc1; --tab-organisation: #e9d6f5; --tab-reglages: #ece6f2; --tab-favoris: #fff1b8; --tab-plus: #ece6f2; }
+[data-nav="onglets"] [data-rub] { --tab: var(--tab-reglages); }
+[data-nav="onglets"] [data-rub="aujourdhui"] { --tab: var(--tab-aujourdhui); }
+[data-nav="onglets"] [data-rub="preparer"] { --tab: var(--tab-preparer); }
+[data-nav="onglets"] [data-rub="planifier"] { --tab: var(--tab-planifier); }
+[data-nav="onglets"] [data-rub="classe"] { --tab: var(--tab-classe); }
+[data-nav="onglets"] [data-rub="familles"] { --tab: var(--tab-familles); }
+[data-nav="onglets"] [data-rub="organisation"] { --tab: var(--tab-organisation); }
+[data-nav="onglets"] [data-rub="favoris"] { --tab: var(--tab-favoris); }
+[data-nav="onglets"][data-mode="sombre"] [data-rub] { --tab-bg: color-mix(in srgb, var(--tab) 32%, var(--surface)); }
+[data-nav="onglets"] [data-rub] { --tab-bg: var(--tab); }
+
+@media (min-width: 901px) {
+  [data-nav="onglets"] .app { grid-template-columns: minmax(0, 1fr) 46px; max-width: 1480px; margin: 0 auto; padding: 0 18px 0 22px; }
+  [data-nav="onglets"] .workspace { order: 1; }
+  [data-nav="onglets"] .sidebar { order: 2; background: transparent !important; border: 0 !important; padding: 76px 0 16px; scrollbar-width: none; gap: 6px; overflow: visible; justify-content: space-between; }
+  [data-nav="onglets"] .topbar { background: transparent; backdrop-filter: none; border: 0; padding: 14px 8px 12px; position: static; }
+  [data-nav="onglets"] .mobile-brand { display: inline-flex; align-items: baseline; gap: 6px; font-family: 'Barlow Condensed', var(--font, inherit); font-weight: 700; font-size: 1.35rem; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); text-decoration: none; margin-right: 6px; }
+  [data-nav="onglets"] .main { max-width: none; background: var(--surface); border-radius: 22px; box-shadow: 0 24px 60px rgba(120, 60, 170, .18); margin-bottom: 24px; min-height: calc(100vh - 110px); }
+  [data-nav="onglets"] .nav-tabs { display: flex; flex-direction: column; gap: 6px; }
+  [data-nav="onglets"] .nav-tab { writing-mode: vertical-rl; text-orientation: sideways; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 42px; min-height: 0 !important; padding: 13px 0 !important; margin: 0; border-radius: 0 14px 14px 0 !important; background: var(--tab-bg) !important; color: var(--ink) !important;
+    font-size: .82rem; font-weight: 700; text-decoration: none; box-shadow: none !important; cursor: pointer; list-style: none; transition: transform .12s ease; }
+  [data-nav="onglets"] .nav-tab-ic { padding: 12px 0 !important; }
+  [data-nav="onglets"] .nav-tab::-webkit-details-marker { display: none; }
+  [data-nav="onglets"] .nav-tab:hover { transform: translateX(3px); }
+  [data-nav="onglets"] .nav-tab.active { background: var(--surface) !important; color: var(--accent) !important; box-shadow: 4px 4px 12px rgba(120, 60, 170, .18) !important; margin-left: -2px; width: 44px; }
+  [data-nav="onglets"] .nav-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [data-nav="onglets"][data-ambiance] .nav-tab[data-kanji]::after { content: none; }
+  [data-nav="onglets"][data-ambiance] .nav-tab[data-kanji]::before { content: attr(data-kanji); text-orientation: upright; font-size: .7rem; color: var(--kanji); letter-spacing: 0; opacity: .9; }
+  [data-nav="onglets"] .nav-favs { position: relative; }
+  [data-nav="onglets"] .nav-favs-menu { position: absolute; right: 52px; bottom: 0; z-index: 40; min-width: 240px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow, 0 8px 30px rgba(0,0,0,.15)); padding: 8px; display: flex; flex-direction: column; }
+  [data-nav="onglets"] .nav-favs-menu .nav-sub { border-radius: 8px; }
+  [data-nav="onglets"] .sidebar .demo-flag { writing-mode: vertical-rl; text-orientation: sideways; margin: 4px 0 0 8px; font-size: .72rem; color: var(--ink-2); }
+  [data-nav="onglets"] .rub-tabs { margin: -6px 0 14px; }
+}
+@media (max-width: 900px) {
+  [data-nav="onglets"] .bottomnav { grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 0 8px calc(8px + env(safe-area-inset-bottom)); background: var(--bg, var(--surface)); border-top: 0; }
+  [data-nav="onglets"] .bottomnav a { background: var(--tab-bg); color: var(--ink); border-radius: 0 0 14px 14px; padding: 8px 2px 10px; }
+  [data-nav="onglets"] .bottomnav a.active { background: var(--surface); color: var(--accent); box-shadow: 0 6px 12px rgba(120, 60, 170, .18); }
+}
+@media print { [data-nav="onglets"] .main { box-shadow: none; border-radius: 0; background: #fff; min-height: 0; } }

@@ -383,7 +383,10 @@ await test('Dates tapées au clavier : l’année se tape en entier (pas de saut
 
 await test('Menu regroupé : Préparer en 4 groupes (menu, onglets, « Plus »), toutes les pages toujours accessibles', async () => {
   await go('#/sequences');
-  assert(!(await page.getByTestId('subtabs-groups').isVisible()), 'grand écran : pas d’onglets en double avec le menu');
+  assert(await page.getByTestId('subtabs-groups').isVisible(), 'onglets de couleur : les pages de la rubrique s’affichent en haut de la page');
+  eq(await page.locator('#sidebar .nav-tab.active').getAttribute('data-rub'), 'preparer', 'onglet Préparer actif');
+  await S(`await store.setSettings({ navStyle: 'classique' });`); await page.waitForTimeout(200);
+  assert(!(await page.getByTestId('subtabs-groups').isVisible()), 'menu classique, grand écran : pas d’onglets en double avec le menu');
   await page.setViewportSize({ width: 800, height: 900 }); await page.waitForTimeout(200);
   const groups = page.getByTestId('subtabs-groups').locator('a');
   eq(JSON.stringify(await groups.allInnerTexts()), JSON.stringify(['Mon année', 'Séquences et séances', 'Mes ressources', 'Créer']), 'groupes de Préparer');
@@ -398,6 +401,7 @@ await test('Menu regroupé : Préparer en 4 groupes (menu, onglets, « Plus »),
   await side.getByRole('button', { name: /Mes ressources/ }).click(); await page.waitForTimeout(200);
   await side.getByRole('link', { name: 'Manuels' }).click(); await page.waitForTimeout(300);
   assert((await page.evaluate(() => location.hash)).startsWith('#/manuels'), 'page atteinte depuis un groupe déplié');
+  await S(`await store.setSettings({ navStyle: 'onglets' });`); await page.waitForTimeout(200);
   await go('#/plus');
   assert((await page.locator('.more-grp').allInnerTexts()).map(x => x.toLowerCase()).includes('mon année'), 'groupes dans « Plus »');
   const n = await S(`const R = await import('./js/router.js'); return R.visibleRubriques().flatMap(r => r.sous).length;`);

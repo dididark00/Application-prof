@@ -217,11 +217,20 @@ await test('Module masqué : absent de la navigation et de la recherche, donnée
   await page.waitForTimeout(150);
 });
 
-await test('Favoris : ajout depuis une page, visible dans la barre latérale', async () => {
+await test('Favoris : ajout depuis une page, visible dans le menu (onglet ★ ou barre latérale classique)', async () => {
   await go('#/fichiers');
   await page.getByRole('button', { name: 'Ajouter aux favoris' }).click();
   await page.waitForTimeout(150);
-  assert((await page.locator('#sidebar').innerText()).toLowerCase().includes('favoris'), 'favori absent');
+  const fav = page.locator('#sidebar summary[aria-label="Favoris"]');
+  assert(await fav.isVisible(), 'onglet Favoris absent');
+  await fav.click(); await page.waitForTimeout(150);
+  assert((await page.locator('#sidebar .nav-favs-menu').innerText()).toLowerCase().includes('favoris'), 'favori absent');
+  await fav.click();
+  await page.evaluate(async () => { const s = await import('./js/store.js'); await s.setSettings({ navStyle: 'classique' }); });
+  await page.waitForTimeout(200);
+  assert((await page.locator('#sidebar').innerText()).toLowerCase().includes('favoris'), 'favori absent du menu classique');
+  await page.evaluate(async () => { const s = await import('./js/store.js'); await s.setSettings({ navStyle: 'onglets' }); });
+  await page.waitForTimeout(200);
 });
 
 await test('Plus aucune page « à venir » : chaque rubrique ouvre une vraie page', async () => {

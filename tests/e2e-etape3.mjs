@@ -473,6 +473,35 @@ await test('Ambiances rêveuses : sakura (nuit de Kyoto le soir), Kyoto toujours
   eq(await page.evaluate(() => document.documentElement.dataset.ambiance || ''), '', 'retour à Lavande');
 });
 
+await test('Onglets de couleur : rubriques à droite, pages en haut, retour au menu classique possible, onglets en bas sur téléphone', async () => {
+  await go('#/aujourdhui');
+  eq(await page.evaluate(() => document.documentElement.dataset.nav), 'onglets', 'onglets par défaut');
+  const tabs = page.locator('#sidebar .nav-tabs:not(.nav-tabs-end) .nav-tab');
+  assert(await tabs.count() >= 5, 'une étiquette par rubrique');
+  eq(await page.locator('#sidebar .nav-tab.active').getAttribute('data-rub'), 'aujourdhui', 'Aujourd’hui actif');
+  await tabs.filter({ hasText: 'Planifier' }).click(); await page.waitForTimeout(300);
+  eq(await page.locator('#sidebar .nav-tab.active').getAttribute('data-rub'), 'planifier', 'Planifier actif');
+  assert(await page.locator('#main .rub-tabs').first().isVisible(), 'pages de la rubrique en haut de la page');
+  await page.getByRole('link', { name: 'Réglages' }).first().click(); await page.waitForTimeout(300);
+  assert((await page.evaluate(() => location.hash)).startsWith('#/reglages'), 'onglet Réglages');
+  await go('#/reglages');
+  const sel = page.getByTestId('nav-style');
+  if (await sel.count()) {
+    await sel.selectOption('classique'); await page.waitForTimeout(300);
+    eq(await page.evaluate(() => document.documentElement.dataset.nav), 'classique', 'menu à gauche');
+    assert(await page.locator('#sidebar .nav-rub').count() > 0 && !(await page.locator('#sidebar .nav-tab').count()), 'menu classique affiché');
+    await page.getByTestId('nav-style').selectOption('onglets'); await page.waitForTimeout(300);
+    eq(await page.evaluate(() => document.documentElement.dataset.nav), 'onglets', 'retour aux onglets');
+  }
+  const m = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p2 = await m.newPage(); await p2.goto(BASE + '#/aujourdhui'); await p2.waitForTimeout(700);
+  const items = p2.locator('#bottomnav a');
+  assert(await items.count() === 5, 'cinq onglets en bas');
+  const bg = await items.nth(1).evaluate(e => getComputedStyle(e).backgroundColor);
+  assert(bg !== 'rgba(0, 0, 0, 0)', 'onglets colorés');
+  await m.close();
+});
+
 await test('Aucune erreur JavaScript', async () => { eq(errors.length, 0, errors.join(' | ')); });
 
 await browser.close();
