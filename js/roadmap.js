@@ -314,6 +314,7 @@ export const ROADMAP = [
   R(5, '§8 Évaluations', 'Points : total mis à jour en direct pendant la saisie (mode « les deux » compris) ; barème au choix, par compétence ou une note globale par élève (« noté sur » 20, 40…) sans points par compétence ; note ramenée sur 20 (ou 10, 100, ou sans conversion), aussi dans la saisie élève par élève, l’impression et le CSV', 'fait'),
   R(5, '§2 Ergonomie', 'Nouveau design « ambiances rêveuses » (inspiré de SHINKA, version girly et japonaise) : Holographique · sakura par défaut (nuit de Kyoto le soir), Gothique pastel · nuit de Kyoto (toujours sombre), Sirène · vague de Kanagawa ; reflets holographiques sur les cartes, bulles de lumière, paillettes et pétales de cerisier en fond, bandeau irisé avec lune et sakura, titres en Barlow Condensed (police libre embarquée), kanji du menu ; ancien thème Lavande et les autres toujours au choix', 'fait', 'Tout fonctionne hors ligne'),
   R(5, '§2 Ergonomie', 'Onglets de couleur : les rubriques rangées comme les intercalaires d’un classeur à droite de la page (onglets en bas sur téléphone), les pages de la rubrique en haut de chaque page, favoris derrière l’onglet ★', 'fait', 'Réglages › Apparence › Menu : retour possible au menu à gauche. Impressions et exports inchangés.'),
+  R(5, '§2 Ergonomie', 'Aujourd’hui en trois vues (Tout voir · Ma journée · Cahier journal) : grande tuile « En ce moment » avec le temps restant, frise miniature, et page « Ma journée » en frise (heures et matières, passé / en cours / à venir, repère de l’heure) avec la séance du moment au centre, celle d’avant et celle d’après', 'fait', 'Aujourd’hui › Ma journée (frise). Cliquer un créneau l’ouvre ; « Marquer faite » coche aussi le cahier journal.'),
 
   // ── §23 Bibliothèque
   R(3, '§23 Bibliothèque', 'Catalogue (exemplaires distincts) et prêts ; un exemplaire = un prêt actif', 'fait'),
@@ -327,7 +328,8 @@ export const ROADMAP = [
 // `groupe` (facultatif) regroupe les sous-pages d'une rubrique chargée, dans le menu et les onglets.
 export const RUBRIQUES = [
   { id: 'aujourdhui', titre: 'Aujourd’hui', icone: 'sun', sous: [
-    { id: 'journee', groupe: 'Ma journée', titre: 'Ma journée', route: 'aujourdhui' },
+    { id: 'journee', groupe: 'Ma journée', titre: 'Tout voir', route: 'aujourdhui' },
+    { id: 'frise', groupe: 'Ma journée', titre: 'Ma journée (frise)', route: 'ma-journee' },
     { id: 'enclasse', groupe: 'Ma journée', titre: 'Mode en classe', route: 'enclasse' },
     { id: 'appel', groupe: 'Ma journée', titre: 'Appel', route: 'appel' },
     { id: 'registre', groupe: 'Ma journée', titre: 'Registre d’appel', route: 'registre' },

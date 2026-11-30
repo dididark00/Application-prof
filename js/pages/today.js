@@ -13,6 +13,7 @@ import { dutiesOn, slotLabel } from './recreation.js';
 import { nowAndNext } from './enclasse.js';
 import { espace } from './espace.js';
 import { radar } from './radar.js';
+import { daySwitch, timeline, place } from './journee.js';
 
 export function render({ rerender } = {}) {
   const s = store.getSettings();
@@ -134,9 +135,17 @@ export function render({ rerender } = {}) {
     const timed = plan.entries.filter(e => !e.allDay && e.kind !== 'event');
     const first = timed[0]?.start, last = timed.at(-1)?.end;
     if (plan.school.ok && plan.myDay && first && hm >= model.hhmm(model.minutes(first) - 45) && hm < last && (current || next)) {
-      const line = (e, l) => e ? h('li', {}, h('strong', {}, `${l} · ${e.start}–${e.end} `), e.session ? h('a', { href: `#/seance/${e.session.id}` }, e.title) : e.title) : null;
-      top.unshift(h('section', { class: 'card now-card', 'data-testid': 'today-now' }, h('div', { class: 'card-head' }, h('h2', {}, 'Maintenant'), h('a', { class: 'btn btn-small btn-primary', href: '#/enclasse' }, 'Mode en classe')),
-        h('ul', { class: 'plain' }, line(current, 'En cours'), line(next, 'Ensuite'))));
+      // Grande tuile en dégradé : la séance en cours, le temps qui reste, la suite.
+      const e = current || next; const mins = (x) => model.minutes(x);
+      const pct = current ? Math.round((mins(hm) - mins(current.start)) / Math.max(1, mins(current.end) - mins(current.start)) * 100) : 0;
+      top.unshift(h('section', { class: 'card now-card hero-now', 'data-testid': 'today-now' },
+        h('span', { class: 'k' }, current ? `En ce moment · jusqu’à ${current.end}` : `Bientôt · à ${next.start}`),
+        h('h2', { class: 'hero-title' }, e.session ? h('a', { href: `#/seance/${e.session.id}` }, e.title) : e.title),
+        current ? h('div', { class: 'hero-bar', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': 'Avancement de la séance' }, h('span', { style: { width: `${pct}%` } })) : null,
+        h('p', { class: 'small' }, current ? `${mins(current.end) - mins(hm)} min restantes` : '', current && next ? ' · ' : '', next ? `ensuite : ${next.start} ${next.title}` : current ? 'dernière activité de la journée' : ''),
+        h('div', { class: 'row wrap' }, h('a', { class: 'btn btn-primary', href: '#/enclasse' }, 'Mode en classe'),
+          e.session ? h('a', { class: 'btn', href: `#/seance/${e.session.id}` }, 'Fiche') : null,
+          h('a', { class: 'btn', href: '#/ma-journee', 'data-testid': 'hero-frise' }, 'Ma journée'))));
     } else if (last && hm >= last) {
       const undone = timed.filter(e => e.status === 'prévue' && (e.session || e.kind === 'occ')).length;
       let tm = model.addDays(today, 1); for (let k = 0; k < 10 && !(PL.isSchoolDay(cls, tm).ok && PL.isMyDay(cls, tm)); k++) tm = model.addDays(tm, 1);
@@ -149,6 +158,16 @@ export function render({ rerender } = {}) {
           h('li', {}, `${tp.entries.length} activité(s) prévue(s)${empty ? `, dont ${empty} créneau(x) sans fiche` : ''}.`),
           mats.length ? h('li', {}, `À préparer : ${mats.slice(0, 5).map(r => r.label).join(', ')}${mats.length > 5 ? '…' : ''}`) : null)));
     }
+    // Tuile « Ma journée » : la frise en miniature, qui ouvre la vue détaillée.
+    const tl = timeline(cls, today);
+    if (tl.plan.school.ok && PL.isMyDay(cls, today) && tl.list.length) {
+      const pos = place(tl.list);
+      top.push(h('a', { class: 'card day-strip-card', href: '#/ma-journee', 'data-testid': 'today-strip' },
+        h('div', { class: 'card-head' }, h('h2', {}, 'Ma journée'), h('span', { class: 'small muted' }, 'ouvrir la frise ›')),
+        h('div', { class: 'day-strip' }, pos.items.map(({ e, left, width }) => h('span', {
+          class: `ds-b${e.end <= hm ? ' past' : e.start <= hm ? ' now' : ''}${['annulée', 'reportée'].includes(e.status) ? ' off' : ''}`,
+          style: { left: `${left}%`, width: `calc(${width}% - 3px)` }, vars: { '--c': model.subjectColor(e.subject) }, title: `${e.start} ${e.title}` }, h('b', {}, e.start), h('span', {}, e.title)))) ));
+    }
     const rr = radar(cls).filter(r => r.flag);
     if (rr.length) cards.push(h('section', { class: 'card', 'data-testid': 'today-radar' }, h('div', { class: 'card-head' }, h('h2', {}, 'Radar'), h('a', { class: 'btn btn-small', href: '#/radar' }, 'Voir')),
       h('p', { class: 'small' }, `${rr.length} élève(s) cumulent plusieurs signaux ces 3 dernières semaines : ${rr.slice(0, 4).map(r => r.s.firstName).join(', ')}${rr.length > 4 ? '…' : ''}.`)));
@@ -158,6 +177,7 @@ export function render({ rerender } = {}) {
     pageHeader(model.frDate(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(/^./, c => c.toUpperCase()),
       { favKey: 'aujourdhui/journee', subtitle: `${s.userName ? `Bonjour ${s.userName} · ` : ''}${y ? `${y.label} · ` : ''}${situation}${noSchool ? ` · ${noSchool.label}` : ''}` }),
     subTabs(),
+    daySwitch('tout'),
     espace({ cls, planCard, rerender, top: top.length ? h('div', { class: 'dash dash-top', 'data-testid': 'today-top' }, top) : null }),
     h('div', { class: 'dash' }, cards));
 }

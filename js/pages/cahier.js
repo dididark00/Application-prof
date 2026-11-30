@@ -2,6 +2,7 @@
 // Chaque date garde son propre bilan ; ce qui est fait est figé (instantané) ;
 // les reports conservent la séance d'origine et ses supports.
 import * as store from '../store.js';
+import { daySwitch } from './journee.js';
 import { diagramsOfSession } from '../eps.js';
 import * as model from '../model.js';
 import * as P from '../pedago.js';
@@ -69,7 +70,7 @@ function dayView(cls, date, nav) {
         h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'add-activity', onclick: () => activityDialog(cls, null, date) }, icon('plus', 16), 'Activité'),
         h('button', { class: 'btn', type: 'button', 'data-testid': 'print-day', onclick: () => printDayAsk(cls, date, plan) }, icon('print', 16), 'Imprimer'),
         journalMore(cls, date)] }),
-    subTabs(), h('div', { class: 'cj-toolbar', 'data-testid': 'cj-toolbar' }, nav, h('div', { class: 'row wrap cj-tools' }, detailToggle(), layoutToggle(), offToggle(plan), progressOf(cls, plan))),
+    subTabs(), daySwitch('cahier', date), h('div', { class: 'cj-toolbar', 'data-testid': 'cj-toolbar' }, nav, h('div', { class: 'row wrap cj-tools' }, detailToggle(), layoutToggle(), offToggle(plan), progressOf(cls, plan))),
     prepareBanner(cls, date),
     !plan.school.ok ? h('p', { class: 'banner' }, plan.school.reason) : null,
     plan.school.ok && !plan.myDay ? h('p', { class: 'banner info' }, `Jour de classe de ${cls.binome?.name || 'la binôme'}.`) : null,

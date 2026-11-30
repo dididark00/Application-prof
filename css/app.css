@@ -1875,3 +1875,65 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
   [data-nav="onglets"] .bottomnav a.active { background: var(--surface); color: var(--accent); box-shadow: 0 6px 12px rgba(120, 60, 170, .18); }
 }
 @media print { [data-nav="onglets"] .main { box-shadow: none; border-radius: 0; background: #fff; min-height: 0; } }
+
+/* ───── v0.13 : Aujourd'hui en trois vues (Tout voir · Ma journée · Cahier journal) ───── */
+.day-switch { display: inline-flex; align-self: flex-start; width: fit-content; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-2); margin: 0 0 14px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.day-switch a { min-height: 38px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; text-decoration: none; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.day-switch a.on { background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: 0 2px 8px rgba(150, 90, 200, .18); }
+.day-switch a:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.page > .day-switch + .cj-toolbar { margin-top: 0; }
+
+/* Tout voir : grande tuile « En ce moment » et frise miniature */
+.dash-top { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.hero-now { grid-column: span 2; background: var(--holo, linear-gradient(120deg, #ffb3e6, #d3b8ff 45%, #a6ecf7)) !important; border: 0 !important; color: #24182e; display: flex; flex-direction: column; gap: 6px; }
+.hero-now .k { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #45375a; }
+.hero-now .hero-title { margin: 0; font-family: 'Barlow Condensed', var(--font, inherit); font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.05; color: #24182e; background: none; -webkit-text-fill-color: currentColor; }
+.hero-now .hero-title a { color: inherit; text-decoration: none; }
+.hero-now .hero-bar { height: 7px; border-radius: 7px; background: rgba(255, 255, 255, .6); overflow: hidden; }
+.hero-now .hero-bar span { display: block; height: 100%; border-radius: 7px; background: linear-gradient(90deg, #c2186b, #7b3fe4); }
+.hero-now .small { color: #45375a; margin: 0; }
+.hero-now .btn:not(.btn-primary) { background: rgba(255, 255, 255, .75); color: #24182e; border-color: transparent; }
+@media (max-width: 700px) { .hero-now { grid-column: auto; } }
+.day-strip-card { text-decoration: none; color: inherit; grid-column: 1 / -1; }
+.day-strip { position: relative; height: 54px; margin-top: 6px; }
+.ds-b { position: absolute; top: 0; bottom: 0; border-radius: 10px; padding: 5px 7px; overflow: hidden; white-space: nowrap; font-size: .78rem; line-height: 1.2;
+  background: color-mix(in srgb, var(--c) 30%, var(--surface)); border-left: 4px solid var(--c); display: flex; flex-direction: column; }
+.ds-b b { font-size: .7rem; color: var(--ink-2); } .ds-b span { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.ds-b.past { opacity: .45; } .ds-b.off { opacity: .35; text-decoration: line-through; }
+.ds-b.now { background: linear-gradient(135deg, #c2186b, #7b3fe4); color: #fff; border-left-color: transparent; box-shadow: 0 6px 16px rgba(170, 80, 220, .35); }
+.ds-b.now b { color: #ffe3f4; }
+
+/* Ma journée : frise et séance du moment */
+.jr-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .jr-top .day-switch { margin: 0; } .jr-nav { margin-left: auto; }
+.jr-frise { position: relative; margin: 16px 0 18px; padding-top: 20px; }
+.jr-hours { position: absolute; top: 0; left: 0; right: 0; height: 18px; } .jr-hours span { position: absolute; transform: translateX(-50%); font-size: .72rem; font-weight: 700; color: var(--ink-2); }
+.jr-hours span:first-child { transform: none; }
+.jr-track { position: relative; height: 74px; }
+.jr-block { position: absolute; top: 0; bottom: 0; margin: 0; border: 0; border-radius: 14px; padding: 8px 10px; text-align: left; cursor: pointer; overflow: hidden; white-space: nowrap;
+  display: flex; flex-direction: column; justify-content: center; gap: 1px; font: inherit; font-size: .85rem; color: var(--ink);
+  background: color-mix(in srgb, var(--c) 32%, var(--surface)); border-bottom: 4px solid var(--c); }
+.jr-block b { overflow: hidden; text-overflow: ellipsis; } .jr-time { font-size: .72rem; font-weight: 700; color: var(--ink-2); }
+.jr-block.is-past { opacity: .5; } .jr-block.is-off { opacity: .35; text-decoration: line-through; }
+.jr-block.is-now { background: linear-gradient(135deg, #c2186b, #7b3fe4); color: #fff; border-bottom-color: transparent; box-shadow: 0 10px 24px rgba(170, 80, 220, .35); z-index: 1; }
+.jr-block.is-now .jr-time { color: #ffe3f4; }
+.jr-block.sel { outline: 3px solid var(--accent); outline-offset: 2px; opacity: 1; }
+.jr-block:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.jr-done { position: absolute; top: 6px; right: 8px; font-weight: 700; }
+.jr-nowline { position: absolute; top: -10px; bottom: -6px; width: 2px; background: var(--accent); z-index: 2; pointer-events: none; }
+.jr-nowline::before { content: ''; position: absolute; top: -4px; left: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.jr-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.jr-side { text-decoration: none; color: inherit; border-left: 5px solid var(--c, var(--line)) !important; }
+.jr-side h3 { margin: 4px 0; } .jr-side .k, .jr-focus .k { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kanji, var(--ink-2)); }
+.jr-side-empty { opacity: .6; border-left-color: var(--line) !important; }
+.jr-todo { color: var(--accent); font-weight: 700; }
+.jr-focus { border-top: 5px solid var(--c) !important; }
+.jr-focus-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.jr-focus h2 { margin: 2px 0 4px; font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
+.jr-left { text-align: right; } .jr-left strong { display: block; white-space: nowrap; font-family: 'Barlow Condensed', var(--font, inherit); font-size: 2.2rem; line-height: 1; color: var(--accent); }
+.jr-phases { margin: 10px 0; padding-left: 22px; display: grid; gap: 6px; }
+.jr-actions { margin-top: 12px; }
+@media (max-width: 900px) {
+  .jr-frise { overflow-x: auto; } .jr-hours, .jr-track { min-width: 720px; }
+  .jr-grid { grid-template-columns: 1fr; } .jr-grid .jr-focus { order: -1; }
+}
+@media print { .day-switch, .jr-nav { display: none !important; } }

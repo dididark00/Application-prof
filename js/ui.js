@@ -41,6 +41,7 @@ export function h(tag, attrs = {}, ...children) {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k === 'vars' && typeof v === 'object') { for (const [vk, vv] of Object.entries(v)) el.style.setProperty(vk, vv); }
     else if ((k === 'onchange' || k === 'oninput') && tag === 'input' && typeof v === 'function') el.addEventListener(k.slice(2), dateSafe(el, v));
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
     else if (k === 'dataset') Object.assign(el.dataset, v);

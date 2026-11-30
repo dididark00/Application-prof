@@ -176,6 +176,38 @@ await test('Aujourd’hui : « Maintenant » pendant la classe, « Pour demain �
   eq(errs2.length, 0, errs2.join(' | '));
 });
 
+await test('Aujourd’hui en trois vues : tuile « En ce moment », frise « Ma journée », passage au cahier journal', async () => {
+  const p2 = await ctx.newPage(); const errs2 = []; p2.on('pageerror', e => errs2.push(e.message));
+  await p2.clock.setFixedTime(new Date('2026-11-03T10:00:00'));
+  await p2.goto(BASE); await p2.waitForFunction(() => window.__classeurReady === true); await p2.waitForTimeout(300);
+  await p2.evaluate(() => { location.hash = '#/aujourdhui'; }); await p2.waitForTimeout(400);
+  assert(await p2.getByTestId('day-switch').isVisible(), 'bascule des vues');
+  assert((await p2.getByTestId('today-now').innerText()).toLowerCase().includes('min restantes'), 'temps restant dans la tuile');
+  assert(await p2.getByTestId('today-strip').count() === 1, 'frise miniature');
+  await p2.getByTestId('day-switch-frise').click(); await p2.waitForTimeout(400);
+  assert((await p2.evaluate(() => location.hash)).startsWith('#/ma-journee'), 'page Ma journée');
+  const blocks = p2.getByTestId('jr-block');
+  assert(await blocks.count() >= 3, 'créneaux dans la frise');
+  eq(await p2.locator('[data-testid="jr-block"][data-state="now"]').count(), 1, 'un créneau en cours');
+  assert(await p2.locator('[data-testid="jr-block"][data-state="past"]').count() >= 1, 'créneaux passés');
+  assert((await p2.getByTestId('jr-focus').innerText()).toLowerCase().includes('maintenant'), 'séance du moment au centre');
+  assert(await p2.getByTestId('jr-left').isVisible(), 'minutes restantes');
+  assert(await p2.getByTestId('jr-before').isVisible() && await p2.getByTestId('jr-after').isVisible(), 'avant et après');
+  const lastTitle = await blocks.last().getAttribute('title');
+  await blocks.last().click(); await p2.waitForTimeout(300);
+  assert((await p2.getByTestId('jr-focus').innerText()).includes(lastTitle.split(' · ')[1].replace(/ \(.*\)$/, '')), 'clic sur un créneau : il s’ouvre au centre');
+  await p2.getByTestId('jr-done').click(); await p2.waitForTimeout(300);
+  assert((await p2.getByTestId('jr-done').innerText()).includes('Faite'), 'marquée faite');
+  await p2.getByTestId('jr-done').click(); await p2.waitForTimeout(300);
+  await p2.getByTestId('jr-next').click(); await p2.waitForTimeout(300);
+  assert((await p2.evaluate(() => location.hash)).includes('d='), 'jour de classe suivant');
+  await p2.getByTestId('day-switch-cahier').click(); await p2.waitForTimeout(500);
+  assert((await p2.evaluate(() => location.hash)).startsWith('#/cahier'), 'cahier journal du même jour');
+  eq(await p2.getByTestId('day-switch-cahier').getAttribute('aria-current'), 'page', 'vue active');
+  await p2.close();
+  eq(errs2.length, 0, errs2.join(' | '));
+});
+
 await test('Cahier journal détaillé : programme, séquence, compétences en toutes lettres, déroulé avec consignes', async () => {
   const sid = await S(`const cls = store.all('class').find(c => c.name === 'CE2 (démo)'); await store.setSettings({ currentYearId: cls.yearId, currentClassId: cls.id });
     const seq = store.all('sequence').find(s => s.classId === cls.id && s.title.includes('10 000'));
