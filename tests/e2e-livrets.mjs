@@ -1262,6 +1262,45 @@ await test('Évaluations : total mis à jour en direct (les deux), note globale 
   await S(`await store.remove(a)`, id);
 });
 
+await test('Manuels : sommaire tapé (lu comme une photo), relié aux notions ; proposition de la période suivante depuis le manuel ou les programmes, modifiable, sans doublon', async () => {
+  const c2 = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const p2 = await c2.newPage(); const errs2 = []; p2.on('pageerror', e => errs2.push(e.message));
+  await p2.clock.setFixedTime(new Date('2026-12-10T10:00:00'));
+  await p2.goto(BASE); await p2.waitForFunction(() => window.__classeurReady === true);
+  await p2.evaluate(async () => { const D = await import('./js/demo.js'); await D.loadDemo(); }); await p2.waitForTimeout(500);
+  const parsed = await p2.evaluate(async () => { const R = await import('./js/proposer.js'); return R.parseSommaire('SOMMAIRE\nChapitre 3 : Le millier ....... 42-45\n12 Comparer, ranger p. 46\nMesurer des longueurs 50\n—\n'); });
+  eq(JSON.stringify(parsed), JSON.stringify([{ n: '3', title: 'Le millier', pages: '42-45' }, { n: '12', title: 'Comparer, ranger', pages: '46' }, { n: '', title: 'Mesurer des longueurs', pages: '50' }]), 'lecture du sommaire');
+  await p2.evaluate(() => { location.hash = '#/manuels'; }); await p2.waitForTimeout(400);
+  await p2.getByTestId('manual-open').first().click(); await p2.waitForTimeout(300);
+  assert(await p2.getByTestId('sommaire-photo').isVisible(), 'photo du sommaire proposée');
+  await p2.getByTestId('sommaire-type').click(); await p2.waitForTimeout(200);
+  await p2.getByTestId('sommaire-text').fill('1 Nombres jusqu’à 1 000 p. 10\n2 Addition posée p. 20\n3 Les fractions p. 30');
+  await p2.getByTestId('sommaire-add').click(); await p2.waitForTimeout(400);
+  eq(await p2.getByTestId('chapter-row').count(), 3, 'trois chapitres');
+  assert(await p2.getByTestId('chapter-notion').first().inputValue() !== '', 'chapitre 1 relié automatiquement à sa notion');
+  eq(await p2.getByTestId('chapter-notion').nth(2).inputValue(), '', 'chapitre sans notion : à choisir');
+  await p2.getByTestId('chapter-done').first().check(); await p2.waitForTimeout(300);
+  await p2.evaluate(() => { location.hash = '#/progressions'; }); await p2.waitForTimeout(400);
+  await p2.getByTestId('propose-period').click(); await p2.waitForTimeout(300);
+  assert((await p2.getByTestId('prop-stats').innerText()).includes('semaine'), 'semaines et jours de classe');
+  assert(await p2.getByTestId('prop-row').count() >= 1, 'notions proposées depuis les programmes');
+  await p2.getByTestId('prop-src-manuel').check(); await p2.waitForTimeout(300);
+  const titles = await p2.getByTestId('prop-title').evaluateAll(xs => xs.map(x => x.value));
+  assert(titles[0] === 'Addition posée' && !titles.includes('Nombres jusqu’à 1 000'), `ordre du manuel à partir du premier chapitre pas fait : ${titles}`);
+  await p2.getByTestId('prop-title').first().fill('Addition posée avec retenue');
+  await p2.getByTestId('prop-include').last().uncheck();
+  await p2.getByTestId('prop-apply').click(); await p2.waitForTimeout(500);
+  const rows = await p2.evaluate(async () => { const s = await import('./js/store.js'); const m = await import('./js/model.js'); const c = m.currentClass(); const per = m.periodsOf(s.get(c.yearId))[2];
+    return s.all('progression').filter(x => x.classId === c.id && x.periodId === per.id).flatMap(x => x.rows.map(r => r.title)); });
+  assert(rows.includes('Addition posée avec retenue') && !rows.includes('Les fractions'), `lignes validées : ${rows}`);
+  await p2.getByTestId('propose-period').click(); await p2.waitForTimeout(300);
+  await p2.getByTestId('prop-apply').click(); await p2.waitForTimeout(500);
+  const rows2 = await p2.evaluate(async () => { const s = await import('./js/store.js'); const m = await import('./js/model.js'); const c = m.currentClass(); const per = m.periodsOf(s.get(c.yearId))[2];
+    return s.all('progression').filter(x => x.classId === c.id && x.periodId === per.id).flatMap(x => x.rows.map(r => r.notionIds.join(','))).filter(Boolean); });
+  eq(rows2.length, new Set(rows2).size, 'pas de notion en double');
+  await c2.close();
+  eq(errs2.length, 0, errs2.join(' | '));
+});
+
 await test('Aucune erreur dans la console', async () => { eq(errors.length, 0, errors.join(' | ')); });
 await browser.close();
 writeFileSync(`${OUT}resultats-livrets.txt`, results.join('\n'));

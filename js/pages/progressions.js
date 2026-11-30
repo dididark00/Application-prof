@@ -9,6 +9,7 @@ import { pageHeader, subTabs, needClass } from '../components.js';
 import { bound, iconBtn } from '../forms.js';
 import { sectionFields, ownerBadge, ownerSelect } from '../pedago-ui.js';
 import { printDocument } from '../print.js';
+import * as PR from '../proposer.js';
 
 let selPeriod = null;
 let rerender = () => {};
@@ -26,7 +27,8 @@ export function render({ params, rerender: rr }) {
   const list = per ? P.ofClass('progression', cls.id).filter(x => x.periodId === per.id) : [];
   return h('div', { class: 'page' },
     pageHeader('Progressions de période', { favKey: 'preparer/progressions', subtitle: `${cls.name} · suivi de l’avancement réel, semaine par semaine`,
-      actions: per ? [h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'new-progression', onclick: () => newDialog(cls, per) }, icon('plus', 16), 'Nouvelle progression'),
+      actions: per ? [h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'propose-period', onclick: () => proposeDialog(cls, periods, cur) }, '✦ Proposer la période suivante'),
+        h('button', { class: 'btn', type: 'button', 'data-testid': 'new-progression', onclick: () => newDialog(cls, per) }, icon('plus', 16), 'Nouvelle progression'),
         h('button', { class: 'btn', type: 'button', 'data-testid': 'bulk-open', onclick: () => { const all = P.ofClass('progression', cls.id); const yp = model.periodsOf(store.get(cls.yearId)); bulkDelete({ title: 'Supprimer des progressions (toutes périodes)', items: all.sort((a, b) => yp.findIndex(x => x.id === a.periodId) - yp.findIndex(x => x.id === b.periodId)).map(pr => ({ id: pr.id, group: `Période ${yp.findIndex(x => x.id === pr.periodId) + 1}`, label: `${pr.subject}${pr.subdomain ? ' — ' + pr.subdomain : ''}`, detail: `${(pr.rows || []).length} ligne(s)` })) }); } }, icon('trash', 16), 'Supprimer…')] : [] }),
     subTabs(),
     periods.length ? h('div', { class: 'seg', role: 'group', 'aria-label': 'Période' }, periods.map((p, i) => h('button', { type: 'button', class: per && p.id === per.id ? 'on' : '', onclick: () => { selPeriod = p.id; rerender(); } }, `P${i + 1}`))) : null,
@@ -176,4 +178,61 @@ export function printProgression(pr) {
       h('tbody', {}, rows.map(r => h('tr', { class: `per-row p${(pi < 0 ? 0 : pi) % 5}` }, h('td', {}, h('strong', {}, `S${r.week}`)), h('td', {}, label(r)), h('td', {}, r.objective), h('td', {}, r.support), extras.map(c => h('td', {}, r.extra?.[c] || '')), h('td', {}, r.status), h('td', {}, r.adjustments))))),
     h('h2', { class: 'print-h2' }, 'Bilan de période'),
     h('table', { class: 'print-table' }, h('tbody', {}, P.PROGRESSION_BILAN.map(f => h('tr', {}, h('th', { style: { width: '28%' } }, f.label), h('td', {}, pr[f.key] || ''))))));
+}
+
+// ───────── Proposer la période suivante (brouillon modifiable, rien n'est écrit avant « Valider »)
+function proposeDialog(cls, periods, cur) {
+  const today = model.todayIso();
+  const ci = Math.max(0, periods.indexOf(cur));
+  const next = periods.find((p, i) => i > ci && p.start > today) || periods[Math.min(ci + 1, periods.length - 1)] || cur;
+  const progs = P.ofClass('programmation', cls.id);
+  const manuals = store.all('manual').filter(m => (m.chapters || []).length);
+  const st = { to: next, source: 'programme', manualId: manuals[0]?.id || null, progIds: progs.map(p => p.id), rows: [], weeks: 1, stats: {} };
+  const body = h('div', { class: 'propose' });
+  const recompute = () => { const r = PR.propose({ cls, to: st.to, source: st.source, manualId: st.manualId, programmationIds: st.progIds }); Object.assign(st, { rows: r.rows, weeks: r.weeks, stats: r.stats }); draw(); };
+  const draw = () => {
+    const days = PR.classDays(cls, st.to);
+    const wk = (r) => h('select', { 'aria-label': `Semaine de « ${r.title} »`, 'data-testid': 'prop-week', onchange: (e) => { r.week = Number(e.target.value); } },
+      Array.from({ length: st.weeks }, (_, i) => h('option', { value: i + 1, selected: r.week === i + 1 }, `S${i + 1}`)));
+    body.replaceChildren(
+      h('div', { class: 'grid-2 propose-opts' },
+        h('div', {},
+          field('Période à préparer', h('select', { 'data-testid': 'prop-period', onchange: (e) => { st.to = periods.find(p => p.id === e.target.value); recompute(); } },
+            periods.map((p, i) => h('option', { value: p.id, selected: p.id === st.to.id }, `P${i + 1} · ${model.frShort(p.start)} → ${model.frShort(p.end)}`)))),
+          h('fieldset', { class: 'propose-src' }, h('legend', {}, 'Partir de'),
+            h('label', { class: `propose-choice${st.source === 'programme' ? ' on' : ''}` }, h('input', { type: 'radio', name: 'prop-src', 'data-testid': 'prop-src-programme', checked: st.source === 'programme', onchange: () => { st.source = 'programme'; recompute(); } }),
+              h('span', {}, h('strong', {}, 'Les programmes'), h('br'), h('span', { class: 'small muted' }, 'les notions de ta programmation pour cette période'))),
+            h('label', { class: `propose-choice${st.source === 'manuel' ? ' on' : ''}` }, h('input', { type: 'radio', name: 'prop-src', 'data-testid': 'prop-src-manuel', disabled: !manuals.length, checked: st.source === 'manuel', onchange: () => { st.source = 'manuel'; recompute(); } }),
+              h('span', {}, h('strong', {}, 'Mon manuel'), h('br'), manuals.length
+                ? h('select', { 'data-testid': 'prop-manual', 'aria-label': 'Manuel', onchange: (e) => { st.manualId = e.target.value; st.source = 'manuel'; recompute(); } }, manuals.map(m => h('option', { value: m.id, selected: m.id === st.manualId }, `${m.title}${m.subject ? ` (${m.subject})` : ''}`)))
+                : h('span', { class: 'small muted' }, 'ajoute d’abord le sommaire d’un manuel (Préparer › Manuels)'))))),
+        h('div', {},
+          h('p', { class: 'small', style: { margin: '0 0 6px' } }, h('strong', {}, 'Disciplines')),
+          progs.length ? h('div', { class: 'chips' }, progs.map(p => h('label', { class: 'chip' }, h('input', { type: 'checkbox', checked: st.progIds.includes(p.id), onchange: (e) => { st.progIds = e.target.checked ? [...st.progIds, p.id] : st.progIds.filter(x => x !== p.id); recompute(); } }), `${p.subject}${p.level ? ` · ${p.level}` : ''}`)))
+            : h('p', { class: 'muted small' }, 'Aucune programmation : crée-la dans Préparer › Programmations (les programmes officiels sont proposés).'),
+          h('ul', { class: 'small propose-stats', 'data-testid': 'prop-stats' },
+            h('li', {}, h('strong', {}, String(st.stats.done || 0)), ' notion(s) des périodes passées cochées faites'),
+            h('li', {}, h('strong', {}, String(st.stats.reported || 0)), ' à reporter (pas terminées)'),
+            h('li', {}, h('strong', {}, `${st.weeks} semaine(s)`), `, ${days} jour(s) de classe pour toi (vacances${model.hasBinome(cls) ? ' et jours du binôme' : ''} retirés)`)))),
+      st.rows.length ? h('table', { class: 'table propose-table', 'data-testid': 'prop-table' },
+        h('thead', {}, h('tr', {}, h('th', { 'aria-label': 'Garder' }), h('th', {}, 'Discipline'), h('th', {}, 'Notion ou chapitre (modifiable)'), h('th', {}, 'Source'), h('th', {}, 'Semaine'))),
+        h('tbody', {}, st.rows.map(r => h('tr', { class: r.include ? '' : 'off', 'data-testid': 'prop-row' },
+          h('td', {}, h('input', { type: 'checkbox', checked: r.include, 'aria-label': `Garder « ${r.title} »`, 'data-testid': 'prop-include', onchange: (e) => { r.include = e.target.checked; e.target.closest('tr').classList.toggle('off', !r.include); } })),
+          h('td', { class: 'small' }, r.subject),
+          h('td', {}, h('input', { value: r.title, 'aria-label': 'Intitulé', 'data-testid': 'prop-title', oninput: (e) => { r.title = e.target.value; } }), r.reported ? h('span', { class: 'tag tag-warn' }, r.fromPeriod ? `reporté de P${r.fromPeriod}` : 'reporté') : null),
+          h('td', { class: 'small muted' }, r.src),
+          h('td', {}, wk(r))))))
+        : h('p', { class: 'muted', 'data-testid': 'prop-empty' }, st.source === 'manuel' ? 'Rien à proposer : relie les chapitres du sommaire à tes notions, ou tout est déjà fait.' : 'Rien à proposer pour cette période : pas de notion prévue ni à reporter.'),
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn btn-small', 'data-testid': 'prop-add', onclick: () => {
+        const p = progs.find(x => st.progIds.includes(x.id)) || progs[0];
+        st.rows.push({ key: store.uid(), include: true, programmationId: p?.id || null, subject: p?.subject || '', level: p?.level || '', title: '', notionIds: [], src: 'Ajout', reported: false, week: 1 }); draw();
+        body.querySelectorAll('[data-testid=prop-title]').forEach((x, i, a) => { if (i === a.length - 1) x.focus(); });
+      } }, '+ Ajouter une ligne'), h('span', { class: 'small muted' }, 'Rien n’est enregistré avant « Valider ». Les lignes déjà présentes dans tes progressions sont gardées.')));
+  };
+  recompute();
+  modal({ title: '✦ Proposer la période suivante', wide: true, body, actions: [{ label: 'Annuler' }, { label: 'Valider', primary: true, testid: 'prop-apply', onClick: async () => {
+    const n = await PR.apply(cls, st.to, st.rows);
+    toast(n ? `${n} ligne(s) ajoutée(s) aux progressions de P${periods.indexOf(st.to) + 1}` : 'Rien de nouveau : tout était déjà dans tes progressions', { action: n ? 'Annuler' : null, onAction: () => store.undo() });
+    selPeriod = st.to.id; rerender();
+  } }] });
 }

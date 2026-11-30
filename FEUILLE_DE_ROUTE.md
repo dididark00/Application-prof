@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (260) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 271 entrées.
+Légende : ✅ Réalisé (262) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 273 entrées.
 
 ## Étape 1 — Socle
 
@@ -299,3 +299,5 @@ Légende : ✅ Réalisé (260) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §2 Ergonomie | Aujourd’hui en trois vues (Tout voir · Ma journée · Cahier journal) : grande tuile « En ce moment » avec le temps restant, frise miniature, et page « Ma journée » en frise (heures et matières, passé / en cours / à venir, repère de l’heure) avec la séance du moment au centre, celle d’avant et celle d’après | Aujourd’hui › Ma journée (frise). Cliquer un créneau l’ouvre ; « Marquer faite » coche aussi le cahier journal. |
 | ✅ | §2 Ergonomie | Même style sur toutes les pages : rubrique et kanji au-dessus de chaque titre, pages de la rubrique en pastilles colorées comme l’onglet, séquences avec la couleur de la matière, une barre d’avancement et « en cours / terminée » | Impressions et exports inchangés. |
 | ✅ | §5 Préparation | Cahier journal en tableau : une ligne par moment (heure, séance et objectif, Faite ?, bilan saisi directement dans la ligne) | Cahier journal › Disposition : Deux panneaux · Tableau · Liste complète (choix retenu sur l’appareil). |
+| ✅ | §5 Préparation | Sommaire des manuels : chapitres tapés ou lus sur une photo du sommaire (lecture sur l’appareil, rien n’est envoyé), reliés automatiquement aux notions de la programmation (à vérifier), « fait » cochable | Préparer › Manuels › Sommaire. Aucun contenu d’éditeur fourni : seulement ce que l’enseignante saisit. |
+| ✅ | §6 Planifier | Proposer la période suivante : à partir des programmes (notions de la programmation) ou du sommaire d’un manuel, selon ce qui est coché fait (progressions et cahier journal), notions non terminées reportées, réparties sur les semaines de la période ; brouillon entièrement modifiable avant « Valider », sans doublon ni écrasement | Préparer › Progressions › ✦ Proposer la période suivante. Annulable. |

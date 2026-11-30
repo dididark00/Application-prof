@@ -1979,3 +1979,18 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
   .cjt tr { display: grid; grid-template-columns: 8px auto 1fr auto; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .cjt td { border: 0; padding: 0; } .cjt-bar { grid-row: span 2; } .cjt-bilan { grid-column: 2 / -1; min-width: 0; }
 }
+
+/* ───── v0.15 : sommaire des manuels et proposition de la période suivante ───── */
+.sommaire { margin: 6px 0 16px; }
+.sommaire-table td { vertical-align: middle; } .sommaire-table .ch-n { width: 64px; } .sommaire-table .ch-p { width: 96px; }
+.sommaire-table .field { margin: 0; } .sommaire-table .field > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.sommaire-table select { max-width: 280px; } .sommaire-table tr.unlinked select { border: 1px dashed var(--accent); color: var(--accent); }
+.propose-opts { align-items: start; gap: 16px; margin-bottom: 12px; }
+.propose-src { border: 0; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; } .propose-src legend { font-weight: 700; font-size: .9rem; margin-bottom: 4px; }
+.propose-choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); cursor: pointer; }
+.propose-choice.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.propose-choice input[type=radio] { margin-top: 4px; accent-color: var(--accent); } .propose-choice select { margin-top: 6px; max-width: 100%; }
+.propose-stats { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 3px; }
+.propose-table input:not([type]) , .propose-table td > input[aria-label="Intitulé"] { width: 100%; min-width: 180px; }
+.propose-table tr.off { opacity: .45; } .propose-table td { vertical-align: middle; }
+.tag-warn { background: #fff1e0; border-color: #ffd2a8; color: #a64b00; font-weight: 700; margin-left: 6px; }
