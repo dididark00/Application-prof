@@ -2016,3 +2016,27 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
 .pdf-body textarea { width: 100%; min-height: 48px; } .pdf-body p { margin: 4px 0 0; } .pdf-old s { color: var(--ink-2); }
 .pdf-tag-nouveau { background: #e3f6ea; color: #1f7a45; } .pdf-tag-modifié { background: #fff1dc; color: #9a5800; } .pdf-tag-retiré { background: #fde3e8; color: #a3223b; } .pdf-tag-identique { background: var(--surface-2); }
 @media (max-width: 700px) { .pdf-row { grid-template-columns: 1fr; } .pdf-keep { flex-direction: row; align-items: center; } }
+
+/* ───── v0.19 : atelier de frises ───── */
+.fr-filters .row { gap: 8px 14px; align-items: center; margin-bottom: 8px; } .fr-filters label { display: inline-flex; gap: 6px; align-items: center; }
+.fr-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.fr-card { display: flex; flex-direction: column; gap: 6px; } .fr-card.on { outline: 3px solid var(--accent); outline-offset: 2px; }
+.fr-card h3 { margin: 2px 0; font-size: 1rem; } .fr-card p { margin: 0; } .fr-card .btn { align-self: flex-start; margin-top: auto; }
+.fr-thumb { background: #fff; border-radius: 10px; border: 1px solid var(--line); padding: 4px; overflow: hidden; }
+.fr-thumb svg, .fr-big svg { display: block; width: 100%; height: auto; }
+.fr-tags { gap: 4px; }
+.fr-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 8px 0; } .fr-steps figure { margin: 0; } .fr-steps figcaption { font-weight: 700; margin-bottom: 4px; }
+.fr-big { background: #fff; border-radius: 12px; border: 1px solid var(--line); padding: 6px; }
+.fr-legend { color: var(--ink-2); }
+.fr-proj { position: fixed; inset: 0; z-index: 1000; background: #fff; color: #111; display: flex; flex-direction: column; gap: 10px; padding: 18px 22px; }
+.fr-proj-head h2 { margin: 0; font-size: clamp(1.3rem, 2.6vw, 2.2rem); color: #111; background: none; -webkit-text-fill-color: currentColor; }
+.fr-proj-cons { margin: 4px 0 0; font-size: clamp(1.1rem, 2.2vw, 1.8rem); font-weight: 600; }
+.fr-proj-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: auto; }
+.fr-proj-stage svg { height: auto; max-height: 100%; }
+.fr-proj-legend { margin: 0; font-size: clamp(1rem, 1.6vw, 1.3rem); }
+.fr-proj-bar .btn { min-height: 48px; font-size: 1.05rem; } .fr-proj .btn:not(.btn-primary) { background: #f3eef8 !important; color: #111 !important; border: 1px solid #b9a9c9 !important; } .fr-proj .btn:disabled { opacity: .45; }
+.fr-hist { margin-top: 12px; }
+@media (max-width: 700px) { .fr-steps { grid-template-columns: 1fr; } }
+.fr-print h1 { font-size: 16pt; margin: 0 0 2mm; } .fr-print h2 { font-size: 12pt; margin: 4mm 0 2mm; }
+.fr-print-sec { break-inside: avoid; } .fr-print-row { break-inside: avoid; margin: 0 0 3mm; }
+.print-root .fr-print-row svg { display: block; max-width: none !important; width: auto; height: auto; }

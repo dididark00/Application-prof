@@ -1,0 +1,4739 @@
+{
+  "schemaVersion": "1.0.0",
+  "title": "CClasseur — Bibliothèque de frises",
+  "license": "CC0-1.0",
+  "coordinateSystem": {
+    "unit": "interligne Seyès (2 mm à échelle réelle)",
+    "axis": "x vers la droite, y vers le bas",
+    "baseline": 0,
+    "majorGridEvery": 4,
+    "tileOrigin": "x=0, y=0",
+    "colorPolicy": "aplats décoratifs après le geste ; contours inchangés"
+  },
+  "levels": [
+    "CP",
+    "CE1",
+    "CE2",
+    "CM1",
+    "CM2"
+  ],
+  "palettes": {
+    "pastel": [
+      "#F5C4D7",
+      "#B9DBF1",
+      "#F8E39A",
+      "#C7E4BD"
+    ],
+    "hiver": [
+      "#C5E5F4",
+      "#D9DAF4",
+      "#A9CDE6",
+      "#F2F1FA"
+    ],
+    "printemps": [
+      "#E8BDE3",
+      "#C7E5BC",
+      "#FCE4A4",
+      "#BFE4E4"
+    ],
+    "automne": [
+      "#F4CA93",
+      "#E7A8A1",
+      "#F5DEA4",
+      "#C6D5A5"
+    ],
+    "noel": [
+      "#D7E9C9",
+      "#E9A8AC",
+      "#F2D38C",
+      "#A9D6C7"
+    ]
+  },
+  "motifs": [
+    {
+      "id": "cal-cp-01",
+      "title": "Collier de petites perles",
+      "category": "calligraphie",
+      "level": "CP",
+      "difficulty": 1,
+      "goal": "Boucles montantes d’un interligne",
+      "instruction": "Pars sur la ligne de base et garde les boucles à la même hauteur.",
+      "unitWidth": 4,
+      "top": -1,
+      "bottom": 0,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles montantes"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.12 0.48 -0.25 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 C 0.25 -0.25 0.9 0 2 0 C 2.24 -0.12 2.48 -0.25 2.72 -0.44 C 2.91 -0.64 2.91 -1 3.15 -1 C 3.83 -1 3.45 -0.62 2.72 -0.44 C 2.25 -0.25 2.9 0 4 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 0.5758,
+              "y": -0.3392,
+              "angle": 116.09
+            },
+            {
+              "x": 3.1152,
+              "y": -0.9972,
+              "angle": -13.86
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.72 -0.44 C 2.91 -0.64 2.91 -1 3.15 -1 C 3.83 -1 3.45 -0.62 2.72 -0.44 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "cal-cp-02",
+      "title": "Petits ponts du jardin",
+      "category": "calligraphie",
+      "level": "CP",
+      "difficulty": 1,
+      "goal": "Régularité des ponts",
+      "instruction": "Monte d’un interligne et redescends sur la ligne de base.",
+      "unitWidth": 4,
+      "top": -1,
+      "bottom": 0,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "ponts"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.35 -0.65 0.62 -1 1 -1 C 1.45 -1 1.75 -0.55 2 0 C 2.35 -0.65 2.62 -1 3 -1 C 3.45 -1 3.75 -0.55 4 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 2.0,
+              "y": -0.0,
+              "angle": -61.4
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 0 C 0.35 -0.65 0.62 -1 1 -1 C 1.45 -1 1.75 -0.55 2 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2 0 C 2.35 -0.65 2.62 -1 3 -1 C 3.45 -1 3.75 -0.55 4 0 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "cal-cp-03",
+      "title": "Guirlande de coupes",
+      "category": "calligraphie",
+      "level": "CP",
+      "difficulty": 1,
+      "goal": "Coupes et arrondis",
+      "instruction": "Pars sur la ligne supérieure et arrondis sans angle en bas.",
+      "unitWidth": 4,
+      "top": -1,
+      "bottom": 0,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "coupes"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 -1 C 0.1 -0.2 0.35 0 1 0 C 1.65 0 1.9 -0.2 2 -1 C 2.1 -0.2 2.35 0 3 0 C 3.65 0 3.9 -0.2 4 -1",
+          "start": {
+            "x": 0,
+            "y": -1
+          },
+          "end": {
+            "x": 4.0,
+            "y": -1.0
+          },
+          "arrows": [
+            {
+              "x": 1.5298,
+              "y": -0.0838,
+              "angle": -22.48
+            },
+            {
+              "x": 2.4702,
+              "y": -0.0838,
+              "angle": 22.48
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 -1 C 0.1 -0.2 0.35 0 1 0 C 1.65 0 1.9 -0.2 2 -1 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2 -1 C 2.1 -0.2 2.35 0 3 0 C 3.65 0 3.9 -0.2 4 -1 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "cal-cp-04",
+      "title": "Vagues du ruisseau",
+      "category": "calligraphie",
+      "level": "CP",
+      "difficulty": 1,
+      "goal": "Souplesse et continuité du geste",
+      "instruction": "Alterne une vague au-dessus et une au-dessous de la ligne.",
+      "unitWidth": 4,
+      "top": -1,
+      "bottom": 1,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "ondulations"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.5 -1 0.5 -1 1 0 C 1.5 1 1.5 1 2 0 C 2.5 -1 2.5 -1 3 0 C 3.5 1 3.5 1 4 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.286,
+              "y": 0.5441,
+              "angle": 59.36
+            },
+            {
+              "x": 2.714,
+              "y": -0.5441,
+              "angle": 59.36
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 0 C 0.5 -1 0.5 -1 1 0 C 1.5 1 1.5 1 2 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2 0 C 2.5 -1 2.5 -1 3 0 C 3.5 1 3.5 1 4 0 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "cal-cp-05",
+      "title": "Collier des petites arches",
+      "category": "calligraphie",
+      "level": "CP",
+      "difficulty": 1,
+      "goal": "Ponts et espaces réguliers",
+      "instruction": "Trace un pont puis une liaison horizontale, et recommence.",
+      "unitWidth": 4,
+      "top": -1,
+      "bottom": 0,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "liaisons",
+        "ponts"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.35 -0.65 0.62 -1 1 -1 C 1.45 -1 1.75 -0.55 2 0 L 4 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.775,
+              "y": -0.432,
+              "angle": 58.68
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 0 C 0.35 -0.65 0.62 -1 1 -1 C 1.45 -1 1.75 -0.55 2 0 Z",
+          "paletteSlot": 0
+        }
+      ]
+    },
+    {
+      "id": "cal-ce1-01",
+      "title": "Guirlande de grandes boucles",
+      "category": "calligraphie",
+      "level": "CE1",
+      "difficulty": 2,
+      "goal": "Boucles montantes de trois interlignes",
+      "instruction": "Monte à trois interlignes, croise puis reviens sur la ligne.",
+      "unitWidth": 4,
+      "top": -3,
+      "bottom": 0,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles montantes"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.36 0.48 -0.75 0.72 -1.32 C 0.91 -1.92 0.91 -3 1.15 -3 C 1.83 -3 1.45 -1.86 0.72 -1.32 C 0.25 -0.75 0.9 0 2 0 C 2.24 -0.36 2.48 -0.75 2.72 -1.32 C 2.91 -1.92 2.91 -3 3.15 -3 C 3.83 -3 3.45 -1.86 2.72 -1.32 C 2.25 -0.75 2.9 0 4 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.0295,
+              "y": -2.878,
+              "angle": -69.28
+            },
+            {
+              "x": 0.6493,
+              "y": -0.612,
+              "angle": 64.35
+            },
+            {
+              "x": 2.7318,
+              "y": -1.3607,
+              "angle": -73.8
+            },
+            {
+              "x": 3.249,
+              "y": -1.8991,
+              "angle": 123.24
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -1.32 C 0.91 -1.92 0.91 -3 1.15 -3 C 1.83 -3 1.45 -1.86 0.72 -1.32 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.72 -1.32 C 2.91 -1.92 2.91 -3 3.15 -3 C 3.83 -3 3.45 -1.86 2.72 -1.32 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "cal-ce1-02",
+      "title": "Perles et lanternes",
+      "category": "calligraphie",
+      "level": "CE1",
+      "difficulty": 2,
+      "goal": "Alternance des hauteurs e/l",
+      "instruction": "Alterne une petite boucle et une grande boucle de trois interlignes.",
+      "unitWidth": 4,
+      "top": -3,
+      "bottom": 0,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles montantes"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.12 0.48 -0.25 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 C 0.25 -0.25 0.9 0 2 0 C 2.24 -0.36 2.48 -0.75 2.72 -1.32 C 2.91 -1.92 2.91 -3 3.15 -3 C 3.83 -3 3.45 -1.86 2.72 -1.32 C 2.25 -0.75 2.9 0 4 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 0.5762,
+              "y": -0.34,
+              "angle": 116.09
+            },
+            {
+              "x": 2.7315,
+              "y": -1.3597,
+              "angle": -73.8
+            },
+            {
+              "x": 3.2493,
+              "y": -1.8995,
+              "angle": 123.24
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.72 -1.32 C 2.91 -1.92 2.91 -3 3.15 -3 C 3.83 -3 3.45 -1.86 2.72 -1.32 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "cal-ce1-03",
+      "title": "Montagnes arrondies",
+      "category": "calligraphie",
+      "level": "CE1",
+      "difficulty": 2,
+      "goal": "Alternance de ponts de deux hauteurs",
+      "instruction": "Alterne un pont d’un interligne et un pont de deux interlignes.",
+      "unitWidth": 4,
+      "top": -2,
+      "bottom": 0,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "ponts"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.35 -0.65 0.62 -1 1 -1 C 1.45 -1 1.75 -0.55 2 0 C 2.35 -1.3 2.62 -2 3 -2 C 3.45 -2 3.75 -1.1 4 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.8065,
+              "y": -0.3796,
+              "angle": 60.33
+            },
+            {
+              "x": 2.8082,
+              "y": -1.9339,
+              "angle": -34.86
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 0 C 0.35 -0.65 0.62 -1 1 -1 C 1.45 -1 1.75 -0.55 2 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2 0 C 2.35 -1.3 2.62 -2 3 -2 C 3.45 -2 3.75 -1.1 4 0 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "cal-ce1-04",
+      "title": "Petites boucles suspendues",
+      "category": "calligraphie",
+      "level": "CE1",
+      "difficulty": 2,
+      "goal": "Boucles descendantes",
+      "instruction": "Descends de deux interlignes et remonte en croisant ton tracé.",
+      "unitWidth": 4,
+      "top": 0,
+      "bottom": 2,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles descendantes"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.35 0 1.05 0.28 0.95 0.9 C 0.9 1.44 0.9 2 0.65 2 C -0.05 2 0.08 1.44 0.95 0.9 C 1.3 0.48 1.65 0 2 0 C 2.35 0 3.05 0.28 2.95 0.9 C 2.9 1.44 2.9 2 2.65 2 C 1.95 2 2.08 1.44 2.95 0.9 C 3.3 0.48 3.65 0 4 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 0.4154,
+              "y": 1.9707,
+              "angle": -165.17
+            },
+            {
+              "x": 2.0,
+              "y": 0.0,
+              "angle": -3.85
+            },
+            {
+              "x": 2.4154,
+              "y": 1.9707,
+              "angle": -165.17
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.95 0.9 C 0.9 1.44 0.9 2 0.65 2 C -0.05 2 0.08 1.44 0.95 0.9 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.95 0.9 C 2.9 1.44 2.9 2 2.65 2 C 1.95 2 2.08 1.44 2.95 0.9 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "cal-ce1-05",
+      "title": "Ruban du ruisseau",
+      "category": "calligraphie",
+      "level": "CE1",
+      "difficulty": 2,
+      "goal": "Régularité de deux lignes ondulées",
+      "instruction": "Trace les deux lignes de gauche à droite, puis colorie entre elles.",
+      "unitWidth": 4,
+      "top": -2,
+      "bottom": 1,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "ondulations",
+        "parallélisme"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 -1 C 1 -2 1 -2 2 -1 C 3 0 3 0 4 -1",
+          "start": {
+            "x": 0,
+            "y": -1
+          },
+          "end": {
+            "x": 4.0,
+            "y": -1.0
+          },
+          "arrows": [
+            {
+              "x": 2.0,
+              "y": -1.0,
+              "angle": 44.95
+            }
+          ]
+        },
+        {
+          "d": "M 0 0 C 1 -1 1 -1 2 0 C 3 1 3 1 4 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 2.0,
+              "y": 0.0,
+              "angle": 44.95
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 -1 C 1 -2 1 -2 2 -1 C 3 0 3 0 4 -1 L 4 0 C 3 1 3 1 2 0 C 1 -1 1 -1 0 0 Z",
+          "paletteSlot": 0
+        }
+      ]
+    },
+    {
+      "id": "cal-ce2-01",
+      "title": "Guirlande de lanternes",
+      "category": "calligraphie",
+      "level": "CE2",
+      "difficulty": 3,
+      "goal": "Enchaîner petites et grandes boucles",
+      "instruction": "Trace deux petites boucles puis deux grandes, sans lever le crayon.",
+      "unitWidth": 8,
+      "top": -3,
+      "bottom": 0,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles montantes"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.12 0.48 -0.25 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 C 0.25 -0.25 0.9 0 2 0 C 2.24 -0.12 2.48 -0.25 2.72 -0.44 C 2.91 -0.64 2.91 -1 3.15 -1 C 3.83 -1 3.45 -0.62 2.72 -0.44 C 2.25 -0.25 2.9 0 4 0 C 4.24 -0.36 4.48 -0.75 4.72 -1.32 C 4.91 -1.92 4.91 -3 5.15 -3 C 5.83 -3 5.45 -1.86 4.72 -1.32 C 4.25 -0.75 4.9 0 6 0 C 6.24 -0.36 6.48 -0.75 6.72 -1.32 C 6.91 -1.92 6.91 -3 7.15 -3 C 7.83 -3 7.45 -1.86 6.72 -1.32 C 6.25 -0.75 6.9 0 8 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.483,
+              "y": -0.0205,
+              "angle": 4.83
+            },
+            {
+              "x": 2.9709,
+              "y": -0.0933,
+              "angle": 12.15
+            },
+            {
+              "x": 5.0288,
+              "y": -2.876,
+              "angle": -69.28
+            },
+            {
+              "x": 5.4872,
+              "y": -0.0603,
+              "angle": 14.23
+            },
+            {
+              "x": 7.442,
+              "y": -2.8673,
+              "angle": 60.61
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.72 -0.44 C 2.91 -0.64 2.91 -1 3.15 -1 C 3.83 -1 3.45 -0.62 2.72 -0.44 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4.72 -1.32 C 4.91 -1.92 4.91 -3 5.15 -3 C 5.83 -3 5.45 -1.86 4.72 -1.32 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6.72 -1.32 C 6.91 -1.92 6.91 -3 7.15 -3 C 7.83 -3 7.45 -1.86 6.72 -1.32 Z",
+          "paletteSlot": 3
+        }
+      ]
+    },
+    {
+      "id": "cal-ce2-02",
+      "title": "Lianes du jardin",
+      "category": "calligraphie",
+      "level": "CE2",
+      "difficulty": 3,
+      "goal": "Alternance boucles montantes et descendantes",
+      "instruction": "Alterne une boucle d’un interligne en haut et une de deux interlignes en bas.",
+      "unitWidth": 4,
+      "top": -1,
+      "bottom": 2,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles descendantes",
+        "boucles montantes"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.12 0.48 -0.25 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 C 0.25 -0.25 0.9 0 2 0 C 2.35 0 3.05 0.28 2.95 0.9 C 2.9 1.44 2.9 2 2.65 2 C 1.95 2 2.08 1.44 2.95 0.9 C 3.3 0.48 3.65 0 4 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.0032,
+              "y": -0.5258,
+              "angle": 160.72
+            },
+            {
+              "x": 2.5675,
+              "y": 0.1683,
+              "angle": 29.52
+            },
+            {
+              "x": 2.2059,
+              "y": 1.7806,
+              "angle": -104.92
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.95 0.9 C 2.9 1.44 2.9 2 2.65 2 C 1.95 2 2.08 1.44 2.95 0.9 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "cal-ce2-03",
+      "title": "Arches du château",
+      "category": "calligraphie",
+      "level": "CE2",
+      "difficulty": 3,
+      "goal": "Ponts de hauteurs variables",
+      "instruction": "Trace un petit pont, deux grands ponts puis un petit pont.",
+      "unitWidth": 8,
+      "top": -2,
+      "bottom": 0,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "ponts"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.35 -0.65 0.62 -1 1 -1 C 1.45 -1 1.75 -0.55 2 0 C 2.35 -1.3 2.62 -2 3 -2 C 3.45 -2 3.75 -1.1 4 0 C 4.35 -1.3 4.62 -2 5 -2 C 5.45 -2 5.75 -1.1 6 0 C 6.35 -0.65 6.62 -1 7 -1 C 7.45 -1 7.75 -0.55 8 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 2.0219,
+              "y": -0.0805,
+              "angle": -74.75
+            },
+            {
+              "x": 3.5528,
+              "y": -1.4594,
+              "angle": 64.66
+            },
+            {
+              "x": 4.4731,
+              "y": -1.4525,
+              "angle": -65.87
+            },
+            {
+              "x": 5.9812,
+              "y": -0.0813,
+              "angle": 76.95
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 0 C 0.35 -0.65 0.62 -1 1 -1 C 1.45 -1 1.75 -0.55 2 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2 0 C 2.35 -1.3 2.62 -2 3 -2 C 3.45 -2 3.75 -1.1 4 0 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4 0 C 4.35 -1.3 4.62 -2 5 -2 C 5.45 -2 5.75 -1.1 6 0 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6 0 C 6.35 -0.65 6.62 -1 7 -1 C 7.45 -1 7.75 -0.55 8 0 Z",
+          "paletteSlot": 3
+        }
+      ]
+    },
+    {
+      "id": "cal-ce2-04",
+      "title": "Collier de gouttes",
+      "category": "calligraphie",
+      "level": "CE2",
+      "difficulty": 3,
+      "goal": "Contrôle des hauteurs et des changements de direction",
+      "instruction": "Alterne une boucle haute de trois interlignes et une boucle basse de deux.",
+      "unitWidth": 4,
+      "top": -3,
+      "bottom": 2,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles descendantes",
+        "boucles montantes"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.36 0.48 -0.75 0.72 -1.32 C 0.91 -1.92 0.91 -3 1.15 -3 C 1.83 -3 1.45 -1.86 0.72 -1.32 C 0.25 -0.75 0.9 0 2 0 C 2.35 0 3.05 0.28 2.95 0.9 C 2.9 1.44 2.9 2 2.65 2 C 1.95 2 2.08 1.44 2.95 0.9 C 3.3 0.48 3.65 0 4 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.2674,
+              "y": -2.9845,
+              "angle": 17.03
+            },
+            {
+              "x": 1.0846,
+              "y": -0.2117,
+              "angle": 27.84
+            },
+            {
+              "x": 2.8193,
+              "y": 1.8551,
+              "angle": 111.51
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -1.32 C 0.91 -1.92 0.91 -3 1.15 -3 C 1.83 -3 1.45 -1.86 0.72 -1.32 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.95 0.9 C 2.9 1.44 2.9 2 2.65 2 C 1.95 2 2.08 1.44 2.95 0.9 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "cal-ce2-05",
+      "title": "Ruban de l’océan",
+      "category": "calligraphie",
+      "level": "CE2",
+      "difficulty": 3,
+      "goal": "Maîtriser les ondulations amples et leur parallélisme",
+      "instruction": "Trace les deux lignes de gauche à droite, puis colorie entre elles.",
+      "unitWidth": 4,
+      "top": -3,
+      "bottom": 2,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "ondulations",
+        "parallélisme"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 -1 C 1 -3 1 -3 2 -1 C 3 1 3 1 4 -1",
+          "start": {
+            "x": 0,
+            "y": -1
+          },
+          "end": {
+            "x": 4.0,
+            "y": -1.0
+          },
+          "arrows": [
+            {
+              "x": 1.428,
+              "y": -2.0883,
+              "angle": 59.36
+            },
+            {
+              "x": 2.572,
+              "y": 0.0883,
+              "angle": 59.36
+            }
+          ]
+        },
+        {
+          "d": "M 0 0 C 1 -2 1 -2 2 0 C 3 2 3 2 4 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.428,
+              "y": -1.0883,
+              "angle": 59.36
+            },
+            {
+              "x": 2.572,
+              "y": 1.0883,
+              "angle": 59.36
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 -1 C 1 -3 1 -3 2 -1 C 3 1 3 1 4 -1 L 4 0 C 3 2 3 2 2 0 C 1 -2 1 -2 0 0 Z",
+          "paletteSlot": 0
+        }
+      ]
+    },
+    {
+      "id": "cal-cm1-01",
+      "title": "Arabesques du jardin",
+      "category": "calligraphie",
+      "level": "CM1",
+      "difficulty": 4,
+      "goal": "Enchaîner trois familles de gestes",
+      "instruction": "Enchaîne petite boucle, grande boucle, pont puis boucle descendante.",
+      "unitWidth": 8,
+      "top": -3,
+      "bottom": 2,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles descendantes",
+        "boucles montantes",
+        "ponts"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.12 0.48 -0.25 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 C 0.25 -0.25 0.9 0 2 0 C 2.24 -0.36 2.48 -0.75 2.72 -1.32 C 2.91 -1.92 2.91 -3 3.15 -3 C 3.83 -3 3.45 -1.86 2.72 -1.32 C 2.25 -0.75 2.9 0 4 0 C 4.35 -0.65 4.62 -1 5 -1 C 5.45 -1 5.75 -0.55 6 0 C 6.35 0 7.05 0.28 6.95 0.9 C 6.9 1.44 6.9 2 6.65 2 C 5.95 2 6.08 1.44 6.95 0.9 C 7.3 0.48 7.65 0 8 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 0.8956,
+              "y": -0.1115,
+              "angle": 14.7
+            },
+            {
+              "x": 2.8914,
+              "y": -2.2188,
+              "angle": -81.67
+            },
+            {
+              "x": 2.5731,
+              "y": -0.835,
+              "angle": 80.96
+            },
+            {
+              "x": 5.2603,
+              "y": -0.9452,
+              "angle": 25.48
+            },
+            {
+              "x": 6.8603,
+              "y": 1.7233,
+              "angle": 103.89
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.72 -1.32 C 2.91 -1.92 2.91 -3 3.15 -3 C 3.83 -3 3.45 -1.86 2.72 -1.32 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4 0 C 4.35 -0.65 4.62 -1 5 -1 C 5.45 -1 5.75 -0.55 6 0 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6.95 0.9 C 6.9 1.44 6.9 2 6.65 2 C 5.95 2 6.08 1.44 6.95 0.9 Z",
+          "paletteSlot": 3
+        }
+      ]
+    },
+    {
+      "id": "cal-cm1-02",
+      "title": "Couronne de pétales",
+      "category": "calligraphie",
+      "level": "CM1",
+      "difficulty": 4,
+      "goal": "Coordonner boucles et grands ponts",
+      "instruction": "Alterne une petite boucle et un pont de deux interlignes.",
+      "unitWidth": 8,
+      "top": -2,
+      "bottom": 0,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles montantes",
+        "ponts"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.12 0.48 -0.25 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 C 0.25 -0.25 0.9 0 2 0 C 2.35 -1.3 2.62 -2 3 -2 C 3.45 -2 3.75 -1.1 4 0 C 4.24 -0.12 4.48 -0.25 4.72 -0.44 C 4.91 -0.64 4.91 -1 5.15 -1 C 5.83 -1 5.45 -0.62 4.72 -0.44 C 4.25 -0.25 4.9 0 6 0 C 6.35 -1.3 6.62 -2 7 -2 C 7.45 -2 7.75 -1.1 8 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 0.5724,
+              "y": -0.3323,
+              "angle": 116.09
+            },
+            {
+              "x": 2.4876,
+              "y": -1.4849,
+              "angle": -65.87
+            },
+            {
+              "x": 4.0,
+              "y": 0.0,
+              "angle": 76.95
+            },
+            {
+              "x": 4.5724,
+              "y": -0.3323,
+              "angle": 116.09
+            },
+            {
+              "x": 6.4876,
+              "y": -1.4849,
+              "angle": -65.87
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2 0 C 2.35 -1.3 2.62 -2 3 -2 C 3.45 -2 3.75 -1.1 4 0 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4.72 -0.44 C 4.91 -0.64 4.91 -1 5.15 -1 C 5.83 -1 5.45 -0.62 4.72 -0.44 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6 0 C 6.35 -1.3 6.62 -2 7 -2 C 7.45 -2 7.75 -1.1 8 0 Z",
+          "paletteSlot": 3
+        }
+      ]
+    },
+    {
+      "id": "cal-cm1-03",
+      "title": "Lianes et gouttes",
+      "category": "calligraphie",
+      "level": "CM1",
+      "difficulty": 4,
+      "goal": "Enchaîner quatre hauteurs",
+      "instruction": "Respecte les quatre hauteurs : 3 en haut, 2 en bas, 1 en haut, 1 en bas.",
+      "unitWidth": 8,
+      "top": -3,
+      "bottom": 2,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles descendantes",
+        "boucles montantes"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.36 0.48 -0.75 0.72 -1.32 C 0.91 -1.92 0.91 -3 1.15 -3 C 1.83 -3 1.45 -1.86 0.72 -1.32 C 0.25 -0.75 0.9 0 2 0 C 2.35 0 3.05 0.28 2.95 0.9 C 2.9 1.44 2.9 2 2.65 2 C 1.95 2 2.08 1.44 2.95 0.9 C 3.3 0.48 3.65 0 4 0 C 4.24 -0.12 4.48 -0.25 4.72 -0.44 C 4.91 -0.64 4.91 -1 5.15 -1 C 5.83 -1 5.45 -0.62 4.72 -0.44 C 4.25 -0.25 4.9 0 6 0 C 6.35 0 7.05 0.14 6.95 0.45 C 6.9 0.72 6.9 1 6.65 1 C 5.95 1 6.08 0.72 6.95 0.45 C 7.3 0.24 7.65 0 8 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.4973,
+              "y": -2.7198,
+              "angle": 83.23
+            },
+            {
+              "x": 1.8005,
+              "y": -0.0095,
+              "angle": 5.94
+            },
+            {
+              "x": 2.3085,
+              "y": 1.4554,
+              "angle": -57.43
+            },
+            {
+              "x": 5.0672,
+              "y": -0.982,
+              "angle": -23.64
+            },
+            {
+              "x": 6.6122,
+              "y": 0.0983,
+              "angle": 18.29
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -1.32 C 0.91 -1.92 0.91 -3 1.15 -3 C 1.83 -3 1.45 -1.86 0.72 -1.32 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.95 0.9 C 2.9 1.44 2.9 2 2.65 2 C 1.95 2 2.08 1.44 2.95 0.9 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4.72 -0.44 C 4.91 -0.64 4.91 -1 5.15 -1 C 5.83 -1 5.45 -0.62 4.72 -0.44 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6.95 0.45 C 6.9 0.72 6.9 1 6.65 1 C 5.95 1 6.08 0.72 6.95 0.45 Z",
+          "paletteSlot": 3
+        }
+      ]
+    },
+    {
+      "id": "cal-cm1-04",
+      "title": "Guirlande des trois hauteurs",
+      "category": "calligraphie",
+      "level": "CM1",
+      "difficulty": 4,
+      "goal": "Régularité des boucles de hauteurs 1, 2 et 3",
+      "instruction": "Monte successivement à 1, 2, 3 puis 2 interlignes.",
+      "unitWidth": 8,
+      "top": -3,
+      "bottom": 0,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles montantes"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.12 0.48 -0.25 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 C 0.25 -0.25 0.9 0 2 0 C 2.24 -0.24 2.48 -0.5 2.72 -0.88 C 2.91 -1.28 2.91 -2 3.15 -2 C 3.83 -2 3.45 -1.24 2.72 -0.88 C 2.25 -0.5 2.9 0 4 0 C 4.24 -0.36 4.48 -0.75 4.72 -1.32 C 4.91 -1.92 4.91 -3 5.15 -3 C 5.83 -3 5.45 -1.86 4.72 -1.32 C 4.25 -0.75 4.9 0 6 0 C 6.24 -0.24 6.48 -0.5 6.72 -0.88 C 6.91 -1.28 6.91 -2 7.15 -2 C 7.83 -2 7.45 -1.24 6.72 -0.88 C 6.25 -0.5 6.9 0 8 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.4442,
+              "y": -0.0237,
+              "angle": 4.83
+            },
+            {
+              "x": 3.1736,
+              "y": -1.1915,
+              "angle": 138.12
+            },
+            {
+              "x": 4.7315,
+              "y": -1.3597,
+              "angle": -73.8
+            },
+            {
+              "x": 4.613,
+              "y": -1.1465,
+              "angle": 117.34
+            },
+            {
+              "x": 6.943,
+              "y": -1.6962,
+              "angle": -74.98
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.72 -0.88 C 2.91 -1.28 2.91 -2 3.15 -2 C 3.83 -2 3.45 -1.24 2.72 -0.88 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4.72 -1.32 C 4.91 -1.92 4.91 -3 5.15 -3 C 5.83 -3 5.45 -1.86 4.72 -1.32 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6.72 -0.88 C 6.91 -1.28 6.91 -2 7.15 -2 C 7.83 -2 7.45 -1.24 6.72 -0.88 Z",
+          "paletteSlot": 3
+        }
+      ]
+    },
+    {
+      "id": "cal-cm1-05",
+      "title": "Vagues et lanternes",
+      "category": "calligraphie",
+      "level": "CM1",
+      "difficulty": 4,
+      "goal": "Transitions entre ondulation et boucle",
+      "instruction": "Trace une ondulation, une grande boucle, une petite boucle et une grande boucle.",
+      "unitWidth": 8,
+      "top": -3,
+      "bottom": 1,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles montantes",
+        "ondulations"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.5 -1 0.5 -1 1 0 C 1.5 1 1.5 1 2 0 C 2.24 -0.36 2.48 -0.75 2.72 -1.32 C 2.91 -1.92 2.91 -3 3.15 -3 C 3.83 -3 3.45 -1.86 2.72 -1.32 C 2.25 -0.75 2.9 0 4 0 C 4.24 -0.12 4.48 -0.25 4.72 -0.44 C 4.91 -0.64 4.91 -1 5.15 -1 C 5.83 -1 5.45 -0.62 4.72 -0.44 C 4.25 -0.25 4.9 0 6 0 C 6.24 -0.36 6.48 -0.75 6.72 -1.32 C 6.91 -1.92 6.91 -3 7.15 -3 C 7.83 -3 7.45 -1.86 6.72 -1.32 C 6.25 -0.75 6.9 0 8 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 2.1533,
+              "y": -0.2355,
+              "angle": -57.8
+            },
+            {
+              "x": 3.4263,
+              "y": -2.2503,
+              "angle": 112.47
+            },
+            {
+              "x": 4.42,
+              "y": -0.2302,
+              "angle": -31.67
+            },
+            {
+              "x": 5.8019,
+              "y": -0.0031,
+              "angle": 1.99
+            },
+            {
+              "x": 7.4974,
+              "y": -2.719,
+              "angle": 83.23
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 0 C 0.5 -1 0.5 -1 1 0 C 1.5 1 1.5 1 2 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.72 -1.32 C 2.91 -1.92 2.91 -3 3.15 -3 C 3.83 -3 3.45 -1.86 2.72 -1.32 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4.72 -0.44 C 4.91 -0.64 4.91 -1 5.15 -1 C 5.83 -1 5.45 -0.62 4.72 -0.44 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6.72 -1.32 C 6.91 -1.92 6.91 -3 7.15 -3 C 7.83 -3 7.45 -1.86 6.72 -1.32 Z",
+          "paletteSlot": 3
+        }
+      ]
+    },
+    {
+      "id": "cal-cm2-01",
+      "title": "Arabesque des quatre saisons",
+      "category": "calligraphie",
+      "level": "CM2",
+      "difficulty": 5,
+      "goal": "Fluidité d’un enchaînement composite",
+      "instruction": "Enchaîne une petite boucle, une grande boucle, un grand pont et une boucle basse.",
+      "unitWidth": 8,
+      "top": -3,
+      "bottom": 2,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles descendantes",
+        "boucles montantes",
+        "ponts"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.12 0.48 -0.25 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 C 0.25 -0.25 0.9 0 2 0 C 2.24 -0.36 2.48 -0.75 2.72 -1.32 C 2.91 -1.92 2.91 -3 3.15 -3 C 3.83 -3 3.45 -1.86 2.72 -1.32 C 2.25 -0.75 2.9 0 4 0 C 4.35 -1.3 4.62 -2 5 -2 C 5.45 -2 5.75 -1.1 6 0 C 6.35 0 7.05 0.28 6.95 0.9 C 6.9 1.44 6.9 2 6.65 2 C 5.95 2 6.08 1.44 6.95 0.9 C 7.3 0.48 7.65 0 8 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.1725,
+              "y": -0.0559,
+              "angle": 8.09
+            },
+            {
+              "x": 2.9942,
+              "y": -2.7743,
+              "angle": -73.53
+            },
+            {
+              "x": 3.0948,
+              "y": -0.2063,
+              "angle": 27.84
+            },
+            {
+              "x": 5.4279,
+              "y": -1.6891,
+              "angle": 58.62
+            },
+            {
+              "x": 6.9035,
+              "y": 1.4442,
+              "angle": 95.72
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -0.44 C 0.91 -0.64 0.91 -1 1.15 -1 C 1.83 -1 1.45 -0.62 0.72 -0.44 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.72 -1.32 C 2.91 -1.92 2.91 -3 3.15 -3 C 3.83 -3 3.45 -1.86 2.72 -1.32 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4 0 C 4.35 -1.3 4.62 -2 5 -2 C 5.45 -2 5.75 -1.1 6 0 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6.95 0.9 C 6.9 1.44 6.9 2 6.65 2 C 5.95 2 6.08 1.44 6.95 0.9 Z",
+          "paletteSlot": 3
+        }
+      ]
+    },
+    {
+      "id": "cal-cm2-02",
+      "title": "Dentelle des lanternes",
+      "category": "calligraphie",
+      "level": "CM2",
+      "difficulty": 5,
+      "goal": "Mémoriser une séquence de six gestes",
+      "instruction": "Observe la séquence complète puis répète-la sans précipitation.",
+      "unitWidth": 12,
+      "top": -3,
+      "bottom": 2,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles descendantes",
+        "boucles montantes"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.36 0.48 -0.75 0.72 -1.32 C 0.91 -1.92 0.91 -3 1.15 -3 C 1.83 -3 1.45 -1.86 0.72 -1.32 C 0.25 -0.75 0.9 0 2 0 C 2.24 -0.12 2.48 -0.25 2.72 -0.44 C 2.91 -0.64 2.91 -1 3.15 -1 C 3.83 -1 3.45 -0.62 2.72 -0.44 C 2.25 -0.25 2.9 0 4 0 C 4.35 0 5.05 0.28 4.95 0.9 C 4.9 1.44 4.9 2 4.65 2 C 3.95 2 4.08 1.44 4.95 0.9 C 5.3 0.48 5.65 0 6 0 C 6.24 -0.12 6.48 -0.25 6.72 -0.44 C 6.91 -0.64 6.91 -1 7.15 -1 C 7.83 -1 7.45 -0.62 6.72 -0.44 C 6.25 -0.25 6.9 0 8 0 C 8.24 -0.36 8.48 -0.75 8.72 -1.32 C 8.91 -1.92 8.91 -3 9.15 -3 C 9.83 -3 9.45 -1.86 8.72 -1.32 C 8.25 -0.75 8.9 0 10 0 C 10.35 0 11.05 0.28 10.95 0.9 C 10.9 1.44 10.9 2 10.65 2 C 9.95 2 10.08 1.44 10.95 0.9 C 11.3 0.48 11.65 0 12 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 12.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 0.6022,
+              "y": -0.7177,
+              "angle": 72.37
+            },
+            {
+              "x": 3.7662,
+              "y": -0.0043,
+              "angle": 1.99
+            },
+            {
+              "x": 6.0,
+              "y": 0.0,
+              "angle": -3.85
+            },
+            {
+              "x": 8.6903,
+              "y": -1.2504,
+              "angle": -66.84
+            },
+            {
+              "x": 9.7666,
+              "y": -0.013,
+              "angle": 5.94
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -1.32 C 0.91 -1.92 0.91 -3 1.15 -3 C 1.83 -3 1.45 -1.86 0.72 -1.32 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.72 -0.44 C 2.91 -0.64 2.91 -1 3.15 -1 C 3.83 -1 3.45 -0.62 2.72 -0.44 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4.95 0.9 C 4.9 1.44 4.9 2 4.65 2 C 3.95 2 4.08 1.44 4.95 0.9 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6.72 -0.44 C 6.91 -0.64 6.91 -1 7.15 -1 C 7.83 -1 7.45 -0.62 6.72 -0.44 Z",
+          "paletteSlot": 3
+        },
+        {
+          "d": "M 8.72 -1.32 C 8.91 -1.92 8.91 -3 9.15 -3 C 9.83 -3 9.45 -1.86 8.72 -1.32 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 10.95 0.9 C 10.9 1.44 10.9 2 10.65 2 C 9.95 2 10.08 1.44 10.95 0.9 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "cal-cm2-03",
+      "title": "Guirlande royale",
+      "category": "calligraphie",
+      "level": "CM2",
+      "difficulty": 5,
+      "goal": "Contrôler les hauteurs sur cinq interlignes",
+      "instruction": "Alterne grand, petit, moyen pont et boucle descendante.",
+      "unitWidth": 8,
+      "top": -3,
+      "bottom": 2,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles descendantes",
+        "ponts"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.35 -1.95 0.62 -3 1 -3 C 1.45 -3 1.75 -1.65 2 0 C 2.35 -0.65 2.62 -1 3 -1 C 3.45 -1 3.75 -0.55 4 0 C 4.35 -1.3 4.62 -2 5 -2 C 5.45 -2 5.75 -1.1 6 0 C 6.35 0 7.05 0.28 6.95 0.9 C 6.9 1.44 6.9 2 6.65 2 C 5.95 2 6.08 1.44 6.95 0.9 C 7.3 0.48 7.65 0 8 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.0784,
+              "y": -2.9845,
+              "angle": 24.64
+            },
+            {
+              "x": 2.0712,
+              "y": -0.1296,
+              "angle": -60.72
+            },
+            {
+              "x": 4.137,
+              "y": -0.4898,
+              "angle": -73.83
+            },
+            {
+              "x": 5.7943,
+              "y": -0.8005,
+              "angle": 73.08
+            },
+            {
+              "x": 6.7916,
+              "y": 1.9095,
+              "angle": 124.47
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 0 C 0.35 -1.95 0.62 -3 1 -3 C 1.45 -3 1.75 -1.65 2 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2 0 C 2.35 -0.65 2.62 -1 3 -1 C 3.45 -1 3.75 -0.55 4 0 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4 0 C 4.35 -1.3 4.62 -2 5 -2 C 5.45 -2 5.75 -1.1 6 0 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6.95 0.9 C 6.9 1.44 6.9 2 6.65 2 C 5.95 2 6.08 1.44 6.95 0.9 Z",
+          "paletteSlot": 3
+        }
+      ]
+    },
+    {
+      "id": "cal-cm2-04",
+      "title": "Vigne ondulée",
+      "category": "calligraphie",
+      "level": "CM2",
+      "difficulty": 5,
+      "goal": "Passer de courbes amples à des boucles",
+      "instruction": "Garde les changements de direction fluides, sans crispation.",
+      "unitWidth": 8,
+      "top": -3,
+      "bottom": 2,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles descendantes",
+        "boucles montantes",
+        "ondulations"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.5 -2 0.5 -2 1 0 C 1.5 2 1.5 2 2 0 C 2.24 -0.12 2.48 -0.25 2.72 -0.44 C 2.91 -0.64 2.91 -1 3.15 -1 C 3.83 -1 3.45 -0.62 2.72 -0.44 C 2.25 -0.25 2.9 0 4 0 C 4.35 0 5.05 0.28 4.95 0.9 C 4.9 1.44 4.9 2 4.65 2 C 3.95 2 4.08 1.44 4.95 0.9 C 5.3 0.48 5.65 0 6 0 C 6.24 -0.36 6.48 -0.75 6.72 -1.32 C 6.91 -1.92 6.91 -3 7.15 -3 C 7.83 -3 7.45 -1.86 6.72 -1.32 C 6.25 -0.75 6.9 0 8 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 8.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.224,
+              "y": 0.8724,
+              "angle": 74.69
+            },
+            {
+              "x": 3.3661,
+              "y": -0.9805,
+              "angle": 11.38
+            },
+            {
+              "x": 4.9508,
+              "y": 0.6825,
+              "angle": 81.32
+            },
+            {
+              "x": 5.5792,
+              "y": 0.1965,
+              "angle": -41.56
+            },
+            {
+              "x": 7.4528,
+              "y": -2.8482,
+              "angle": 60.61
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 0 C 0.5 -2 0.5 -2 1 0 C 1.5 2 1.5 2 2 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.72 -0.44 C 2.91 -0.64 2.91 -1 3.15 -1 C 3.83 -1 3.45 -0.62 2.72 -0.44 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4.95 0.9 C 4.9 1.44 4.9 2 4.65 2 C 3.95 2 4.08 1.44 4.95 0.9 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6.72 -1.32 C 6.91 -1.92 6.91 -3 7.15 -3 C 7.83 -3 7.45 -1.86 6.72 -1.32 Z",
+          "paletteSlot": 3
+        }
+      ]
+    },
+    {
+      "id": "cal-cm2-05",
+      "title": "Broderie des boucles",
+      "category": "calligraphie",
+      "level": "CM2",
+      "difficulty": 5,
+      "goal": "Enchaînement long et régularité des proportions",
+      "instruction": "Reproduis les six gestes dans le même ordre et avec les mêmes hauteurs.",
+      "unitWidth": 12,
+      "top": -3,
+      "bottom": 2,
+      "repeatMode": "continu",
+      "gestureFamilies": [
+        "boucles descendantes",
+        "boucles montantes",
+        "ponts"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 C 0.24 -0.36 0.48 -0.75 0.72 -1.32 C 0.91 -1.92 0.91 -3 1.15 -3 C 1.83 -3 1.45 -1.86 0.72 -1.32 C 0.25 -0.75 0.9 0 2 0 C 2.24 -0.24 2.48 -0.5 2.72 -0.88 C 2.91 -1.28 2.91 -2 3.15 -2 C 3.83 -2 3.45 -1.24 2.72 -0.88 C 2.25 -0.5 2.9 0 4 0 C 4.35 0 5.05 0.28 4.95 0.9 C 4.9 1.44 4.9 2 4.65 2 C 3.95 2 4.08 1.44 4.95 0.9 C 5.3 0.48 5.65 0 6 0 C 6.24 -0.12 6.48 -0.25 6.72 -0.44 C 6.91 -0.64 6.91 -1 7.15 -1 C 7.83 -1 7.45 -0.62 6.72 -0.44 C 6.25 -0.25 6.9 0 8 0 C 8.35 0 9.05 0.14 8.95 0.45 C 8.9 0.72 8.9 1 8.65 1 C 7.95 1 8.08 0.72 8.95 0.45 C 9.3 0.24 9.65 0 10 0 C 10.35 -0.65 10.62 -1 11 -1 C 11.45 -1 11.75 -0.55 12 0",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 12.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 0.8395,
+              "y": -1.417,
+              "angle": 137.37
+            },
+            {
+              "x": 3.4994,
+              "y": -1.8013,
+              "angle": 79.9
+            },
+            {
+              "x": 4.9042,
+              "y": 1.4372,
+              "angle": 95.72
+            },
+            {
+              "x": 7.0304,
+              "y": -0.9601,
+              "angle": -41.38
+            },
+            {
+              "x": 8.4177,
+              "y": 0.9857,
+              "angle": -172.46
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0.72 -1.32 C 0.91 -1.92 0.91 -3 1.15 -3 C 1.83 -3 1.45 -1.86 0.72 -1.32 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 2.72 -0.88 C 2.91 -1.28 2.91 -2 3.15 -2 C 3.83 -2 3.45 -1.24 2.72 -0.88 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4.95 0.9 C 4.9 1.44 4.9 2 4.65 2 C 3.95 2 4.08 1.44 4.95 0.9 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6.72 -0.44 C 6.91 -0.64 6.91 -1 7.15 -1 C 7.83 -1 7.45 -0.62 6.72 -0.44 Z",
+          "paletteSlot": 3
+        },
+        {
+          "d": "M 8.95 0.45 C 8.9 0.72 8.9 1 8.65 1 C 7.95 1 8.08 0.72 8.95 0.45 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 10 0 C 10.35 -0.65 10.62 -1 11 -1 C 11.45 -1 11.75 -0.55 12 0 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "geo-cp-01",
+      "title": "Le train des carrés",
+      "category": "geometrie",
+      "level": "CP",
+      "difficulty": 1,
+      "goal": "Tracer des carrés et répéter un rythme",
+      "instruction": "Trace trois carrés de quatre interlignes de côté puis recommence.",
+      "unitWidth": 12,
+      "top": -4,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 -4 L 4 -4 L 4 0 L 0 0 Z",
+          "start": {
+            "x": 0,
+            "y": -4
+          },
+          "end": {
+            "x": 0.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 3.2,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 4.0,
+              "y": -1.6,
+              "angle": 90.0
+            },
+            {
+              "x": 2.4,
+              "y": 0.0,
+              "angle": 180.0
+            },
+            {
+              "x": 0.0,
+              "y": -0.8,
+              "angle": -90.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -4 L 8 -4 L 8 0 L 4 0 Z",
+          "start": {
+            "x": 4,
+            "y": -4
+          },
+          "end": {
+            "x": 4.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 7.2,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 8.0,
+              "y": -1.6,
+              "angle": 90.0
+            },
+            {
+              "x": 6.4,
+              "y": 0.0,
+              "angle": 180.0
+            },
+            {
+              "x": 4.0,
+              "y": -0.8,
+              "angle": -90.0
+            }
+          ]
+        },
+        {
+          "d": "M 8 -4 L 12 -4 L 12 0 L 8 0 Z",
+          "start": {
+            "x": 8,
+            "y": -4
+          },
+          "end": {
+            "x": 8.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 11.2,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 12.0,
+              "y": -1.6,
+              "angle": 90.0
+            },
+            {
+              "x": 10.4,
+              "y": 0.0,
+              "angle": 180.0
+            },
+            {
+              "x": 8.0,
+              "y": -0.8,
+              "angle": -90.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 -4 L 4 -4 L 4 0 L 0 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 4 -4 L 8 -4 L 8 0 L 4 0 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 8 -4 L 12 -4 L 12 0 L 8 0 Z",
+          "paletteSlot": 2
+        }
+      ]
+    },
+    {
+      "id": "geo-cp-02",
+      "title": "Les fanions",
+      "category": "geometrie",
+      "level": "CP",
+      "difficulty": 1,
+      "goal": "Construire des triangles",
+      "instruction": "Repère les trois sommets de chaque triangle.",
+      "unitWidth": 8,
+      "top": -4,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 -4 L 4 -4 L 2 0 Z",
+          "start": {
+            "x": 0,
+            "y": -4
+          },
+          "end": {
+            "x": 0.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 3.2361,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 2.8944,
+              "y": -1.7889,
+              "angle": 116.57
+            },
+            {
+              "x": 1.4472,
+              "y": -1.1056,
+              "angle": -116.57
+            }
+          ]
+        },
+        {
+          "d": "M 4 -4 L 8 -4 L 6 0 Z",
+          "start": {
+            "x": 4,
+            "y": -4
+          },
+          "end": {
+            "x": 4.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 7.2361,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 6.8944,
+              "y": -1.7889,
+              "angle": 116.57
+            },
+            {
+              "x": 5.4472,
+              "y": -1.1056,
+              "angle": -116.57
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 -4 L 4 -4 L 2 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 4 -4 L 8 -4 L 6 0 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "geo-cp-03",
+      "title": "Les montagnes",
+      "category": "geometrie",
+      "level": "CP",
+      "difficulty": 1,
+      "goal": "Tracer des obliques régulières",
+      "instruction": "Monte de quatre interlignes en avançant de deux unités, puis redescends.",
+      "unitWidth": 8,
+      "top": -4,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 L 2 -4 L 4 0 Z",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.4472,
+              "y": -2.8944,
+              "angle": -63.43
+            },
+            {
+              "x": 2.8944,
+              "y": -2.2111,
+              "angle": 63.43
+            },
+            {
+              "x": 3.2361,
+              "y": 0.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 0 L 6 -4 L 8 0 Z",
+          "start": {
+            "x": 4,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 5.4472,
+              "y": -2.8944,
+              "angle": -63.43
+            },
+            {
+              "x": 6.8944,
+              "y": -2.2111,
+              "angle": 63.43
+            },
+            {
+              "x": 7.2361,
+              "y": 0.0,
+              "angle": 180.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 0 L 2 -4 L 4 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 4 0 L 6 -4 L 8 0 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "geo-cp-04",
+      "title": "Les petites barrières",
+      "category": "geometrie",
+      "level": "CP",
+      "difficulty": 1,
+      "goal": "Alterner rectangles et segments",
+      "instruction": "Compte les espaces entre chaque rectangle.",
+      "unitWidth": 8,
+      "top": -4,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 -3 L 2 -3 L 2 0 L 0 0 Z",
+          "start": {
+            "x": 0,
+            "y": -3
+          },
+          "end": {
+            "x": 0.0,
+            "y": -3.0
+          },
+          "arrows": [
+            {
+              "x": 2.0,
+              "y": -1.6667,
+              "angle": 90.0
+            },
+            {
+              "x": 0.3333,
+              "y": 0.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -3 L 6 -3 L 6 0 L 4 0 Z",
+          "start": {
+            "x": 4,
+            "y": -3
+          },
+          "end": {
+            "x": 4.0,
+            "y": -3.0
+          },
+          "arrows": [
+            {
+              "x": 6.0,
+              "y": -1.6667,
+              "angle": 90.0
+            },
+            {
+              "x": 4.3333,
+              "y": 0.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 2 -1 L 4 -1",
+          "start": {
+            "x": 2,
+            "y": -1
+          },
+          "end": {
+            "x": 4.0,
+            "y": -1.0
+          },
+          "arrows": [
+            {
+              "x": 3.0,
+              "y": -1.0,
+              "angle": 0.0
+            }
+          ]
+        },
+        {
+          "d": "M 6 -1 L 8 -1",
+          "start": {
+            "x": 6,
+            "y": -1
+          },
+          "end": {
+            "x": 8.0,
+            "y": -1.0
+          },
+          "arrows": [
+            {
+              "x": 7.0,
+              "y": -1.0,
+              "angle": 0.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 -3 L 2 -3 L 2 0 L 0 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 4 -3 L 6 -3 L 6 0 L 4 0 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "geo-cp-05",
+      "title": "Les losanges",
+      "category": "geometrie",
+      "level": "CP",
+      "difficulty": 1,
+      "goal": "Repérer des sommets et des diagonales",
+      "instruction": "Place les quatre sommets avant de les relier.",
+      "unitWidth": 8,
+      "top": -4,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 2 -4 L 4 -2 L 2 0 L 0 -2 Z",
+          "start": {
+            "x": 2,
+            "y": -4
+          },
+          "end": {
+            "x": 2.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 4.0,
+              "y": -2.0,
+              "angle": 45.0
+            },
+            {
+              "x": 2.0,
+              "y": -0.0,
+              "angle": 135.0
+            },
+            {
+              "x": 0.0,
+              "y": -2.0,
+              "angle": -135.0
+            }
+          ]
+        },
+        {
+          "d": "M 6 -4 L 8 -2 L 6 0 L 4 -2 Z",
+          "start": {
+            "x": 6,
+            "y": -4
+          },
+          "end": {
+            "x": 6.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 8.0,
+              "y": -2.0,
+              "angle": 135.0
+            },
+            {
+              "x": 6.0,
+              "y": 0.0,
+              "angle": 135.0
+            },
+            {
+              "x": 4.0,
+              "y": -2.0,
+              "angle": -45.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 2 -4 L 4 -2 L 2 0 L 0 -2 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 6 -4 L 8 -2 L 6 0 L 4 -2 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "geo-ce1-01",
+      "title": "Les maisons du village",
+      "category": "geometrie",
+      "level": "CE1",
+      "difficulty": 2,
+      "goal": "Assembler rectangles et triangles",
+      "instruction": "Trace le mur, le toit puis la porte.",
+      "unitWidth": 8,
+      "top": -6,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 1 -3 L 7 -3 L 7 0 L 1 0 Z",
+          "start": {
+            "x": 1,
+            "y": -3
+          },
+          "end": {
+            "x": 1.0,
+            "y": -3.0
+          },
+          "arrows": [
+            {
+              "x": 4.6,
+              "y": -3.0,
+              "angle": 0.0
+            },
+            {
+              "x": 7.0,
+              "y": -1.8,
+              "angle": 90.0
+            },
+            {
+              "x": 5.2,
+              "y": 0.0,
+              "angle": 180.0
+            },
+            {
+              "x": 1.6,
+              "y": 0.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 1 -3 L 4 -6 L 7 -3 Z",
+          "start": {
+            "x": 1,
+            "y": -3
+          },
+          "end": {
+            "x": 1.0,
+            "y": -3.0
+          },
+          "arrows": [
+            {
+              "x": 3.0485,
+              "y": -5.0485,
+              "angle": -45.0
+            },
+            {
+              "x": 5.0971,
+              "y": -4.9029,
+              "angle": 45.0
+            },
+            {
+              "x": 6.7941,
+              "y": -3.0,
+              "angle": 180.0
+            },
+            {
+              "x": 3.8971,
+              "y": -3.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 3 0 L 3 -2 L 5 -2 L 5 0",
+          "start": {
+            "x": 3,
+            "y": 0
+          },
+          "end": {
+            "x": 5.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 3.0,
+              "y": -2.0,
+              "angle": -90.0
+            },
+            {
+              "x": 5.0,
+              "y": -2.0,
+              "angle": 0.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 1 -3 L 7 -3 L 7 0 L 1 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 1 -3 L 4 -6 L 7 -3 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "geo-ce1-02",
+      "title": "Les couronnes",
+      "category": "geometrie",
+      "level": "CE1",
+      "difficulty": 2,
+      "goal": "Répéter des obliques et des horizontales",
+      "instruction": "Trace le contour puis les trois bijoux.",
+      "unitWidth": 8,
+      "top": -4,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 0 L 0 -4 L 2 -2 L 4 -4 L 6 -2 L 8 -4 L 8 0 Z",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 0.3905,
+              "y": -3.6095,
+              "angle": 45.0
+            },
+            {
+              "x": 3.6095,
+              "y": -3.6095,
+              "angle": -45.0
+            },
+            {
+              "x": 6.8284,
+              "y": -2.8284,
+              "angle": -45.0
+            },
+            {
+              "x": 8.0,
+              "y": -1.1046,
+              "angle": 90.0
+            },
+            {
+              "x": 4.5523,
+              "y": 0.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 2.3 -1 C 2.3 -0.8343 2.1657 -0.7 2 -0.7 C 1.8343 -0.7 1.7 -0.8343 1.7 -1 C 1.7 -1.1657 1.8343 -1.3 2 -1.3 C 2.1657 -1.3 2.3 -1.1657 2.3 -1 Z",
+          "start": {
+            "x": 2.3,
+            "y": -1
+          },
+          "end": {
+            "x": 2.3,
+            "y": -1.0
+          },
+          "arrows": [
+            {
+              "x": 1.7,
+              "y": -1.0,
+              "angle": -87.69
+            }
+          ]
+        },
+        {
+          "d": "M 4.3 -1 C 4.3 -0.8343 4.1657 -0.7 4 -0.7 C 3.8343 -0.7 3.7 -0.8343 3.7 -1 C 3.7 -1.1657 3.8343 -1.3 4 -1.3 C 4.1657 -1.3 4.3 -1.1657 4.3 -1 Z",
+          "start": {
+            "x": 4.3,
+            "y": -1
+          },
+          "end": {
+            "x": 4.3,
+            "y": -1.0
+          },
+          "arrows": [
+            {
+              "x": 3.7,
+              "y": -1.0,
+              "angle": -87.69
+            }
+          ]
+        },
+        {
+          "d": "M 6.3 -1 C 6.3 -0.8343 6.1657 -0.7 6 -0.7 C 5.8343 -0.7 5.7 -0.8343 5.7 -1 C 5.7 -1.1657 5.8343 -1.3 6 -1.3 C 6.1657 -1.3 6.3 -1.1657 6.3 -1 Z",
+          "start": {
+            "x": 6.3,
+            "y": -1
+          },
+          "end": {
+            "x": 6.3,
+            "y": -1.0
+          },
+          "arrows": [
+            {
+              "x": 5.7,
+              "y": -1.0,
+              "angle": -87.69
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 0 L 0 -4 L 2 -2 L 4 -4 L 6 -2 L 8 -4 L 8 0 Z",
+          "paletteSlot": 0
+        }
+      ]
+    },
+    {
+      "id": "geo-ce1-03",
+      "title": "Les bonbons",
+      "category": "geometrie",
+      "level": "CE1",
+      "difficulty": 2,
+      "goal": "Associer des formes symétriques",
+      "instruction": "Trace le carré, puis un triangle de chaque côté.",
+      "unitWidth": 12,
+      "top": -4,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 4 -4 L 8 -4 L 8 0 L 4 0 Z",
+          "start": {
+            "x": 4,
+            "y": -4
+          },
+          "end": {
+            "x": 4.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 7.2,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 8.0,
+              "y": -1.6,
+              "angle": 90.0
+            },
+            {
+              "x": 6.4,
+              "y": 0.0,
+              "angle": 180.0
+            },
+            {
+              "x": 4.0,
+              "y": -0.8,
+              "angle": -90.0
+            }
+          ]
+        },
+        {
+          "d": "M 0 -4 L 4 -2 L 0 0 Z",
+          "start": {
+            "x": 0,
+            "y": -4
+          },
+          "end": {
+            "x": 0.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 2.8944,
+              "y": -2.5528,
+              "angle": 26.57
+            },
+            {
+              "x": 2.2111,
+              "y": -1.1056,
+              "angle": 153.43
+            },
+            {
+              "x": 0.0,
+              "y": -0.7639,
+              "angle": -90.0
+            }
+          ]
+        },
+        {
+          "d": "M 8 -2 L 12 -4 L 12 0 Z",
+          "start": {
+            "x": 8,
+            "y": -2
+          },
+          "end": {
+            "x": 8.0,
+            "y": -2.0
+          },
+          "arrows": [
+            {
+              "x": 10.8944,
+              "y": -3.4472,
+              "angle": -26.57
+            },
+            {
+              "x": 12.0,
+              "y": -2.0,
+              "angle": 90.0
+            },
+            {
+              "x": 10.8944,
+              "y": -0.5528,
+              "angle": -153.43
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 4 -4 L 8 -4 L 8 0 L 4 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 0 -4 L 4 -2 L 0 0 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 8 -2 L 12 -4 L 12 0 Z",
+          "paletteSlot": 2
+        }
+      ]
+    },
+    {
+      "id": "geo-ce1-04",
+      "title": "Les enveloppes",
+      "category": "geometrie",
+      "level": "CE1",
+      "difficulty": 2,
+      "goal": "Tracer des diagonales dans un rectangle",
+      "instruction": "Trace le rectangle puis le rabat en V.",
+      "unitWidth": 8,
+      "top": -4,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 -4 L 8 -4 L 8 0 L 0 0 Z",
+          "start": {
+            "x": 0,
+            "y": -4
+          },
+          "end": {
+            "x": 0.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 4.0,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 8.0,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 8.0,
+              "y": -0.0,
+              "angle": 90.0
+            },
+            {
+              "x": 4.0,
+              "y": 0.0,
+              "angle": 180.0
+            },
+            {
+              "x": 0.0,
+              "y": 0.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 0 -4 L 4 -1 L 8 -4",
+          "start": {
+            "x": 0,
+            "y": -4
+          },
+          "end": {
+            "x": 8.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 2.6667,
+              "y": -2.0,
+              "angle": 36.87
+            },
+            {
+              "x": 5.3333,
+              "y": -2.0,
+              "angle": -36.87
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 -4 L 8 -4 L 8 0 L 0 0 Z",
+          "paletteSlot": 0
+        }
+      ]
+    },
+    {
+      "id": "geo-ce1-05",
+      "title": "Les sapins",
+      "category": "geometrie",
+      "level": "CE1",
+      "difficulty": 2,
+      "goal": "Superposer des formes simples",
+      "instruction": "Trace le tronc et le triangle du sapin.",
+      "unitWidth": 8,
+      "top": -6,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 3 -2 L 5 -2 L 5 0 L 3 0 Z",
+          "start": {
+            "x": 3,
+            "y": -2
+          },
+          "end": {
+            "x": 3.0,
+            "y": -2.0
+          },
+          "arrows": [
+            {
+              "x": 5.0,
+              "y": -1.3333,
+              "angle": 90.0
+            },
+            {
+              "x": 3.6667,
+              "y": 0.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 0 -2 L 4 -6 L 8 -2 Z",
+          "start": {
+            "x": 0,
+            "y": -2
+          },
+          "end": {
+            "x": 0.0,
+            "y": -2.0
+          },
+          "arrows": [
+            {
+              "x": 2.2761,
+              "y": -4.2761,
+              "angle": -45.0
+            },
+            {
+              "x": 4.5523,
+              "y": -5.4477,
+              "angle": 45.0
+            },
+            {
+              "x": 6.8284,
+              "y": -3.1716,
+              "angle": 45.0
+            },
+            {
+              "x": 6.4379,
+              "y": -2.0,
+              "angle": 180.0
+            },
+            {
+              "x": 3.219,
+              "y": -2.0,
+              "angle": 180.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 3 -2 L 5 -2 L 5 0 L 3 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 0 -2 L 4 -6 L 8 -2 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "geo-ce2-01",
+      "title": "Les poissons",
+      "category": "geometrie",
+      "level": "CE2",
+      "difficulty": 3,
+      "goal": "Combiner un losange et un triangle",
+      "instruction": "Trace le corps en losange, la queue et l’œil.",
+      "unitWidth": 12,
+      "top": -6,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 5 -6 L 8 -3 L 5 0 L 2 -3 Z",
+          "start": {
+            "x": 5,
+            "y": -6
+          },
+          "end": {
+            "x": 5.0,
+            "y": -6.0
+          },
+          "arrows": [
+            {
+              "x": 7.4,
+              "y": -3.6,
+              "angle": 45.0
+            },
+            {
+              "x": 6.2,
+              "y": -1.2,
+              "angle": 135.0
+            },
+            {
+              "x": 3.8,
+              "y": -1.2,
+              "angle": -135.0
+            },
+            {
+              "x": 2.6,
+              "y": -3.6,
+              "angle": -45.0
+            }
+          ]
+        },
+        {
+          "d": "M 8 -3 L 12 -6 L 12 0 Z",
+          "start": {
+            "x": 8,
+            "y": -3
+          },
+          "end": {
+            "x": 8.0,
+            "y": -3.0
+          },
+          "arrows": [
+            {
+              "x": 10.56,
+              "y": -4.92,
+              "angle": -36.87
+            },
+            {
+              "x": 12.0,
+              "y": -4.6,
+              "angle": 90.0
+            },
+            {
+              "x": 12.0,
+              "y": -1.4,
+              "angle": 90.0
+            },
+            {
+              "x": 10.56,
+              "y": -1.08,
+              "angle": -143.13
+            }
+          ]
+        },
+        {
+          "d": "M 4.15 -3 C 4.15 -2.8619 4.0381 -2.75 3.9 -2.75 C 3.7619 -2.75 3.65 -2.8619 3.65 -3 C 3.65 -3.1381 3.7619 -3.25 3.9 -3.25 C 4.0381 -3.25 4.15 -3.1381 4.15 -3 Z",
+          "start": {
+            "x": 4.15,
+            "y": -3
+          },
+          "end": {
+            "x": 4.15,
+            "y": -3.0
+          },
+          "arrows": [
+            {
+              "x": 3.65,
+              "y": -3.0,
+              "angle": -87.69
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 5 -6 L 8 -3 L 5 0 L 2 -3 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 8 -3 L 12 -6 L 12 0 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "geo-ce2-02",
+      "title": "Le ruban tressé",
+      "category": "geometrie",
+      "level": "CE2",
+      "difficulty": 3,
+      "goal": "Reproduire des parallélogrammes et des obliques",
+      "instruction": "Repère les sommets et garde les obliques parallèles.",
+      "unitWidth": 8,
+      "top": -4,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 -4 L 4 -4 L 8 0 L 4 0 Z",
+          "start": {
+            "x": 0,
+            "y": -4
+          },
+          "end": {
+            "x": 0.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 3.219,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 5.7239,
+              "y": -2.2761,
+              "angle": 45.0
+            },
+            {
+              "x": 8.0,
+              "y": -0.0,
+              "angle": 45.0
+            },
+            {
+              "x": 4.781,
+              "y": 0.0,
+              "angle": 180.0
+            },
+            {
+              "x": 2.2761,
+              "y": -1.7239,
+              "angle": -135.0
+            }
+          ]
+        },
+        {
+          "d": "M 0 -4 L 0 0 L 4 0 Z",
+          "start": {
+            "x": 0,
+            "y": -4
+          },
+          "end": {
+            "x": 0.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 0.0,
+              "y": -0.5858,
+              "angle": 90.0
+            },
+            {
+              "x": 2.8284,
+              "y": 0.0,
+              "angle": 0.0
+            },
+            {
+              "x": 2.4142,
+              "y": -1.5858,
+              "angle": -135.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -4 L 8 -4 L 8 0 Z",
+          "start": {
+            "x": 4,
+            "y": -4
+          },
+          "end": {
+            "x": 4.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 7.4142,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 8.0,
+              "y": -1.1716,
+              "angle": 90.0
+            },
+            {
+              "x": 6.4142,
+              "y": -1.5858,
+              "angle": -135.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 -4 L 4 -4 L 8 0 L 4 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 0 -4 L 0 0 L 4 0 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4 -4 L 8 -4 L 8 0 Z",
+          "paletteSlot": 2
+        }
+      ]
+    },
+    {
+      "id": "geo-ce2-03",
+      "title": "Les cerfs-volants",
+      "category": "geometrie",
+      "level": "CE2",
+      "difficulty": 3,
+      "goal": "Repérer un axe de symétrie",
+      "instruction": "Place les sommets puis trace les deux diagonales et la ficelle.",
+      "unitWidth": 8,
+      "top": -8,
+      "bottom": 1,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 4 -8 L 7 -5 L 4 -1 L 1 -5 Z",
+          "start": {
+            "x": 4,
+            "y": -8
+          },
+          "end": {
+            "x": 4.0,
+            "y": -8.0
+          },
+          "arrows": [
+            {
+              "x": 6.1785,
+              "y": -5.8215,
+              "angle": 45.0
+            },
+            {
+              "x": 5.8485,
+              "y": -3.4647,
+              "angle": 126.87
+            },
+            {
+              "x": 4.0,
+              "y": -1.0,
+              "angle": 126.87
+            },
+            {
+              "x": 2.1515,
+              "y": -3.4647,
+              "angle": -126.87
+            },
+            {
+              "x": 1.8215,
+              "y": -5.8215,
+              "angle": -45.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -8 L 4 -1",
+          "start": {
+            "x": 4,
+            "y": -8
+          },
+          "end": {
+            "x": 4.0,
+            "y": -1.0
+          },
+          "arrows": [
+            {
+              "x": 4.0,
+              "y": -5.6667,
+              "angle": 90.0
+            },
+            {
+              "x": 4.0,
+              "y": -3.3333,
+              "angle": 90.0
+            }
+          ]
+        },
+        {
+          "d": "M 1 -5 L 7 -5",
+          "start": {
+            "x": 1,
+            "y": -5
+          },
+          "end": {
+            "x": 7.0,
+            "y": -5.0
+          },
+          "arrows": [
+            {
+              "x": 3.0,
+              "y": -5.0,
+              "angle": 0.0
+            },
+            {
+              "x": 5.0,
+              "y": -5.0,
+              "angle": 0.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -1 L 5 0 L 4 1",
+          "start": {
+            "x": 4,
+            "y": -1
+          },
+          "end": {
+            "x": 4.0,
+            "y": 1.0
+          },
+          "arrows": [
+            {
+              "x": 5.0,
+              "y": 0.0,
+              "angle": 135.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 4 -8 L 7 -5 L 4 -1 L 1 -5 Z",
+          "paletteSlot": 0
+        }
+      ]
+    },
+    {
+      "id": "geo-ce2-04",
+      "title": "Les cadeaux",
+      "category": "geometrie",
+      "level": "CE2",
+      "difficulty": 3,
+      "goal": "Partager un rectangle en bandes",
+      "instruction": "Trace le paquet, les rubans et le nœud.",
+      "unitWidth": 8,
+      "top": -7,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 -4 L 8 -4 L 8 0 L 0 0 Z",
+          "start": {
+            "x": 0,
+            "y": -4
+          },
+          "end": {
+            "x": 0.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 4.0,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 8.0,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 8.0,
+              "y": -0.0,
+              "angle": 90.0
+            },
+            {
+              "x": 4.0,
+              "y": 0.0,
+              "angle": 180.0
+            },
+            {
+              "x": 0.0,
+              "y": 0.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 3 -4 L 3 0",
+          "start": {
+            "x": 3,
+            "y": -4
+          },
+          "end": {
+            "x": 3.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 3.0,
+              "y": -2.0,
+              "angle": 90.0
+            }
+          ]
+        },
+        {
+          "d": "M 5 -4 L 5 0",
+          "start": {
+            "x": 5,
+            "y": -4
+          },
+          "end": {
+            "x": 5.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 5.0,
+              "y": -2.0,
+              "angle": 90.0
+            }
+          ]
+        },
+        {
+          "d": "M 0 -2 L 8 -2",
+          "start": {
+            "x": 0,
+            "y": -2
+          },
+          "end": {
+            "x": 8.0,
+            "y": -2.0
+          },
+          "arrows": [
+            {
+              "x": 2.6667,
+              "y": -2.0,
+              "angle": 0.0
+            },
+            {
+              "x": 5.3333,
+              "y": -2.0,
+              "angle": 0.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -4 L 1 -6 L 4 -6 L 4 -4 L 7 -6 L 4 -6",
+          "start": {
+            "x": 4,
+            "y": -4
+          },
+          "end": {
+            "x": 4.0,
+            "y": -6.0
+          },
+          "arrows": [
+            {
+              "x": 1.4687,
+              "y": -5.6875,
+              "angle": -146.31
+            },
+            {
+              "x": 3.4789,
+              "y": -6.0,
+              "angle": 0.0
+            },
+            {
+              "x": 4.4336,
+              "y": -4.2891,
+              "angle": -33.69
+            },
+            {
+              "x": 6.9649,
+              "y": -5.9766,
+              "angle": -33.69
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 -4 L 8 -4 L 8 0 L 0 0 Z",
+          "paletteSlot": 0
+        }
+      ]
+    },
+    {
+      "id": "geo-ce2-05",
+      "title": "Les moulins",
+      "category": "geometrie",
+      "level": "CE2",
+      "difficulty": 3,
+      "goal": "Organiser quatre triangles autour d’un centre",
+      "instruction": "Repère le centre et trace les quatre ailes.",
+      "unitWidth": 8,
+      "top": -8,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 4 -4 L 4 -8 L 8 -8 Z",
+          "start": {
+            "x": 4,
+            "y": -4
+          },
+          "end": {
+            "x": 4.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 4.0,
+              "y": -7.4142,
+              "angle": -90.0
+            },
+            {
+              "x": 6.8284,
+              "y": -8.0,
+              "angle": 0.0
+            },
+            {
+              "x": 6.4142,
+              "y": -6.4142,
+              "angle": 135.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -4 L 8 -4 L 8 0 Z",
+          "start": {
+            "x": 4,
+            "y": -4
+          },
+          "end": {
+            "x": 4.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 7.4142,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 8.0,
+              "y": -1.1716,
+              "angle": 90.0
+            },
+            {
+              "x": 6.4142,
+              "y": -1.5858,
+              "angle": -135.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -4 L 4 0 L 0 0 Z",
+          "start": {
+            "x": 4,
+            "y": -4
+          },
+          "end": {
+            "x": 4.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 4.0,
+              "y": -0.5858,
+              "angle": 90.0
+            },
+            {
+              "x": 1.1716,
+              "y": 0.0,
+              "angle": 180.0
+            },
+            {
+              "x": 1.5858,
+              "y": -1.5858,
+              "angle": -45.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -4 L 0 -4 L 0 -8 Z",
+          "start": {
+            "x": 4,
+            "y": -4
+          },
+          "end": {
+            "x": 4.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 0.5858,
+              "y": -4.0,
+              "angle": 180.0
+            },
+            {
+              "x": 0.0,
+              "y": -6.8284,
+              "angle": -90.0
+            },
+            {
+              "x": 1.5858,
+              "y": -6.4142,
+              "angle": 45.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 4 -4 L 4 -8 L 8 -8 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 4 -4 L 8 -4 L 8 0 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4 -4 L 4 0 L 0 0 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 4 -4 L 0 -4 L 0 -8 Z",
+          "paletteSlot": 3
+        }
+      ]
+    },
+    {
+      "id": "geo-cm1-01",
+      "title": "Les mosaïques",
+      "category": "geometrie",
+      "level": "CM1",
+      "difficulty": 4,
+      "goal": "Décomposer un losange en quatre triangles",
+      "instruction": "Trace les quatre triangles autour du même centre.",
+      "unitWidth": 8,
+      "top": -8,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 -4 L 4 -8 L 4 -4 Z",
+          "start": {
+            "x": 0,
+            "y": -4
+          },
+          "end": {
+            "x": 0.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 2.4142,
+              "y": -6.4142,
+              "angle": -45.0
+            },
+            {
+              "x": 4.0,
+              "y": -6.8284,
+              "angle": 90.0
+            },
+            {
+              "x": 3.4142,
+              "y": -4.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -8 L 8 -4 L 4 -4 Z",
+          "start": {
+            "x": 4,
+            "y": -8
+          },
+          "end": {
+            "x": 4.0,
+            "y": -8.0
+          },
+          "arrows": [
+            {
+              "x": 6.4142,
+              "y": -5.5858,
+              "angle": 45.0
+            },
+            {
+              "x": 6.8284,
+              "y": -4.0,
+              "angle": 180.0
+            },
+            {
+              "x": 4.0,
+              "y": -4.5858,
+              "angle": -90.0
+            }
+          ]
+        },
+        {
+          "d": "M 8 -4 L 4 0 L 4 -4 Z",
+          "start": {
+            "x": 8,
+            "y": -4
+          },
+          "end": {
+            "x": 8.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 5.5858,
+              "y": -1.5858,
+              "angle": 135.0
+            },
+            {
+              "x": 4.0,
+              "y": -1.1716,
+              "angle": -90.0
+            },
+            {
+              "x": 4.5858,
+              "y": -4.0,
+              "angle": 0.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 0 L 0 -4 L 4 -4 Z",
+          "start": {
+            "x": 4,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.5858,
+              "y": -2.4142,
+              "angle": -135.0
+            },
+            {
+              "x": 1.1716,
+              "y": -4.0,
+              "angle": 0.0
+            },
+            {
+              "x": 4.0,
+              "y": -3.4142,
+              "angle": 90.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 -4 L 4 -8 L 4 -4 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 4 -8 L 8 -4 L 4 -4 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 8 -4 L 4 0 L 4 -4 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 4 0 L 0 -4 L 4 -4 Z",
+          "paletteSlot": 3
+        }
+      ]
+    },
+    {
+      "id": "geo-cm1-02",
+      "title": "Les bateaux",
+      "category": "geometrie",
+      "level": "CM1",
+      "difficulty": 4,
+      "goal": "Composer des figures à plusieurs hauteurs",
+      "instruction": "Repère le mât, les deux voiles puis la coque.",
+      "unitWidth": 12,
+      "top": -8,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 -2 L 12 -2 L 9 0 L 3 0 Z",
+          "start": {
+            "x": 0,
+            "y": -2
+          },
+          "end": {
+            "x": 0.0,
+            "y": -2.0
+          },
+          "arrows": [
+            {
+              "x": 4.2019,
+              "y": -2.0,
+              "angle": 0.0
+            },
+            {
+              "x": 8.4037,
+              "y": -2.0,
+              "angle": 0.0
+            },
+            {
+              "x": 11.4962,
+              "y": -1.6641,
+              "angle": 146.31
+            },
+            {
+              "x": 7.7981,
+              "y": 0.0,
+              "angle": 180.0
+            },
+            {
+              "x": 3.5963,
+              "y": 0.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 6 -8 L 6 -3 L 1 -3 Z",
+          "start": {
+            "x": 6,
+            "y": -8
+          },
+          "end": {
+            "x": 6.0,
+            "y": -8.0
+          },
+          "arrows": [
+            {
+              "x": 6.0,
+              "y": -4.5858,
+              "angle": 90.0
+            },
+            {
+              "x": 4.1716,
+              "y": -3.0,
+              "angle": 180.0
+            },
+            {
+              "x": 1.1716,
+              "y": -3.1716,
+              "angle": -45.0
+            },
+            {
+              "x": 3.5858,
+              "y": -5.5858,
+              "angle": -45.0
+            }
+          ]
+        },
+        {
+          "d": "M 7 -7 L 11 -3 L 7 -3 Z",
+          "start": {
+            "x": 7,
+            "y": -7
+          },
+          "end": {
+            "x": 7.0,
+            "y": -7.0
+          },
+          "arrows": [
+            {
+              "x": 9.4142,
+              "y": -4.5858,
+              "angle": 45.0
+            },
+            {
+              "x": 9.8284,
+              "y": -3.0,
+              "angle": 180.0
+            },
+            {
+              "x": 7.0,
+              "y": -3.5858,
+              "angle": -90.0
+            }
+          ]
+        },
+        {
+          "d": "M 6 -3 L 6 -2",
+          "start": {
+            "x": 6,
+            "y": -3
+          },
+          "end": {
+            "x": 6.0,
+            "y": -2.0
+          },
+          "arrows": [
+            {
+              "x": 6.0,
+              "y": -2.5,
+              "angle": 90.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 -2 L 12 -2 L 9 0 L 3 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 6 -8 L 6 -3 L 1 -3 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 7 -7 L 11 -3 L 7 -3 Z",
+          "paletteSlot": 2
+        }
+      ]
+    },
+    {
+      "id": "geo-cm1-03",
+      "title": "Les tulipes",
+      "category": "geometrie",
+      "level": "CM1",
+      "difficulty": 4,
+      "goal": "Construire une figure symétrique",
+      "instruction": "Construis la fleur autour de l’axe vertical, puis les feuilles.",
+      "unitWidth": 8,
+      "top": -6,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 1 -6 L 3 -4 L 4 -6 L 5 -4 L 7 -6 L 7 -3 L 4 -2 L 1 -3 Z",
+          "start": {
+            "x": 1,
+            "y": -6
+          },
+          "end": {
+            "x": 1.0,
+            "y": -6.0
+          },
+          "arrows": [
+            {
+              "x": 3.4087,
+              "y": -4.8174,
+              "angle": -63.43
+            },
+            {
+              "x": 5.1301,
+              "y": -4.1301,
+              "angle": -45.0
+            },
+            {
+              "x": 7.0,
+              "y": -4.9022,
+              "angle": 90.0
+            },
+            {
+              "x": 5.2544,
+              "y": -2.4181,
+              "angle": 161.57
+            },
+            {
+              "x": 1.7042,
+              "y": -2.7653,
+              "angle": -161.57
+            }
+          ]
+        },
+        {
+          "d": "M 4 0 L 2 -2 L 0 -2 L 2 0 Z",
+          "start": {
+            "x": 4,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 1.6095,
+              "y": -2.0,
+              "angle": 180.0
+            },
+            {
+              "x": 1.1381,
+              "y": -0.8619,
+              "angle": 45.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 0 L 6 -2 L 8 -2 L 6 0 Z",
+          "start": {
+            "x": 4,
+            "y": 0
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 6.3905,
+              "y": -2.0,
+              "angle": 0.0
+            },
+            {
+              "x": 6.8619,
+              "y": -0.8619,
+              "angle": 135.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -2 L 4 0",
+          "start": {
+            "x": 4,
+            "y": -2
+          },
+          "end": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "arrows": [
+            {
+              "x": 4.0,
+              "y": -1.0,
+              "angle": 90.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 1 -6 L 3 -4 L 4 -6 L 5 -4 L 7 -6 L 7 -3 L 4 -2 L 1 -3 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 4 0 L 2 -2 L 0 -2 L 2 0 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 4 0 L 6 -2 L 8 -2 L 6 0 Z",
+          "paletteSlot": 2
+        }
+      ]
+    },
+    {
+      "id": "geo-cm1-04",
+      "title": "Les papillons",
+      "category": "geometrie",
+      "level": "CM1",
+      "difficulty": 4,
+      "goal": "Reproduire une symétrie axiale",
+      "instruction": "Trace une aile puis son reflet et les antennes.",
+      "unitWidth": 12,
+      "top": -7,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 6 -3 L 1 -7 L 0 -4 L 3 -3 L 1 0 L 4 0 Z",
+          "start": {
+            "x": 6,
+            "y": -3
+          },
+          "end": {
+            "x": 6.0,
+            "y": -3.0
+          },
+          "arrows": [
+            {
+              "x": 3.0146,
+              "y": -5.3883,
+              "angle": -141.34
+            },
+            {
+              "x": 0.6069,
+              "y": -5.8207,
+              "angle": 108.43
+            },
+            {
+              "x": 1.8063,
+              "y": -3.3979,
+              "angle": 18.43
+            },
+            {
+              "x": 1.5773,
+              "y": -0.8659,
+              "angle": 123.69
+            },
+            {
+              "x": 3.7824,
+              "y": 0.0,
+              "angle": 0.0
+            }
+          ]
+        },
+        {
+          "d": "M 6 -3 L 11 -7 L 12 -4 L 9 -3 L 11 0 L 8 0 Z",
+          "start": {
+            "x": 6,
+            "y": -3
+          },
+          "end": {
+            "x": 6.0,
+            "y": -3.0
+          },
+          "arrows": [
+            {
+              "x": 8.9854,
+              "y": -5.3883,
+              "angle": -38.66
+            },
+            {
+              "x": 11.3931,
+              "y": -5.8207,
+              "angle": 71.57
+            },
+            {
+              "x": 10.1937,
+              "y": -3.3979,
+              "angle": 161.57
+            },
+            {
+              "x": 10.4227,
+              "y": -0.8659,
+              "angle": 56.31
+            },
+            {
+              "x": 8.2176,
+              "y": 0.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 6 -1 L 6 -5 L 4 -7",
+          "start": {
+            "x": 6,
+            "y": -1
+          },
+          "end": {
+            "x": 4.0,
+            "y": -7.0
+          },
+          "arrows": [
+            {
+              "x": 6.0,
+              "y": -3.2761,
+              "angle": -90.0
+            },
+            {
+              "x": 5.6095,
+              "y": -5.3905,
+              "angle": -135.0
+            }
+          ]
+        },
+        {
+          "d": "M 6 -5 L 8 -7",
+          "start": {
+            "x": 6,
+            "y": -5
+          },
+          "end": {
+            "x": 8.0,
+            "y": -7.0
+          },
+          "arrows": [
+            {
+              "x": 7.0,
+              "y": -6.0,
+              "angle": -45.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 6 -3 L 1 -7 L 0 -4 L 3 -3 L 1 0 L 4 0 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 6 -3 L 11 -7 L 12 -4 L 9 -3 L 11 0 L 8 0 Z",
+          "paletteSlot": 1
+        }
+      ]
+    },
+    {
+      "id": "geo-cm1-05",
+      "title": "Les chevrons colorés",
+      "category": "geometrie",
+      "level": "CM1",
+      "difficulty": 4,
+      "goal": "Maintenir des diagonales parallèles",
+      "instruction": "Repère les deux lignes brisées et conserve la largeur du ruban.",
+      "unitWidth": 8,
+      "top": -6,
+      "bottom": 0,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 0 -6 L 4 -2 L 8 -6 L 8 -4 L 4 0 L 0 -4 Z",
+          "start": {
+            "x": 0,
+            "y": -6
+          },
+          "end": {
+            "x": 0.0,
+            "y": -6.0
+          },
+          "arrows": [
+            {
+              "x": 3.1381,
+              "y": -2.8619,
+              "angle": 45.0
+            },
+            {
+              "x": 6.2761,
+              "y": -4.2761,
+              "angle": -45.0
+            },
+            {
+              "x": 8.0,
+              "y": -4.0,
+              "angle": 90.0
+            },
+            {
+              "x": 4.8619,
+              "y": -0.8619,
+              "angle": 135.0
+            },
+            {
+              "x": 1.7239,
+              "y": -2.2761,
+              "angle": -135.0
+            }
+          ]
+        },
+        {
+          "d": "M 0 -6 L 0 -4",
+          "start": {
+            "x": 0,
+            "y": -6
+          },
+          "end": {
+            "x": 0.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 0.0,
+              "y": -5.0,
+              "angle": 90.0
+            }
+          ]
+        },
+        {
+          "d": "M 8 -6 L 8 -4",
+          "start": {
+            "x": 8,
+            "y": -6
+          },
+          "end": {
+            "x": 8.0,
+            "y": -4.0
+          },
+          "arrows": [
+            {
+              "x": 8.0,
+              "y": -5.0,
+              "angle": 90.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 0 -6 L 4 -2 L 8 -6 L 8 -4 L 4 0 L 0 -4 Z",
+          "paletteSlot": 0
+        }
+      ]
+    },
+    {
+      "id": "geo-cm2-01",
+      "title": "Les cubes en trompe-l’œil",
+      "category": "geometrie",
+      "level": "CM2",
+      "difficulty": 5,
+      "goal": "Construire une illusion de volume",
+      "instruction": "Trace le dessus puis les deux faces latérales.",
+      "unitWidth": 12,
+      "top": -8,
+      "bottom": 3,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 6 -8 L 12 -5 L 6 -2 L 0 -5 Z",
+          "start": {
+            "x": 6,
+            "y": -8
+          },
+          "end": {
+            "x": 6.0,
+            "y": -8.0
+          },
+          "arrows": [
+            {
+              "x": 10.0,
+              "y": -6.0,
+              "angle": 26.57
+            },
+            {
+              "x": 10.0,
+              "y": -4.0,
+              "angle": 153.43
+            },
+            {
+              "x": 6.0,
+              "y": -2.0,
+              "angle": -153.43
+            },
+            {
+              "x": 2.0,
+              "y": -4.0,
+              "angle": -153.43
+            },
+            {
+              "x": 2.0,
+              "y": -6.0,
+              "angle": -26.57
+            }
+          ]
+        },
+        {
+          "d": "M 0 -5 L 6 -2 L 6 3 L 0 0 Z",
+          "start": {
+            "x": 0,
+            "y": -5
+          },
+          "end": {
+            "x": 0.0,
+            "y": -5.0
+          },
+          "arrows": [
+            {
+              "x": 3.4907,
+              "y": -3.2546,
+              "angle": 26.57
+            },
+            {
+              "x": 6.0,
+              "y": -0.9027,
+              "angle": 90.0
+            },
+            {
+              "x": 6.0,
+              "y": 3.0,
+              "angle": -153.43
+            },
+            {
+              "x": 2.5093,
+              "y": 1.2546,
+              "angle": -153.43
+            },
+            {
+              "x": 0.0,
+              "y": -1.0973,
+              "angle": -90.0
+            }
+          ]
+        },
+        {
+          "d": "M 6 -2 L 12 -5 L 12 0 L 6 3 Z",
+          "start": {
+            "x": 6,
+            "y": -2
+          },
+          "end": {
+            "x": 6.0,
+            "y": -2.0
+          },
+          "arrows": [
+            {
+              "x": 9.4907,
+              "y": -3.7454,
+              "angle": -26.57
+            },
+            {
+              "x": 12.0,
+              "y": -3.9027,
+              "angle": 90.0
+            },
+            {
+              "x": 12.0,
+              "y": -0.0,
+              "angle": 90.0
+            },
+            {
+              "x": 8.5093,
+              "y": 1.7454,
+              "angle": 153.43
+            },
+            {
+              "x": 6.0,
+              "y": 1.9027,
+              "angle": -90.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 6 -8 L 12 -5 L 6 -2 L 0 -5 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 0 -5 L 6 -2 L 6 3 L 0 0 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 6 -2 L 12 -5 L 12 0 L 6 3 Z",
+          "paletteSlot": 2
+        }
+      ]
+    },
+    {
+      "id": "geo-cm2-02",
+      "title": "Les étoiles à huit pointes",
+      "category": "geometrie",
+      "level": "CM2",
+      "difficulty": 5,
+      "goal": "Organiser des pointes autour d’un centre",
+      "instruction": "Place les pointes et les creux autour du centre avant de relier.",
+      "unitWidth": 12,
+      "top": -8,
+      "bottom": 2,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 6 -8 L 7 -5 L 10 -7 L 9 -4 L 12 -3 L 9 -2 L 10 1 L 7 -1 L 6 2 L 5 -1 L 2 1 L 3 -2 L 0 -3 L 3 -4 L 2 -7 L 5 -5 Z",
+          "start": {
+            "x": 6,
+            "y": -8
+          },
+          "end": {
+            "x": 6.0,
+            "y": -8.0
+          },
+          "arrows": [
+            {
+              "x": 9.3801,
+              "y": -5.1402,
+              "angle": 108.43
+            },
+            {
+              "x": 9.3801,
+              "y": -0.8598,
+              "angle": 71.57
+            },
+            {
+              "x": 6.0,
+              "y": 2.0,
+              "angle": -108.43
+            },
+            {
+              "x": 2.6199,
+              "y": -0.8598,
+              "angle": -71.57
+            },
+            {
+              "x": 2.6199,
+              "y": -5.1402,
+              "angle": -108.43
+            }
+          ]
+        },
+        {
+          "d": "M 6 -5 L 8 -3 L 6 -1 L 4 -3 Z",
+          "start": {
+            "x": 6,
+            "y": -5
+          },
+          "end": {
+            "x": 6.0,
+            "y": -5.0
+          },
+          "arrows": [
+            {
+              "x": 8.0,
+              "y": -3.0,
+              "angle": 45.0
+            },
+            {
+              "x": 6.0,
+              "y": -1.0,
+              "angle": -135.0
+            },
+            {
+              "x": 4.0,
+              "y": -3.0,
+              "angle": -45.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 6 -8 L 7 -5 L 10 -7 L 9 -4 L 12 -3 L 9 -2 L 10 1 L 7 -1 L 6 2 L 5 -1 L 2 1 L 3 -2 L 0 -3 L 3 -4 L 2 -7 L 5 -5 Z",
+          "paletteSlot": 0
+        }
+      ]
+    },
+    {
+      "id": "geo-cm2-03",
+      "title": "Les flocons",
+      "category": "geometrie",
+      "level": "CM2",
+      "difficulty": 5,
+      "goal": "Reproduire plusieurs axes de symétrie",
+      "instruction": "Trace le losange central et les quatre branches identiques.",
+      "unitWidth": 12,
+      "top": -9,
+      "bottom": 3,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 6 -5 L 8 -3 L 6 -1 L 4 -3 Z",
+          "start": {
+            "x": 6,
+            "y": -5
+          },
+          "end": {
+            "x": 6.0,
+            "y": -5.0
+          },
+          "arrows": [
+            {
+              "x": 8.0,
+              "y": -3.0,
+              "angle": 45.0
+            },
+            {
+              "x": 6.0,
+              "y": -1.0,
+              "angle": -135.0
+            },
+            {
+              "x": 4.0,
+              "y": -3.0,
+              "angle": -45.0
+            }
+          ]
+        },
+        {
+          "d": "M 6 -5 L 6 -9",
+          "start": {
+            "x": 6,
+            "y": -5
+          },
+          "end": {
+            "x": 6.0,
+            "y": -9.0
+          },
+          "arrows": [
+            {
+              "x": 6.0,
+              "y": -7.0,
+              "angle": -90.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -7 L 6 -5 L 8 -7",
+          "start": {
+            "x": 4,
+            "y": -7
+          },
+          "end": {
+            "x": 8.0,
+            "y": -7.0
+          },
+          "arrows": [
+            {
+              "x": 6.0,
+              "y": -5.0,
+              "angle": 45.0
+            }
+          ]
+        },
+        {
+          "d": "M 6 -1 L 6 3",
+          "start": {
+            "x": 6,
+            "y": -1
+          },
+          "end": {
+            "x": 6.0,
+            "y": 3.0
+          },
+          "arrows": [
+            {
+              "x": 6.0,
+              "y": 1.0,
+              "angle": 90.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 1 L 6 -1 L 8 1",
+          "start": {
+            "x": 4,
+            "y": 1
+          },
+          "end": {
+            "x": 8.0,
+            "y": 1.0
+          },
+          "arrows": [
+            {
+              "x": 6.0,
+              "y": -1.0,
+              "angle": -45.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -3 L 0 -3",
+          "start": {
+            "x": 4,
+            "y": -3
+          },
+          "end": {
+            "x": 0.0,
+            "y": -3.0
+          },
+          "arrows": [
+            {
+              "x": 2.0,
+              "y": -3.0,
+              "angle": 180.0
+            }
+          ]
+        },
+        {
+          "d": "M 2 -5 L 4 -3 L 2 -1",
+          "start": {
+            "x": 2,
+            "y": -5
+          },
+          "end": {
+            "x": 2.0,
+            "y": -1.0
+          },
+          "arrows": [
+            {
+              "x": 4.0,
+              "y": -3.0,
+              "angle": 45.0
+            }
+          ]
+        },
+        {
+          "d": "M 8 -3 L 12 -3",
+          "start": {
+            "x": 8,
+            "y": -3
+          },
+          "end": {
+            "x": 12.0,
+            "y": -3.0
+          },
+          "arrows": [
+            {
+              "x": 10.0,
+              "y": -3.0,
+              "angle": 0.0
+            }
+          ]
+        },
+        {
+          "d": "M 10 -5 L 8 -3 L 10 -1",
+          "start": {
+            "x": 10,
+            "y": -5
+          },
+          "end": {
+            "x": 10.0,
+            "y": -1.0
+          },
+          "arrows": [
+            {
+              "x": 8.0,
+              "y": -3.0,
+              "angle": 45.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 6 -5 L 8 -3 L 6 -1 L 4 -3 Z",
+          "paletteSlot": 0
+        }
+      ]
+    },
+    {
+      "id": "geo-cm2-04",
+      "title": "Les octogones précieux",
+      "category": "geometrie",
+      "level": "CM2",
+      "difficulty": 5,
+      "goal": "Reproduire une figure emboîtée",
+      "instruction": "Trace l’octogone extérieur puis le petit octogone intérieur.",
+      "unitWidth": 12,
+      "top": -8,
+      "bottom": 1,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 3 -8 L 9 -8 L 12 -5 L 12 -2 L 9 1 L 3 1 L 0 -2 L 0 -5 Z",
+          "start": {
+            "x": 3,
+            "y": -8
+          },
+          "end": {
+            "x": 3.0,
+            "y": -8.0
+          },
+          "arrows": [
+            {
+              "x": 8.8284,
+              "y": -8.0,
+              "angle": 0.0
+            },
+            {
+              "x": 12.0,
+              "y": -3.5858,
+              "angle": 90.0
+            },
+            {
+              "x": 9.0,
+              "y": 1.0,
+              "angle": 135.0
+            },
+            {
+              "x": 3.1716,
+              "y": 1.0,
+              "angle": 180.0
+            },
+            {
+              "x": 0.0,
+              "y": -3.4142,
+              "angle": -90.0
+            }
+          ]
+        },
+        {
+          "d": "M 4 -6 L 8 -6 L 10 -4 L 10 -3 L 8 -1 L 4 -1 L 2 -3 L 2 -4 Z",
+          "start": {
+            "x": 4,
+            "y": -6
+          },
+          "end": {
+            "x": 4.0,
+            "y": -6.0
+          },
+          "arrows": [
+            {
+              "x": 7.5523,
+              "y": -6.0,
+              "angle": 0.0
+            },
+            {
+              "x": 10.0,
+              "y": -3.7239,
+              "angle": 90.0
+            },
+            {
+              "x": 8.0,
+              "y": -1.0,
+              "angle": 135.0
+            },
+            {
+              "x": 4.4477,
+              "y": -1.0,
+              "angle": 180.0
+            },
+            {
+              "x": 2.0,
+              "y": -3.2761,
+              "angle": -90.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 3 -8 L 9 -8 L 12 -5 L 12 -2 L 9 1 L 3 1 L 0 -2 L 0 -5 Z",
+          "paletteSlot": 0
+        }
+      ]
+    },
+    {
+      "id": "geo-cm2-05",
+      "title": "Les rosaces en losanges",
+      "category": "geometrie",
+      "level": "CM2",
+      "difficulty": 5,
+      "goal": "Assembler des losanges autour d’un point",
+      "instruction": "Place les quatre centres puis trace les losanges de même taille.",
+      "unitWidth": 12,
+      "top": -9,
+      "bottom": 3,
+      "repeatMode": "discret",
+      "gestureFamilies": [
+        "repérage sur quadrillage"
+      ],
+      "strokes": [
+        {
+          "d": "M 6 -9 L 9 -6 L 6 -3 L 3 -6 Z",
+          "start": {
+            "x": 6,
+            "y": -9
+          },
+          "end": {
+            "x": 6.0,
+            "y": -9.0
+          },
+          "arrows": [
+            {
+              "x": 8.4,
+              "y": -6.6,
+              "angle": 45.0
+            },
+            {
+              "x": 7.2,
+              "y": -4.2,
+              "angle": 135.0
+            },
+            {
+              "x": 4.8,
+              "y": -4.2,
+              "angle": -135.0
+            },
+            {
+              "x": 3.6,
+              "y": -6.6,
+              "angle": -45.0
+            }
+          ]
+        },
+        {
+          "d": "M 3 -6 L 6 -3 L 3 0 L 0 -3 Z",
+          "start": {
+            "x": 3,
+            "y": -6
+          },
+          "end": {
+            "x": 3.0,
+            "y": -6.0
+          },
+          "arrows": [
+            {
+              "x": 5.4,
+              "y": -3.6,
+              "angle": 45.0
+            },
+            {
+              "x": 4.2,
+              "y": -1.2,
+              "angle": 135.0
+            },
+            {
+              "x": 1.8,
+              "y": -1.2,
+              "angle": -135.0
+            },
+            {
+              "x": 0.6,
+              "y": -3.6,
+              "angle": -45.0
+            }
+          ]
+        },
+        {
+          "d": "M 9 -6 L 12 -3 L 9 0 L 6 -3 Z",
+          "start": {
+            "x": 9,
+            "y": -6
+          },
+          "end": {
+            "x": 9.0,
+            "y": -6.0
+          },
+          "arrows": [
+            {
+              "x": 11.4,
+              "y": -3.6,
+              "angle": 45.0
+            },
+            {
+              "x": 10.2,
+              "y": -1.2,
+              "angle": 135.0
+            },
+            {
+              "x": 7.8,
+              "y": -1.2,
+              "angle": -135.0
+            },
+            {
+              "x": 6.6,
+              "y": -3.6,
+              "angle": -45.0
+            }
+          ]
+        },
+        {
+          "d": "M 6 -3 L 9 0 L 6 3 L 3 0 Z",
+          "start": {
+            "x": 6,
+            "y": -3
+          },
+          "end": {
+            "x": 6.0,
+            "y": -3.0
+          },
+          "arrows": [
+            {
+              "x": 8.4,
+              "y": -0.6,
+              "angle": 45.0
+            },
+            {
+              "x": 7.2,
+              "y": 1.8,
+              "angle": 135.0
+            },
+            {
+              "x": 4.8,
+              "y": 1.8,
+              "angle": -135.0
+            },
+            {
+              "x": 3.6,
+              "y": -0.6,
+              "angle": -45.0
+            }
+          ]
+        }
+      ],
+      "fills": [
+        {
+          "d": "M 6 -9 L 9 -6 L 6 -3 L 3 -6 Z",
+          "paletteSlot": 0
+        },
+        {
+          "d": "M 3 -6 L 6 -3 L 3 0 L 0 -3 Z",
+          "paletteSlot": 1
+        },
+        {
+          "d": "M 9 -6 L 12 -3 L 9 0 L 6 -3 Z",
+          "paletteSlot": 2
+        },
+        {
+          "d": "M 6 -3 L 9 0 L 6 3 L 3 0 Z",
+          "paletteSlot": 3
+        }
+      ]
+    }
+  ]
+}

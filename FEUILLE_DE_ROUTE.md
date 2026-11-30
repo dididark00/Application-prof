@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (267) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 278 entrées.
+Légende : ✅ Réalisé (268) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 279 entrées.
 
 ## Étape 1 — Socle
 
@@ -306,3 +306,4 @@ Légende : ✅ Réalisé (267) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §5 Préparation | Importer un programme depuis son PDF officiel, sans mise à jour du Classeur : lecture sur l’appareil (pdf.js), intitulés repérés avec niveau et domaine, comparaison avec le référentiel actuel (nouveau / modifié / identique / retiré), garder ou non chaque ligne, corriger, intégrer en nouvelle version (l’ancienne intacte) | Programmes › 📄 Importer un programme (PDF officiel) ; aussi depuis l’encadré « Nouveaux programmes publiés ». |
 | ✅ | §1 Classes | SEGPA : classes du collège (6e à 3e) dans la fiche de la classe ; liste des textes du collège à importer (cycle 3 2025, cycle 4 2026 et 2020, EMC, langues vivantes) ; veille étendue au collège | Références relevées le 30/11/2026, à vérifier sur éduscol. |
 | ✅ | §5 Préparation | SEGPA : programme officiel du cycle 4 (version consolidée 2020) fourni pour la 4e et la 3e en français et mathématiques, et de la 5e à la 3e en histoire-géographie, physique-chimie, SVT, technologie, arts plastiques, éducation musicale, EPS (extrait du texte, texte supprimé ignoré, intitulés à relire signalés) ; nouveau programme de 5e et textes de 6e à importer depuis leur PDF | Programmes › Programmes officiels en vigueur, pour une classe SEGPA (niveaux 6e à 3e). |
+| ✅ | §5 Préparation | Atelier de frises : 50 modèles (géométriques et calligraphiques, 5 par niveau et par type, CP à CM2, CC0), filtres (niveaux, niveau inférieur, type, gestes, palette, longueur), « Nouvelle frise » sans doublon jusqu’à épuisement, projection plein écran en deux étapes du même motif (sens du tracé, modèle colorié), impression Seyès taille réelle ou agrandie (modèle, contour, amorce puis quadrillage vierge, pointillés, motifs jamais coupés), export SVG, favoris, historique, lien depuis le cahier journal, rituel conseillé | Préparer › Créer › Atelier de frises. Hors ligne. Export PowerPoint : option future (pas d’export PPTX dans le Classeur). |

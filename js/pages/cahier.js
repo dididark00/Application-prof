@@ -368,7 +368,8 @@ function entryCard(cls, e, inConflict) {
     h('span', { class: 'dot', style: { background: model.subjectColor(e.subject) } }), e.subject && e.subject !== e.title ? h('span', { class: 'muted' }, e.subject) : null,
     s ? h('a', { class: 'entry-title', href: `#/seance/${s.id}` }, e.title) : h('strong', { class: 'entry-title' }, e.title),
     PL.groupOf(e, cls) ? badge(PL.groupOf(e, cls), 'info') : null, mode, statusBadge, e.kind === 'intervention' || e.intervention ? badge('intervention', 'info') : null,
-    e.occ?.postponedFrom ? badge(`report du ${model.frShort(store.get(e.occ.postponedFrom)?.date)}`, 'info') : null);
+    e.occ?.postponedFrom ? badge(`report du ${model.frShort(store.get(e.occ.postponedFrom)?.date)}`, 'info') : null,
+    ...(e.occ?.frises || []).map(f => h('a', { class: 'tag', href: `#/frises?m=${encodeURIComponent(f.id)}&p=${encodeURIComponent(f.palette || '')}&r=${f.repeats || 4}`, 'data-testid': 'entry-frise' }, `Frise : ${f.title}`)));
 
   const body = [];
   // Compétences officielles de la fiche (et de sa séquence) : le lien programme → cahier journal reste visible.

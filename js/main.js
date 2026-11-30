@@ -75,6 +75,7 @@ import * as pRadar from './pages/radar.js';
 import * as Tuto from './tuto.js';
 import * as pEnClasse from './pages/enclasse.js';
 import * as pJournee from './pages/journee.js';
+import * as pFrises from './pages/frises.js';
 import * as pRegistre from './pages/registre.js';
 import * as pBilans from './pages/bilans.js';
 import * as pDossiers from './pages/dossiers.js';
@@ -152,6 +153,7 @@ const ROUTES = {
   radar: pRadar,
   enclasse: pEnClasse,
   'ma-journee': pJournee,
+  frises: pFrises,
   registre: pRegistre,
   'bilan-semaine': pBilans.week,
   'fin-periode': pBilans.period,

@@ -324,6 +324,7 @@ export const ROADMAP = [
   R(5, '§5 Préparation', 'Importer un programme depuis son PDF officiel, sans mise à jour du Classeur : lecture sur l’appareil (pdf.js), intitulés repérés avec niveau et domaine, comparaison avec le référentiel actuel (nouveau / modifié / identique / retiré), garder ou non chaque ligne, corriger, intégrer en nouvelle version (l’ancienne intacte)', 'fait', 'Programmes › 📄 Importer un programme (PDF officiel) ; aussi depuis l’encadré « Nouveaux programmes publiés ».'),
   R(5, '§1 Classes', 'SEGPA : classes du collège (6e à 3e) dans la fiche de la classe ; liste des textes du collège à importer (cycle 3 2025, cycle 4 2026 et 2020, EMC, langues vivantes) ; veille étendue au collège', 'fait', 'Références relevées le 30/11/2026, à vérifier sur éduscol.'),
   R(5, '§5 Préparation', 'SEGPA : programme officiel du cycle 4 (version consolidée 2020) fourni pour la 4e et la 3e en français et mathématiques, et de la 5e à la 3e en histoire-géographie, physique-chimie, SVT, technologie, arts plastiques, éducation musicale, EPS (extrait du texte, texte supprimé ignoré, intitulés à relire signalés) ; nouveau programme de 5e et textes de 6e à importer depuis leur PDF', 'fait', 'Programmes › Programmes officiels en vigueur, pour une classe SEGPA (niveaux 6e à 3e).'),
+  R(5, '§5 Préparation', 'Atelier de frises : 50 modèles (géométriques et calligraphiques, 5 par niveau et par type, CP à CM2, CC0), filtres (niveaux, niveau inférieur, type, gestes, palette, longueur), « Nouvelle frise » sans doublon jusqu’à épuisement, projection plein écran en deux étapes du même motif (sens du tracé, modèle colorié), impression Seyès taille réelle ou agrandie (modèle, contour, amorce puis quadrillage vierge, pointillés, motifs jamais coupés), export SVG, favoris, historique, lien depuis le cahier journal, rituel conseillé', 'fait', 'Préparer › Créer › Atelier de frises. Hors ligne. Export PowerPoint : option future (pas d’export PPTX dans le Classeur).'),
 
   // ── §23 Bibliothèque
   R(3, '§23 Bibliothèque', 'Catalogue (exemplaires distincts) et prêts ; un exemplaire = un prêt actif', 'fait'),
@@ -364,6 +365,7 @@ export const RUBRIQUES = [
     { id: 'fichiers', groupe: 'Mes ressources', titre: 'Fichiers et ressources', route: 'fichiers' },
     { id: 'diaporamas', groupe: 'Mes ressources', titre: 'Diaporamas', route: 'diaporamas' },
     { id: 'atelier', groupe: 'Créer', titre: 'Atelier pédagogique', route: 'atelier' },
+    { id: 'frises', groupe: 'Créer', titre: 'Atelier de frises', route: 'frises' },
     { id: 'exercices', groupe: 'Créer', titre: 'Générateurs d’exercices', route: 'exercices' },
     { id: 'importer', groupe: 'Mes ressources', titre: 'Importer un tableau (CSV)', route: 'importer' },
     { id: 'jeux', groupe: 'Créer', titre: 'Jeux et anglais', route: 'jeux' },
