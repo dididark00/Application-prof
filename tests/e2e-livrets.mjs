@@ -1291,6 +1291,41 @@ await test('Nouveaux programmes : signalés depuis la veille mensuelle (fichier 
   await ctx.unroute('**/veille/programmes.json');
 });
 
+await test('Programme importé de son PDF : nouveau / modifié / identique / retiré, garder ou non chaque ligne, nouvelle version (l’ancienne intacte) ; niveaux du collège pour la SEGPA', async () => {
+  const { PDFDocument, StandardFonts } = await import('pdf-lib');
+  const doc = await PDFDocument.create(); const font = await doc.embedFont(StandardFonts.Helvetica); const pg = doc.addPage([595, 842]);
+  let y = 800; const line = (t, size = 11) => { pg.drawText(t, { x: 50, y, size, font }); y -= size + 9; };
+  line('Programme de sciences (exemple fictif)', 20); line('Classe de cinquième', 14); line('La matière', 16);
+  line('- Décrire les états de la matière.'); line('- Mesurer une masse et un volume avec des instruments'); line('adaptés et des unités.');
+  line('- Identifier les sources d’énergie renouvelables.');
+  const bytes = await doc.save(); const f = `${OUT}programme-fictif.pdf`; writeFileSync(f, bytes);
+  const refId = await S(`const r = await store.create('referential', { name: 'Sciences 5e (exemple)', version: '1', levels: ['5e'], status: 'validé', items: [
+    { id: 'o1', code: 'SC.5E.01', domain: 'La matière', label: 'Décrire les états de la matière.', levels: ['5e'] },
+    { id: 'o2', code: 'SC.5E.02', domain: 'La matière', label: 'Mesurer une masse et un volume avec des instruments.', levels: ['5e'] },
+    { id: 'o3', code: 'SC.5E.03', domain: 'La matière', label: 'Connaître les changements d’état de l’eau.', levels: ['5e'] }] }); return r.id;`);
+  await go('#/referentiels'); await page.getByTestId('import-pdf').click(); await page.waitForTimeout(200);
+  await page.getByTestId('pdf-file').setInputFiles(f);
+  await page.getByTestId('pdf-subject').fill('Sciences');
+  await page.getByTestId('pdf-level-5e').check();
+  await page.getByTestId('pdf-compare').selectOption(refId);
+  await page.getByTestId('pdf-read').click();
+  await page.waitForFunction(() => /repéré|impossible|Aucun/.test(document.querySelector('[data-testid=pdf-status]')?.textContent || ''), null, { timeout: 60000 });
+  const counts = await page.getByTestId('pdf-counts').innerText();
+  assert(/Nouveaux 1/.test(counts) && /Modifiés 1/.test(counts) && /Retirés 1/.test(counts) && /Identiques 1/.test(counts), `comparaison : ${counts}`);
+  const mod = page.locator('[data-testid=pdf-row][data-state="modifié"]');
+  assert((await mod.innerText()).includes('Avant'), 'ancien intitulé montré');
+  assert((await mod.getByTestId('pdf-label').inputValue()).includes('adaptés et des unités'), 'ligne coupée recollée');
+  await page.locator('[data-testid=pdf-row][data-state="nouveau"]').getByTestId('pdf-keep').uncheck();
+  await page.getByTestId('pdf-apply').click(); await page.waitForTimeout(500);
+  const res = await S(`const all = store.all('referential'); const n = all.find(r => r.previousVersionId === a); const o = store.get(a);
+    return { v: n?.version, labels: n?.items.map(i => i.code + ' ' + i.label), oldCount: o.items.length, levels: n?.levels, check: n?.items.filter(i => i.check).length };`, refId);
+  eq(res.v, '2', 'nouvelle version'); eq(res.oldCount, 3, 'ancienne version intacte');
+  assert(res.labels.length === 2 && res.labels.some(l => l.startsWith('SC.5E.01 ')) && res.labels.some(l => l.startsWith('SC.5E.02 Mesurer')), `lignes gardées : ${res.labels}`);
+  eq(JSON.stringify(res.levels), JSON.stringify(['5e']), 'niveau du collège');
+  eq(res.check, 1, 'ligne modifiée marquée à relire');
+  eq(await S(`const m = await import('./js/model.js'); return ['6E', 'sixième', 'cm1', '5ème', 'xx'].map(m.normLevel).join(',');`), '6e,6e,CM1,5e,', 'niveaux reconnus');
+});
+
 await test('Manuels : sommaire tapé (lu comme une photo), relié aux notions ; proposition de la période suivante depuis le manuel ou les programmes, modifiable, sans doublon', async () => {
   const c2 = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const p2 = await c2.newPage(); const errs2 = []; p2.on('pageerror', e => errs2.push(e.message));
   await p2.clock.setFixedTime(new Date('2026-12-10T10:00:00'));

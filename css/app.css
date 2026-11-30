@@ -2004,3 +2004,15 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
 .print-root.theme-classeur .per-row.p0 td { background: #fde6f3 !important; } .print-root.theme-classeur .per-row.p1 td { background: #efe6fd !important; }
 .print-root.theme-classeur .per-row.p2 td { background: #e3f6fb !important; } .print-root.theme-classeur .per-row.p3 td { background: #fdeee2 !important; }
 .print-root.theme-classeur .per-row.p4 td { background: #f3e9fb !important; }
+
+/* ───── v0.17 : importer un programme depuis son PDF officiel ───── */
+.pdf-import .grid-2 { gap: 12px; }
+.pdf-counts { gap: 6px; margin: 8px 0; } .pdf-counts .chip { cursor: pointer; border: 1px solid var(--line); background: var(--surface); }
+.pdf-counts .chip.on { background: var(--accent); color: #fff; border-color: transparent; }
+.pdf-rows { display: grid; gap: 8px; max-height: 46vh; overflow: auto; padding-right: 4px; }
+.pdf-row { display: grid; grid-template-columns: 118px 1fr; gap: 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.pdf-row.st-nouveau { border-left: 5px solid #2e9e5b; } .pdf-row.st-modifié { border-left: 5px solid #e08a00; } .pdf-row.st-retiré { border-left: 5px solid #c62f4a; opacity: .85; } .pdf-row.st-identique { border-left: 5px solid var(--line); }
+.pdf-keep { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; } .pdf-keep input { width: 20px; height: 20px; accent-color: var(--accent); }
+.pdf-body textarea { width: 100%; min-height: 48px; } .pdf-body p { margin: 4px 0 0; } .pdf-old s { color: var(--ink-2); }
+.pdf-tag-nouveau { background: #e3f6ea; color: #1f7a45; } .pdf-tag-modifié { background: #fff1dc; color: #9a5800; } .pdf-tag-retiré { background: #fde3e8; color: #a3223b; } .pdf-tag-identique { background: var(--surface-2); }
+@media (max-width: 700px) { .pdf-row { grid-template-columns: 1fr; } .pdf-keep { flex-direction: row; align-items: center; } }

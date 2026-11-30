@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (264) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 275 entrées.
+Légende : ✅ Réalisé (266) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 277 entrées.
 
 ## Étape 1 — Socle
 
@@ -303,3 +303,5 @@ Légende : ✅ Réalisé (264) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §6 Planifier | Proposer la période suivante : à partir des programmes (notions de la programmation) ou du sommaire d’un manuel, selon ce qui est coché fait (progressions et cahier journal), notions non terminées reportées, réparties sur les semaines de la période ; brouillon entièrement modifiable avant « Valider », sans doublon ni écrasement | Préparer › Progressions › ✦ Proposer la période suivante. Annulable. |
 | ✅ | §14 Exports | Impressions aux couleurs du Classeur (rose et lilas, fond blanc) en plus du style coloré bleu et du noir et blanc ; choix dans la fenêtre d’impression (fiche de séance, journée du cahier journal), retenu pour toutes les impressions | Aussi dans Réglages › Général › Style des impressions. Modèles et mises en page inchangés. |
 | ✅ | §5 Préparation | Nouveaux programmes : vérification mensuelle automatique et gratuite du Bulletin officiel (GitHub Actions), textes parus signalés sur Programmations et Programmes ; ajout après relecture | Fichier veille/programmes.json ; « Vu, ne plus afficher ». |
+| ✅ | §5 Préparation | Importer un programme depuis son PDF officiel, sans mise à jour du Classeur : lecture sur l’appareil (pdf.js), intitulés repérés avec niveau et domaine, comparaison avec le référentiel actuel (nouveau / modifié / identique / retiré), garder ou non chaque ligne, corriger, intégrer en nouvelle version (l’ancienne intacte) | Programmes › 📄 Importer un programme (PDF officiel) ; aussi depuis l’encadré « Nouveaux programmes publiés ». |
+| ✅ | §1 Classes | SEGPA : classes du collège (6e à 3e) dans la fiche de la classe ; liste des textes du collège à importer (cycle 3 2025, cycle 4 2026 et 2020, EMC, langues vivantes) ; veille étendue au collège | Références relevées le 30/11/2026, à vérifier sur éduscol. |

@@ -12,3 +12,4 @@ fra.traineddata
 
 Tout s'exécute sur l'appareil : aucune image n'est envoyée sur Internet.
 Ces fichiers ne sont téléchargés qu'à la première utilisation, puis gardés pour le hors-connexion.
+pdfjs/ : pdf.js 4.10.38 (Mozilla, licence Apache 2.0, LICENSE), version « legacy », https://github.com/mozilla/pdf.js/releases/tag/v4.10.38 — lecture du texte des PDF de programmes, sur l'appareil.

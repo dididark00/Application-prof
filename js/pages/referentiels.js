@@ -10,16 +10,19 @@ import { pickMany } from '../forms.js';
 import * as PR from '../programmes.js';
 import { readXlsx } from '../xlsx.js';
 import * as VEILLE from '../veille.js';
+import * as PI from '../progimport.js';
 
 let rerenderRef = () => {};
-export function render({ params, rerender }) {
+export function render({ params, query = {}, rerender }) {
   if (rerender) rerenderRef = rerender;
   if (params[0]) return detail(params[0]);
+  if (query.import === 'pdf') setTimeout(() => { history.replaceState(null, '', '#/referentiels'); importPdfDialog(); }, 0);
   const refs = store.all('referential').sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fr') || (b.version || '').localeCompare(a.version || ''));
   return h('div', { class: 'page' },
     pageHeader('Programmes et référentiels', { favKey: 'preparer/programmes', subtitle: 'Compétences officielles importées et vérifiées par vous, avec leur source et leur version.',
       actions: [
-        h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'new-ref', onclick: () => newDialog() }, icon('plus', 16), 'Nouveau référentiel'),
+        h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'import-pdf', onclick: () => importPdfDialog() }, '📄 Importer un programme (PDF officiel)'),
+        h('button', { class: 'btn', type: 'button', 'data-testid': 'new-ref', onclick: () => newDialog() }, icon('plus', 16), 'Nouveau référentiel'),
         h('button', { class: 'btn', type: 'button', 'data-testid': 'import-library', onclick: () => importLibrary() }, icon('upload', 16), 'Importer une bibliothèque (Excel ou CSV)'),
         h('button', { class: 'btn', type: 'button', onclick: () => download('modele-referentiel.csv', toCsv([['Code', 'Domaine', 'Sous-domaine', 'Intitulé', 'Niveaux'], ['', '', '', '', 'CE1, CE2']]), 'text/csv;charset=utf-8') }, icon('download', 16), 'Modèle CSV'),
       ] }),
@@ -68,7 +71,7 @@ async function importLibrary() {
   } catch (e) { toast(e.message, { kind: 'error' }); return; }
   if (!rows.length) { toast('Aucune compétence trouvée dans ce fichier.', { kind: 'error' }); return; }
   const cls = model.currentClass(); const mine = (cls?.levels || []).map(l => l.toUpperCase());
-  const levels = [...new Set(rows.map(r => r.niveau).filter(Boolean))].sort((a, b) => model.NIVEAUX.indexOf(a) - model.NIVEAUX.indexOf(b));
+  const levels = [...new Set(rows.map(r => r.niveau).filter(Boolean))].sort((a, b) => model.NIVEAUX_TOUS.indexOf(a) - model.NIVEAUX_TOUS.indexOf(b));
   const boxes = levels.map(l => h('label', { class: 'chip' }, h('input', { type: 'checkbox', value: l, checked: !mine.length || mine.includes(l), 'data-testid': 'lib-level' }), `${l} (${rows.filter(r => r.niveau === l).length})`));
   const validate = h('input', { type: 'checkbox', checked: true, 'data-testid': 'lib-validate' });
   const reform = rows.some(r => /reformul/i.test(r.nature));
@@ -113,7 +116,7 @@ function newDialog(base = null, pre = null) {
     actions: [{ label: 'Annuler' }, { label: 'Créer', primary: true, onClick: async () => {
       const d = formData(form);
       if (!d.name || !d.source || !d.version) { errors.textContent = 'Nom, source et version sont obligatoires.'; return false; }
-      const levels = d.levels.split(',').map(x => x.trim().toUpperCase()).filter(l => model.NIVEAUX.includes(l));
+      const levels = d.levels.split(',').map(model.normLevel).filter(Boolean);
       const items = base ? (base.items || []).map(i => ({ ...i, id: store.uid(), previousId: i.id })) : [];
       const r = await store.create('referential', { name: d.name, version: d.version, publishedAt: d.publishedAt, source: d.source, levels, items, status: 'à vérifier', previousVersionId: base?.id || null }, `Référentiel ${d.name} v${d.version}`);
       location.hash = `#/referentiels/${r.id}`;
@@ -278,7 +281,7 @@ function itemDialog(r, item = null) {
   modal({ title: item ? 'Modifier la compétence' : 'Ajouter une compétence', body: form, actions: [{ label: 'Annuler' }, { label: 'Enregistrer', primary: true, onClick: async () => {
     const d = formData(form);
     if (!d.label) return false;
-    const rec = { id: item?.id || store.uid(), code: d.code, domain: d.domain, subdomain: d.subdomain, label: d.label, levels: d.levels.split(',').map(x => x.trim().toUpperCase()).filter(l => model.NIVEAUX.includes(l)), page: item?.page || null, check: false };
+    const rec = { id: item?.id || store.uid(), code: d.code, domain: d.domain, subdomain: d.subdomain, label: d.label, levels: d.levels.split(',').map(model.normLevel).filter(Boolean), page: item?.page || null, check: false };
     const cur = store.get(r.id).items || [];
     await store.update(r.id, { items: item ? cur.map(x => x.id === item.id ? rec : x) : [...cur, rec] }, item ? 'Compétence modifiée' : 'Compétence ajoutée');
   } }] });
@@ -291,7 +294,7 @@ function importDialog(r) {
   const analyse = () => {
     const raw = parseCsv(ta.value);
     const head = raw[0] && /intitul/i.test(raw[0].join(' '));
-    rows = (head ? raw.slice(1) : raw).map(c => ({ code: c[0] || '', domain: c[1] || '', subdomain: c[2] || '', label: c[3] || '', levels: (c[4] || '').split(/[,/ ]+/).map(x => x.trim().toUpperCase()).filter(l => model.NIVEAUX.includes(l)) }));
+    rows = (head ? raw.slice(1) : raw).map(c => ({ code: c[0] || '', domain: c[1] || '', subdomain: c[2] || '', label: c[3] || '', levels: (c[4] || '').split(/[,/ ]+/).map(model.normLevel).filter(Boolean) }));
     const bad = rows.filter(x => !x.label).length;
     preview.replaceChildren(h('p', {}, `${rows.length - bad} ligne(s) valides${bad ? `, ${bad} sans intitulé (ignorées)` : ''}. Vérifiez l’aperçu :`),
       h('div', { class: 'table-wrap' }, h('table', { class: 'table' }, h('tbody', {}, rows.slice(0, 200).map(x => h('tr', { class: x.label ? '' : 'row-error' }, h('td', {}, x.code), h('td', {}, x.domain), h('td', {}, x.subdomain), h('td', {}, x.label), h('td', {}, x.levels.join(', '))))))));
@@ -330,4 +333,98 @@ export async function pickCompetencies(selected = [], { levels = [] } = {}) {
     }
   }
   return pickMany({ title: 'Compétences officielles (référentiels validés)', items, selected, emptyText: 'Aucun référentiel validé. Importez et validez un référentiel dans Préparer › Programmes et référentiels.' });
+}
+
+// ───────── Importer un programme depuis son PDF officiel : on voit ce qui est nouveau ou modifié, on garde ou non, on intègre.
+const STATE_LABEL = { nouveau: 'Nouveau', 'modifié': 'Modifié', identique: 'Identique', 'retiré': 'Retiré' };
+export function importPdfDialog() {
+  const cls = model.currentClass();
+  const refs = store.all('referential').filter(r => !r.deletedAt);
+  const st = { file: null, rows: null, lines: 0, levels: new Set(cls?.levels || []), filter: 'changes' };
+  const fileIn = h('input', { type: 'file', accept: 'application/pdf,.pdf', 'data-testid': 'pdf-file' });
+  const name = h('input', { 'data-testid': 'pdf-name', placeholder: 'ex. Français cycle 4 (2026)' });
+  const subject = h('input', { 'data-testid': 'pdf-subject', list: 'pdf-subjects', placeholder: 'ex. Français' });
+  const subjects = h('datalist', { id: 'pdf-subjects' }, model.subjects().map(x => h('option', { value: x })));
+  const date = h('input', { type: 'date', 'data-testid': 'pdf-date' });
+  const source = h('input', { 'data-testid': 'pdf-source', placeholder: 'ex. BO n° 10 du 5 mars 2026' });
+  const compare = h('select', { 'data-testid': 'pdf-compare' }, h('option', { value: '' }, '— aucun (nouveau référentiel) —'), refs.map(r => h('option', { value: r.id }, `${r.name} v${r.version || '?'}`)));
+  const validate = h('input', { type: 'checkbox', 'data-testid': 'pdf-validate' });
+  const pFrom = h('input', { type: 'number', min: 1, 'data-testid': 'pdf-from', placeholder: '1', style: { width: '90px' } });
+  const pTo = h('input', { type: 'number', min: 1, 'data-testid': 'pdf-to', placeholder: 'fin', style: { width: '90px' } });
+  const status = h('p', { class: 'small', 'aria-live': 'polite', 'data-testid': 'pdf-status' });
+  const review = h('div', { class: 'pdf-review', 'data-testid': 'pdf-review' });
+  const lvChips = h('div', { class: 'chips' }, model.NIVEAUX_TOUS.map(l => h('label', { class: 'chip' }, h('input', { type: 'checkbox', 'data-testid': `pdf-level-${l}`, checked: st.levels.has(l), onchange: (e) => { e.target.checked ? st.levels.add(l) : st.levels.delete(l); } }), l)));
+  subject.addEventListener('change', () => { const k = subject.value.toLowerCase(); const m = refs.find(r => (r.name || '').toLowerCase().includes(k)); if (m && !compare.value) compare.value = m.id; if (!name.value) name.value = subject.value; });
+  const college = cls?.dispositif === 'SEGPA' || [...st.levels].some(l => model.COLLEGE.includes(l));
+
+  const drawReview = () => {
+    const rows = st.rows; if (!rows) { review.replaceChildren(); return; }
+    const count = (k) => rows.filter(r => r.state === k).length;
+    const shown = rows.filter(r => st.filter === 'all' || (st.filter === 'changes' ? r.state !== 'identique' : r.state === st.filter));
+    const chip = (k, l) => h('button', { type: 'button', class: `chip${st.filter === k ? ' on' : ''}`, 'data-testid': `pdf-filter-${k}`, 'aria-pressed': st.filter === k ? 'true' : 'false', onclick: () => { st.filter = k; drawReview(); } }, l);
+    review.replaceChildren(
+      h('div', { class: 'row wrap pdf-counts', 'data-testid': 'pdf-counts' },
+        chip('changes', `Ce qui change (${rows.length - count('identique')})`), chip('nouveau', `Nouveaux ${count('nouveau')}`), chip('modifié', `Modifiés ${count('modifié')}`),
+        chip('retiré', `Retirés ${count('retiré')}`), chip('identique', `Identiques ${count('identique')}`), chip('all', `Tout (${rows.length})`)),
+      h('p', { class: 'small muted' }, 'Coche ce que tu gardes (oui) ou non, corrige un intitulé si la lecture du PDF l’a mal coupé. Les retirés ne sont pas gardés, sauf si tu les coches.'),
+      shown.length ? h('div', { class: 'pdf-rows' }, shown.map(r => h('div', { class: `pdf-row st-${r.state}`, 'data-testid': 'pdf-row', 'data-state': r.state },
+        h('label', { class: 'pdf-keep' }, h('input', { type: 'checkbox', checked: r.keep, 'data-testid': 'pdf-keep', 'aria-label': r.state === 'retiré' ? 'Garder quand même' : 'Garder', onchange: (e) => { r.keep = e.target.checked; } }),
+          h('span', { class: `tag pdf-tag-${r.state}` }, STATE_LABEL[r.state])),
+        h('div', { class: 'pdf-body' },
+          r.item ? h('textarea', { rows: 2, 'data-testid': 'pdf-label', 'aria-label': 'Intitulé', oninput: (e) => { r.item.label = e.target.value; } }, r.item.label) : h('p', {}, r.old.label),
+          r.state === 'modifié' ? h('p', { class: 'small pdf-old' }, 'Avant : ', h('s', {}, r.old.label)) : null,
+          h('p', { class: 'small muted' }, [(r.item || r.old).domain, (r.item || r.old).subdomain].filter(Boolean).join(' › ') || 'Sans domaine', ' · ', ((r.item || r.old).levels || []).join(', ') || 'niveaux à préciser', (r.item || r.old).page ? ` · p. ${(r.item || r.old).page}` : '')))))
+        : h('p', { class: 'muted' }, 'Rien dans ce filtre.'));
+  };
+
+  const read = h('button', { type: 'button', class: 'btn btn-primary', 'data-testid': 'pdf-read', onclick: async () => {
+    const f = fileIn.files?.[0]; if (!f) { status.textContent = 'Choisis d’abord le PDF du programme.'; return; }
+    read.disabled = true; status.textContent = 'Lecture du PDF sur l’appareil…';
+    try {
+      const from = Number(pFrom.value) || 1, to = Number(pTo.value) || Infinity;
+      const lines = (await PI.pdfLines(f, { onProgress: (p) => { status.textContent = `Lecture du PDF… ${p} %`; } })).filter(l => l.page >= from && l.page <= to);
+      const items = PI.parseProgramme(lines, { defaults: [...st.levels] });
+      const old = compare.value ? store.get(compare.value)?.items || [] : [];
+      st.rows = PI.diff(items, old).map(r => ({ ...r, keep: r.state !== 'retiré' }));
+      st.file = f.name; st.lines = lines.length;
+      if (!name.value) name.value = f.name.replace(/\.pdf$/i, '');
+      status.textContent = items.length ? `${items.length} intitulé(s) repéré(s) sur ${new Set(lines.map(l => l.page)).size} page(s)${old.length ? `, comparé(s) aux ${old.length} du référentiel actuel` : ''}.`
+        : 'Aucun intitulé repéré : ce PDF n’a peut-être pas de texte (scan). Essaie l’annexe du programme sur éduscol.';
+      drawReview();
+    } catch (e) { status.textContent = `Lecture impossible : ${e.message}`; }
+    finally { read.disabled = false; }
+  } }, 'Lire le PDF');
+
+  modal({ title: 'Importer un programme depuis son PDF officiel', wide: true, body: h('div', { class: 'form pdf-import' },
+    h('p', { class: 'small muted' }, 'Télécharge le PDF du programme (BO ou éduscol), puis choisis-le ici. Il est lu sur cet appareil, rien n’est envoyé. Tu vois ce qui est nouveau, modifié ou retiré, tu gardes ou non chaque ligne, puis tu intègres : une nouvelle version est créée, l’ancienne reste intacte.'),
+    college ? h('details', { class: 'card notice', 'data-testid': 'college-texts' }, h('summary', {}, 'Programmes du collège à importer (SEGPA)'),
+      h('ul', { class: 'small' }, PI.COLLEGE_TEXTS.map(t => h('li', {}, h('strong', {}, `${t.levels.join(', ')} · ${t.subjects} : `), h('a', { href: t.url, target: '_blank', rel: 'noopener noreferrer' }, t.text)))),
+      h('p', { class: 'small muted' }, 'Références relevées le 30/11/2026 : vérifie sur éduscol (« Enseigner au cycle 3 / 4 ») quel texte s’applique à chaque classe cette année.')) : null,
+    field('PDF du programme', fileIn),
+    h('div', { class: 'grid-2' }, field('Discipline', h('span', {}, subject, subjects)), field('Nom du référentiel', name)),
+    h('div', { class: 'grid-2' }, field('Texte officiel (référence)', source), field('Date du texte', date)),
+    h('fieldset', {}, h('legend', {}, 'Niveaux concernés (utilisés quand le texte ne les indique pas)'), lvChips),
+    h('div', { class: 'row wrap', style: { alignItems: 'center', gap: '8px' } }, h('span', { class: 'small' }, 'Pages à lire (si le PDF contient plusieurs disciplines) : de'), pFrom, h('span', { class: 'small' }, 'à'), pTo),
+    field('Comparer avec', compare, 'Le référentiel que ce texte remplace : on voit alors ce qui change.'),
+    h('div', { class: 'row' }, read), status, review,
+    h('label', { class: 'inline' }, validate, 'Valider directement (sinon : à relire puis valider dans le référentiel)')),
+  actions: [{ label: 'Annuler' }, { label: 'Intégrer', primary: true, testid: 'pdf-apply', onClick: async () => {
+    if (!st.rows) { status.textContent = 'Lis d’abord le PDF.'; return false; }
+    const keep = st.rows.filter(r => r.keep);
+    if (!keep.length) { status.textContent = 'Aucune ligne gardée.'; return false; }
+    const base = compare.value ? store.get(compare.value) : null;
+    const sub = subject.value.trim() || name.value.trim() || 'Programme';
+    let n = (base?.items || []).length;
+    const items = keep.map(r => {
+      const it = r.item || r.old; const lv = (it.levels || []).length ? it.levels : [...st.levels];
+      return { id: store.uid(), code: r.old?.code || PI.codeFor(sub, lv, ++n), domain: it.domain || '', subdomain: it.subdomain || '', label: (it.label || '').trim(), levels: model.sortLevels(lv), page: it.page || null, check: r.state === 'nouveau' || r.state === 'modifié' };
+    }).filter(i => i.label);
+    const levels = model.sortLevels([...new Set(items.flatMap(i => i.levels))]);
+    const ref = await store.create('referential', { name: name.value.trim() || sub, version: base ? String((parseInt(base.version, 10) || 1) + 1) : '1', publishedAt: date.value || '', source: source.value.trim() || `PDF importé : ${st.file}`,
+      levels, status: validate.checked ? 'validé' : 'à vérifier', ...(validate.checked ? { validatedAt: new Date().toISOString() } : {}), previousVersionId: base?.id || null, pdfFile: st.file,
+      extracted: { at: model.todayIso(), how: 'Lecture du PDF officiel sur l’appareil ; lignes gardées une à une par l’enseignante (nouvelles et modifiées marquées « à relire »).' }, items },
+      `Programme importé du PDF : « ${name.value.trim() || sub} »`);
+    toast(`${items.length} compétence(s) intégrée(s)${base ? ` — nouvelle version de « ${base.name} », l’ancienne reste intacte` : ''}`, { timeout: 8000 });
+    location.hash = `#/referentiels/${ref.id}`;
+  } }] });
 }

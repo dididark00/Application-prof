@@ -2,18 +2,29 @@
 import * as store from './store.js';
 
 export const NIVEAUX = ['TPS', 'PS', 'MS', 'GS', 'CP', 'CE1', 'CE2', 'CM1', 'CM2'];
+/** Niveaux du collège (classes de SEGPA) : proposés seulement pour une classe SEGPA. */
+export const COLLEGE = ['6e', '5e', '4e', '3e'];
+export const NIVEAUX_TOUS = [...NIVEAUX, ...COLLEGE];
+/** « 6E », « 6ème », « sixième » → « 6e » ; « cm1 » → « CM1 » ; sinon ''. */
+export function normLevel(x) {
+  const v = String(x || '').trim();
+  const c = { sixieme: '6e', cinquieme: '5e', quatrieme: '4e', troisieme: '3e' }[v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')];
+  if (c) return c;
+  const m = v.match(/^([3-6])\s*(e|è|ème|eme)$/i); if (m) return `${m[1]}e`;
+  const u = v.toUpperCase(); return NIVEAUX.includes(u) ? u : '';
+}
 /** Type de classe : classe ordinaire ou dispositif (les niveaux deviennent alors des niveaux de référence). */
 export const DISPOSITIFS = [['', 'Classe ordinaire'], ['ULIS', 'ULIS école (dispositif d’inclusion)'], ['SEGPA', 'SEGPA (collège, niveaux de référence de cycle 3)'], ['UPE2A', 'UPE2A (élèves allophones)'], ['autre', 'Autre dispositif']];
 export function dispositifHint(d) {
   return ({
     ULIS: 'Cochez les niveaux de référence de vos élèves (de la GS au CM2) : programmations, référentiels et évaluations sont proposés pour chacun. Les objectifs se priorisent ensuite selon le PPS de chaque élève.',
-    SEGPA: 'La SEGPA suit les programmes du collège, adaptés. L’application contient ceux de l’école : cochez CM1 et/ou CM2 comme niveaux de référence (cycle 3). Les programmes de 6e et du cycle 4 ne sont pas inclus.',
+    SEGPA: 'La SEGPA suit les programmes du collège, adaptés. Cochez les classes (6e à 3e) et, si vous voulez des programmes déjà prêts, CM1 et/ou CM2 (cycle 3). Les programmes du collège s’ajoutent depuis leur PDF officiel : Programmes › Importer un programme (PDF).',
     UPE2A: 'Cochez les niveaux de référence des élèves ; la priorité reste le français langue de scolarisation.',
     autre: 'Cochez les niveaux de référence des élèves.',
   })[d] || '';
 }
 export const dispositifLabel = (c) => (c?.dispositif ? (DISPOSITIFS.find(x => x[0] === c.dispositif)?.[1] || c.dispositif).split(' (')[0] : '');
-const CYCLE_DE = { TPS: 1, PS: 1, MS: 1, GS: 1, CP: 2, CE1: 2, CE2: 2, CM1: 3, CM2: 3 };
+const CYCLE_DE = { TPS: 1, PS: 1, MS: 1, GS: 1, CP: 2, CE1: 2, CE2: 2, CM1: 3, CM2: 3, '6e': 3, '5e': 4, '4e': 4, '3e': 4 };
 
 export function cycles(levels = []) {
   return [...new Set(levels.map(l => CYCLE_DE[l]).filter(Boolean))].sort();
@@ -23,7 +34,7 @@ export function cycleLabel(levels) {
   return c.length ? c.map(n => `cycle ${n}`).join(' + ') : '—';
 }
 export function sortLevels(levels) {
-  return [...levels].sort((a, b) => NIVEAUX.indexOf(a) - NIVEAUX.indexOf(b));
+  return [...levels].sort((a, b) => NIVEAUX_TOUS.indexOf(a) - NIVEAUX_TOUS.indexOf(b));
 }
 
 // Calendrier officiel 2026-2027, zone C (académies de Créteil, Montpellier, Paris, Toulouse, Versailles).

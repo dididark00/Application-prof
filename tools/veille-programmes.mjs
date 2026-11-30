@@ -29,7 +29,7 @@ async function findFeed() {
   return null;
 }
 
-const SCHOOL = /(école|maternelle|élémentaire|cycle (1|2|3)|cycles? des apprentissages|\bCP\b|\bCE1\b|\bCE2\b|\bCM1\b|\bCM2\b)/i;
+const SCHOOL = /(école|maternelle|élémentaire|collège|SEGPA|cycle (1|2|3|4)|cycles? des apprentissages|\bCP\b|\bCE1\b|\bCE2\b|\bCM1\b|\bCM2\b|sixième|cinquième|quatrième|troisième)/i;
 const PROG = /(programme|programmes|attendus de fin|repères annuels|socle commun)/i;
 
 const feed = await findFeed();

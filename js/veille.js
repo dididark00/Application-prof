@@ -31,7 +31,8 @@ export function card() {
       h('h2', {}, 'Nouveaux programmes publiés'),
       h('p', { class: 'small' }, 'Paru(s) au Bulletin officiel après la dernière mise à jour du Classeur :'),
       h('ul', {}, list.map(i => h('li', {}, i.date ? `${i.date.split('-').reverse().join('/')} · ` : '', h('a', { href: i.link, target: '_blank', rel: 'noopener noreferrer' }, i.title)))),
-      h('p', { class: 'small muted' }, 'Pour les ajouter au Classeur (compétences, repères de progression), demande la mise à jour : ils sont relus avant d’être ajoutés, pour ne pas te donner des programmes mal découpés. Tes programmations actuelles ne changent pas.'),
+      h('p', { class: 'small muted' }, 'Pour l’ajouter toi-même : ouvre le lien, télécharge le PDF du programme, puis « Importer depuis le PDF ». Tu verras ce qui est nouveau, modifié ou retiré, tu gardes ou non chaque ligne, et une nouvelle version est créée (l’ancienne reste intacte, tes programmations ne changent pas).'),
+      h('a', { class: 'btn btn-small btn-primary', href: '#/referentiels?import=pdf', 'data-testid': 'veille-import' }, '📄 Importer depuis le PDF (je vois ce qui change)'),
       h('button', { type: 'button', class: 'btn btn-small', 'data-testid': 'veille-seen', onclick: async () => {
         await store.setSettings({ veilleSeen: [...new Set([...(store.getSettings().veilleSeen || []), ...list.map(i => i.link)])] }); box.replaceChildren();
       } }, 'Vu, ne plus afficher')));

@@ -280,14 +280,18 @@ function classDialog(c, year) {
   const levelLegend = (d) => (d ? 'Niveaux de référence des élèves (plusieurs possibles)' : 'Niveaux (plusieurs possibles pour une classe multiniveau)');
   const lvLegend = h('legend', {}, levelLegend(editing ? c.dispositif || '' : ''));
   const dispHint = h('small', { class: 'hint', 'data-testid': 'dispositif-hint' }, model.dispositifHint(editing ? c.dispositif || '' : ''));
+  // Classes du collège (6e à 3e) : seulement pour une classe SEGPA.
+  const colChips = h('div', { class: 'chips', 'data-testid': 'class-college-levels', hidden: (editing ? c.dispositif || '' : '') !== 'SEGPA' }, h('span', { class: 'small muted' }, 'Collège :'), model.COLLEGE.map(l => h('label', { class: 'chip' },
+    h('input', { type: 'checkbox', 'data-testid': `class-level-${l}`, checked: levels.has(l), onchange: (e) => { e.target.checked ? levels.add(l) : levels.delete(l); updCycle(); } }), l)));
   const form = h('form', { class: 'form', onsubmit: (e) => e.preventDefault() },
     field('Nom de la classe', h('input', { name: 'name', required: true, maxlength: 60, value: editing ? c.name : '', placeholder: 'ex. CE2 B' })),
-    field('Type de classe', h('select', { name: 'dispositif', 'data-testid': 'class-dispositif', onchange: (e) => { lvLegend.textContent = levelLegend(e.target.value); dispHint.textContent = model.dispositifHint(e.target.value); } },
+    field('Type de classe', h('select', { name: 'dispositif', 'data-testid': 'class-dispositif', onchange: (e) => { lvLegend.textContent = levelLegend(e.target.value); dispHint.textContent = model.dispositifHint(e.target.value); colChips.hidden = e.target.value !== 'SEGPA'; } },
       model.DISPOSITIFS.map(([v, l]) => h('option', { value: v, selected: (editing ? c.dispositif || '' : '') === v }, l)))),
     dispHint,
     h('fieldset', {}, lvLegend,
       h('div', { class: 'chips' }, model.NIVEAUX.map(l => h('label', { class: 'chip' },
         h('input', { type: 'checkbox', checked: levels.has(l), onchange: (e) => { e.target.checked ? levels.add(l) : levels.delete(l); updCycle(); } }), l))),
+      colChips,
       cyc),
     field('École', h('input', { name: 'school', value: editing ? c.school || '' : '' })),
     h('div', { class: 'grid-2' },
@@ -306,7 +310,7 @@ function classDialog(c, year) {
       if (!d.name) { errors.textContent = 'Le nom est obligatoire.'; return false; }
       if (!levels.size) { errors.textContent = 'Choisissez au moins un niveau.'; return false; }
       if (!classDays.size) { errors.textContent = 'Choisissez au moins un jour de classe.'; return false; }
-      const data = { name: d.name, school: d.school, dispositif: d.dispositif || '', levels: model.sortLevels([...levels]), service: { type: d.serviceType, detail: d.serviceDetail }, binome: { name: d.binomeName, detail: d.binomeDetail, active: !!binOn.checked },
+      const data = { name: d.name, school: d.school, dispositif: d.dispositif || '', levels: model.sortLevels([...levels].filter(l => d.dispositif === 'SEGPA' || !model.COLLEGE.includes(l))), service: { type: d.serviceType, detail: d.serviceDetail }, binome: { name: d.binomeName, detail: d.binomeDetail, active: !!binOn.checked },
         classDays: [...classDays].sort(), serviceDays: [...serviceDays].sort() };
       if (editing) await store.update(c.id, data, `Modification de la classe ${d.name}`);
       else {
