@@ -1,11 +1,11 @@
 // Préparer › Créer › Atelier de frises : galerie filtrée, nouvelle frise sans doublon, projection en deux étapes
-// (sens du tracé puis modèle colorié, même motif), impression Seyès à taille réelle ou agrandie, export SVG,
+// (sens du tracé puis modèle colorié, même motif), impression ou PDF Seyès à taille réelle ou agrandie,
 // historique, favoris, lien vers le cahier journal. 100 % hors ligne : les motifs viennent de data/frises/frises.json.
 import * as store from '../store.js';
 import * as model from '../model.js';
 import * as PL from '../planning.js';
 import * as F from '../frises.js';
-import { h, toast, modal, download } from '../ui.js';
+import { h, toast, modal } from '../ui.js';
 import { pageHeader, subTabs } from '../components.js';
 import { printDocument } from '../print.js';
 
@@ -69,7 +69,7 @@ function body(lib, cls, rerender) {
     h('h2', {}, 'Galerie'),
     list.length ? h('div', { class: 'fr-gallery' }, list.map(m => card(lib, m, used, rerender))) : h('p', { class: 'muted' }, 'Aucun modèle pour ces filtres.'),
     historyBlock(lib, rerender),
-    h('p', { class: 'small muted' }, `Bibliothèque de frises v${lib.version}, licence ${lib.license} (domaine public). Export PowerPoint : pas encore disponible dans le Classeur (option future) ; utilisez l’export SVG ou l’impression en PDF.`));
+    h('p', { class: 'small muted' }, `Bibliothèque de frises v${lib.version}, licence ${lib.license} (domaine public). Pour un PDF : « Imprimer ou PDF… », puis « Enregistrer au format PDF ».`));
 }
 
 function card(lib, m, used, rerender) {
@@ -86,7 +86,6 @@ function card(lib, m, used, rerender) {
 function detail(lib, cls, m, rerender) {
   const opts = { repeats: ui.repeats, palette: ui.palette };
   const fav = F.isFavorite(m.id);
-  const exp = (mode, extra = {}) => download(`frise-${m.id}-${mode}.svg`, F.svg(lib, m, { mode, ...opts, ...extra }), 'image/svg+xml');
   return h('section', { class: 'card fr-detail', 'data-testid': 'fr-detail', 'data-id': m.id },
     h('div', { class: 'card-head' }, h('div', {}, h('span', { class: 'k' }, `${m.level} · ${catLabel(m.category)} · ${m.gestureFamilies.join(', ')}`), h('h2', {}, m.title)),
       h('button', { type: 'button', class: 'btn btn-small', 'data-testid': 'fr-fav', 'aria-pressed': fav ? 'true' : 'false', onclick: async () => { const on = await F.toggleFavorite(m.id); toast(on ? 'Ajoutée aux favoris' : 'Retirée des favoris'); rerender(); } }, fav ? '★ Favori' : '☆ Favori')),
@@ -97,10 +96,7 @@ function detail(lib, cls, m, rerender) {
     legend(m),
     h('div', { class: 'row wrap' },
       h('button', { type: 'button', class: 'btn btn-primary', 'data-testid': 'fr-project', onclick: () => project(lib, m, opts) }, 'Projeter'),
-      h('button', { type: 'button', class: 'btn', 'data-testid': 'fr-print', onclick: () => printDialog(lib, m, opts) }, 'Imprimer…'),
-      h('button', { type: 'button', class: 'btn', 'data-testid': 'fr-svg-couleur', onclick: () => exp('couleur') }, 'SVG colorié'),
-      h('button', { type: 'button', class: 'btn', onclick: () => exp('trace') }, 'SVG sens du tracé'),
-      h('button', { type: 'button', class: 'btn', onclick: () => exp('amorce', { amorceCount: 1, pointilles: true }) }, 'SVG amorce'),
+      h('button', { type: 'button', class: 'btn', 'data-testid': 'fr-print', onclick: () => printDialog(lib, m, opts) }, 'Imprimer ou PDF…'),
       h('button', { type: 'button', class: 'btn', 'data-testid': 'fr-mark', onclick: async () => { await F.markUsed({ id: m.id, ...opts }); toast('Frise marquée comme utilisée'); rerender(); } }, 'Marquer comme utilisée'),
       cls ? h('button', { type: 'button', class: 'btn', 'data-testid': 'fr-journal', onclick: () => journalDialog(lib, cls, m, opts, rerender) }, 'Ajouter au cahier journal…') : null));
 }
@@ -146,7 +142,7 @@ function printDialog(lib, m, opts) {
   const rows = h('input', { type: 'number', min: 0, max: 8, value: 2, 'data-testid': 'fr-p-rows', style: { width: '70px' } });
   const size = h('select', { 'data-testid': 'fr-p-size' }, h('option', { value: '2' }, 'Taille réelle Seyès (interligne 2 mm, ligne forte 8 mm)'), h('option', { value: '3' }, 'Agrandie ×1,5 (élèves en difficulté)'));
   modal({ title: `Imprimer « ${m.title} »`, body: h('div', { class: 'form print-opts' }, ...Object.values(parts), h('label', {}, 'Amorce : ', amorceCount), h('label', {}, 'Lignes vierges en plus : ', rows), field2('Taille', size),
-    h('p', { class: 'small muted' }, 'Imprimez à 100 % (sans « ajuster à la page ») : une ligne forte mesure alors 8 mm à la règle. Les motifs ne sont jamais coupés en fin de ligne.')),
+    h('p', { class: 'small muted' }, 'Pour un PDF : dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » comme imprimante. Imprimez à 100 % (sans « ajuster à la page ») : une ligne forte mesure alors 8 mm à la règle. Les motifs ne sont jamais coupés en fin de ligne.')),
   actions: [{ label: 'Annuler' }, { label: 'Imprimer', primary: true, testid: 'fr-p-go', onClick: () => {
     const unitMm = Number(size.value); const on = (k) => parts[k].querySelector('input').checked;
     printDocument(printNode(lib, m, { ...opts, unitMm, couleur: on('couleur'), contour: on('contour'), amorce: on('amorce'), pointilles: on('pointilles'), amorceCount: Number(amorceCount.value), extraRows: Number(rows.value) || 0 }));

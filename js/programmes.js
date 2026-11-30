@@ -101,8 +101,8 @@ const C4_AUTRES = [C4('Histoire-géographie', 'hg2020c4'), C4('Physique-chimie',
   C4('Arts plastiques', 'ap2020c4'), C4('Éducation musicale', 'em2020c4'), C4('EPS', 'eps2020c4')];
 const EMC_COL = e('Enseignement moral et civique', 'emc2024', null, { note: `Programme d’EMC 2024 : intitulés du collège ${IMPORT}.` });
 APPLY['6e'] = [
-  e('Français', 'fm2025', PDF.fr_c3, { note: `Programme du cycle 3 (2025) : le Classeur fournit CM1-CM2 ; intitulés de 6e ${IMPORT}.` }),
-  e('Mathématiques', 'fm2025', PDF.ma_c3, { note: `Programme du cycle 3 (2025) : le Classeur fournit CM1-CM2 ; intitulés de 6e ${IMPORT}.` }),
+  e('Français', 'fm2025', PDF.fr_c3, { note: `Programme du cycle 3 (2025) : Neko fournit CM1-CM2 ; intitulés de 6e ${IMPORT}.` }),
+  e('Mathématiques', 'fm2025', PDF.ma_c3, { note: `Programme du cycle 3 (2025) : Neko fournit CM1-CM2 ; intitulés de 6e ${IMPORT}.` }),
   e('Histoire-géographie, sciences et technologie, arts, EPS', 'c3_2020', null, { note: `Programme du cycle 3 (2020, sciences 2023) : intitulés de 6e ${IMPORT}.` }),
   EMC_COL,
 ];

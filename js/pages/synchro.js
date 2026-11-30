@@ -60,7 +60,7 @@ async function content(redraw) {
     h('h2', {}, 'Sur cet ordinateur : synchronisation d’un clic'),
     h('ol', {},
       h('li', {}, 'Installez une fois l’application de bureau Nextcloud, connectez-la à votre Nuage : un dossier « Nuage » apparaît sur l’ordinateur. ', h('a', { href: GUIDE, target: '_blank', rel: 'noopener' }, 'Guide officiel (Mon aide numérique)'), ' · ', h('a', { href: NEXTCLOUD, target: '_blank', rel: 'noopener' }, 'Télécharger Nextcloud')),
-      h('li', {}, 'Créez dans ce dossier un sous-dossier, par exemple « Classeur », puis choisissez-le ci-dessous.'),
+      h('li', {}, 'Créez dans ce dossier un sous-dossier, par exemple « Neko », puis choisissez-le ci-dessous.'),
       h('li', {}, 'Faites de même sur vos autres ordinateurs. Téléphone et tablette : boutons « Envoyer » et « Récupérer » plus bas.')),
     fh ? h('p', {}, 'Dossier choisi : ', h('strong', {}, fh.name), ' ', perm === 'granted' ? badge('accès autorisé', 'ok') : badge('accès à redonner', 'warn')) : h('p', { class: 'muted' }, 'Aucun dossier choisi.'),
     h('div', { class: 'row' },

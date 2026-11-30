@@ -27,7 +27,7 @@ export function items({ from = model.todayIso(), withStudents = true } = {}) {
 }
 export function buildIcs(list, { alarm = prefs().before } = {}) {
   const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Classeur//Agenda de classe//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Classeur', 'X-WR-TIMEZONE:Europe/Paris'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Neko//Agenda//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Neko', 'X-WR-TIMEZONE:Europe/Paris'];
   for (const it of list) {
     lines.push('BEGIN:VEVENT', `UID:${it.uid}@classeur`, `DTSTAMP:${now}`);
     if (it.start) { lines.push(`DTSTART;TZID=Europe/Paris:${dt(it.date, it.start)}`, `DTEND;TZID=Europe/Paris:${dt(it.endDate || it.date, it.end || it.start)}`); }
@@ -46,7 +46,7 @@ export function buildIcs(list, { alarm = prefs().before } = {}) {
 export async function exportIcs(opts) {
   const text = buildIcs(items(opts));
   const file = new File([text], 'classeur-agenda.ics', { type: 'text/calendar' });
-  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Agenda Classeur' }); return 'partagé'; } catch (e) { if (e.name === 'AbortError') return 'annulé'; } }
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Agenda Neko' }); return 'partagé'; } catch (e) { if (e.name === 'AbortError') return 'annulé'; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   return 'téléchargé';
@@ -74,7 +74,7 @@ export async function check(now = new Date()) {
   for (const x of fresh) {
     seen[x.key] = now.toISOString();
     toast(x.text, { action: 'Voir', onAction: () => { location.hash = x.href; }, timeout: 12000 });
-    if (canNotify() && Notification.permission === 'granted' && document.visibilityState !== 'visible') { try { new Notification('Classeur', { body: x.text, tag: x.key, icon: 'icons/icon-192.png' }); } catch { /* */ } }
+    if (canNotify() && Notification.permission === 'granted' && document.visibilityState !== 'visible') { try { new Notification('Neko', { body: x.text, tag: x.key, icon: 'icons/icon-192.png' }); } catch { /* */ } }
   }
   // On ne garde que 30 jours de mémoire.
   const limit = new Date(now.getTime() - 30 * 864e5).toISOString();

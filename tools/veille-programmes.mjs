@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 const OUT = new URL('../veille/programmes.json', import.meta.url);
 const LIST = 'https://www.education.gouv.fr/les-flux-rss-de-l-education-nationale-12644';
 const KNOWN = ['https://www.education.gouv.fr/rss/bo', 'https://www.education.gouv.fr/rss/bulletin-officiel'];
-const UA = { 'user-agent': 'Classeur-veille-programmes (application libre pour enseignants ; github.com/dididark00/Application-prof)' };
+const UA = { 'user-agent': 'neko-veille (github.com/dididark00/neko)' };
 
 const prev = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { items: [] };
 const decode = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, '\'').replace(/<[^>]+>/g, '').trim();

@@ -1,16 +1,29 @@
 {
-  "name": "Classeur — gestion de classe",
-  "short_name": "Classeur",
-  "description": "Application de gestion de classe pour professeurs des écoles",
+  "name": "Neko",
+  "short_name": "Neko",
+  "description": "Neko — carnet personnel",
   "lang": "fr",
   "start_url": "./#/aujourdhui",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fdf8f4",
-  "theme_color": "#a64862",
+  "background_color": "#fcf9ff",
+  "theme_color": "#b0186a",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

@@ -16,7 +16,7 @@ let tombstones = {}; // éléments supprimés définitivement : {id: date}, pour
 let saveState = { status: 'saved', at: null, error: null };
 
 const DEFAULT_SETTINGS = {
-  appName: 'Classeur',
+  appName: 'Neko',
   userName: '',
   currentYearId: null,
   currentClassId: null,

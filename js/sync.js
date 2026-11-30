@@ -178,7 +178,7 @@ export async function syncFolder(password, { onStatus } = {}) {
 export async function sendFile(password) {
   const f = await buildFile(password);
   if (navigator.canShare?.({ files: [f] })) {
-    try { await navigator.share({ files: [f], title: 'Synchronisation Classeur' }); await D.set('lastSync', new Date().toISOString()); return 'partagé'; }
+    try { await navigator.share({ files: [f], title: 'Synchronisation Neko' }); await D.set('lastSync', new Date().toISOString()); return 'partagé'; }
     catch (e) { if (e.name === 'AbortError') return 'annulé'; }
   }
   const url = URL.createObjectURL(f); const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);

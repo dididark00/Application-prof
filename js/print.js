@@ -30,12 +30,12 @@ export function printTable({ title, subtitle, columns, rows, footer }) {
 }
 
 /** Les trois styles d'impression ; le choix est enregistré (Réglages › Général) et repris par toutes les impressions. */
-export const PRINT_STYLES = [['couleur', 'Coloré (tableaux bleus, d’après vos modèles)'], ['classeur', 'Couleurs du Classeur (rose et lilas, comme l’appli)'], ['sobre', 'Sobre (noir et blanc)']];
+export const PRINT_STYLES = [['couleur', 'Coloré (tableaux bleus, d’après vos modèles)'], ['classeur', 'Couleurs de Neko (rose et lilas, comme l’appli)'], ['sobre', 'Sobre (noir et blanc)']];
 export const printStyleOf = () => { const v = store.getSettings().printStyle; return PRINT_STYLES.some(([k]) => k === v) ? v : 'couleur'; };
 /** Petit choix des couleurs à mettre dans une fenêtre d'impression ; renvoie { el, value() }. */
 export function printStyleChooser() {
   let v = printStyleOf();
-  const short = { couleur: 'Coloré (bleu)', classeur: 'Couleurs du Classeur', sobre: 'Noir et blanc' };
+  const short = { couleur: 'Coloré (bleu)', classeur: 'Couleurs de Neko', sobre: 'Noir et blanc' };
   const btns = PRINT_STYLES.map(([k]) => h('button', { type: 'button', class: v === k ? 'on' : '', 'data-testid': `print-style-${k}`, 'aria-pressed': v === k ? 'true' : 'false',
     onclick: (ev) => { v = k; btns.forEach(b => { b.classList.toggle('on', b === ev.currentTarget); b.setAttribute('aria-pressed', b === ev.currentTarget ? 'true' : 'false'); }); } }, short[k]));
   const el = h('div', {}, h('p', { class: 'print-opts-label' }, 'Couleurs'), h('div', { class: 'seg', role: 'group', 'aria-label': 'Couleurs de l’impression' }, btns));

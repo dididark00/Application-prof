@@ -117,13 +117,6 @@ await test('Impression : amorce suivie de quadrillage vierge, motifs entiers, ta
   assert(html.includes('data-unit="3"') && html.includes('À continuer') && html.includes('Sens du tracé'), 'document imprimé');
 });
 
-await test('Export SVG natif (vectoriel, pas d’image)', async () => {
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('fr-svg-couleur').click()]);
-  const p = await dl.path(); const fs = await import('node:fs'); const t = fs.readFileSync(p, 'utf8');
-  assert(t.startsWith('<svg') && !t.includes('<image') && !t.includes('<script'), 'SVG vectoriel sûr');
-  assert(/frise-.*-couleur\.svg/.test(dl.suggestedFilename()), dl.suggestedFilename());
-});
-
 await test('Favoris et historique : gardés après rechargement, rouvrir à l’identique, lien depuis le cahier journal', async () => {
   await page.getByTestId('fr-palette').selectOption('automne'); await page.getByTestId('fr-repeats').fill('6'); await page.getByTestId('fr-repeats').dispatchEvent('change'); await page.waitForTimeout(150);
   const id = await page.getByTestId('fr-detail').getAttribute('data-id');

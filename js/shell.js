@@ -14,6 +14,9 @@ export function renderShell(o) {
   refreshChrome();
 }
 
+/** Nom affiché : « Neko » (l'ancien nom par défaut « Classeur » est remplacé ; un nom choisi dans les réglages est gardé). */
+export const appName = (s) => (s.appName && s.appName !== 'Classeur' ? s.appName : 'Neko');
+
 /** Menu : « onglets » (onglets de couleur à droite de la page, nouveau) ou « classique » (menu à gauche). */
 export function navStyle() { return store.getSettings().navStyle === 'classique' ? 'classique' : 'onglets'; }
 
@@ -57,7 +60,7 @@ function renderSidebar() {
   const side = document.getElementById('sidebar');
   if (navStyle() === 'onglets') return renderTabs(side, s, loc, route, favs);
   side.replaceChildren(...[
-    h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, (s.appName || 'C').slice(0, 1)), h('span', {}, s.appName || 'Classeur'), h('span', { class: 'brand-kanji', lang: 'ja', 'aria-hidden': 'true' }, '教室')),
+    h('div', { class: 'brand' }, h('img', { class: 'brand-mark brand-neko', src: 'icons/icon-192.png', alt: '' }), h('span', {}, appName(s)), h('span', { class: 'brand-kanji', lang: 'ja', 'aria-hidden': 'true' }, '猫')),
     favs.length ? h('div', { class: 'nav-group' }, h('p', { class: 'nav-label' }, 'Favoris'),
       favs.map(f => h('a', { class: `nav-sub ${location.hash === f.href ? 'active' : ''}`, href: f.href }, icon('star', 14), f.title))) : null,
     h('nav', { class: 'nav-group' }, visibleRubriques().map(r => {
@@ -123,7 +126,7 @@ function renderTopbar() {
     onclick: async () => { const l = await store.undo(); if (l) toast(`Annulé : ${l}`); } }, icon('undo'));
 
   top.replaceChildren(
-    h('a', { class: 'mobile-brand', href: '#/aujourdhui' }, s.appName || 'Classeur', h('span', { class: 'brand-kanji', lang: 'ja', 'aria-hidden': 'true' }, '教室')),
+    h('a', { class: 'mobile-brand', href: '#/aujourdhui' }, h('img', { class: 'brand-neko', src: 'icons/icon-192.png', alt: '' }), appName(s), h('span', { class: 'brand-kanji', lang: 'ja', 'aria-hidden': 'true' }, '猫')),
     h('div', { class: 'top-left' }, h('div', { class: 'selectors' }, yearSel, classSel)),
     searchForm,
     h('div', { class: 'top-right' },

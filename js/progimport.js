@@ -1,4 +1,4 @@
-// Importer un programme depuis son PDF officiel, sur l'appareil (pdf.js), sans repasser par une mise à jour du Classeur.
+// Importer un programme depuis son PDF officiel, sur l'appareil (pdf.js), sans repasser par une mise à jour de Neko.
 // 1. le texte du PDF est lu page par page ; 2. les intitulés (puces, verbes à l'infinitif) sont repérés avec leur niveau
 // et leur domaine ; 3. on compare avec le référentiel actuel (nouveau / modifié / identique / retiré) ;
 // 4. l'enseignante garde ou non chaque ligne, corrige si besoin, et intègre : une nouvelle version est créée,
@@ -114,9 +114,9 @@ export function codeFor(subject, levels, n) {
 export const COLLEGE_TEXTS = [
   { levels: ['6e'], subjects: 'Français, mathématiques', text: 'Programmes du cycle 3 — BO n° 16 du 17 avril 2025', url: 'https://www.education.gouv.fr/bo/2025/Hebdo16/MENE2504620A' },
   { levels: ['5e'], subjects: 'Français, mathématiques (nouveaux programmes, en 5e à la rentrée 2026, puis 4e et 3e)', text: 'Programmes du cycle 4 — BO n° 10 du 5 mars 2026', url: 'https://www.education.gouv.fr/bo/2026/Hebdo10/MENE2602912A' },
-  { levels: ['4e', '3e'], subjects: 'Français, mathématiques (jusqu’à l’arrivée des nouveaux programmes) — déjà dans le Classeur', text: 'Programme du cycle 4 consolidé — BO n° 31 du 30 juillet 2020', url: 'https://www.education.gouv.fr/bo/20/Hebdo31/MENE2018714A.htm' },
-  { levels: ['5e', '4e', '3e'], subjects: 'Histoire-géographie, SVT, physique-chimie, technologie, arts plastiques, éducation musicale, EPS — déjà dans le Classeur', text: 'Programme du cycle 4 consolidé — BO n° 31 du 30 juillet 2020', url: 'https://www.education.gouv.fr/bo/20/Hebdo31/MENE2018714A.htm' },
-  { levels: ['6e'], subjects: 'Histoire-géographie, sciences et technologie, arts, EPS', text: 'Programme du cycle 3 (2020, sciences 2023) — déjà dans le Classeur pour CM1-CM2', url: 'https://eduscol.education.gouv.fr/4356/enseigner-au-cycle-3' },
+  { levels: ['4e', '3e'], subjects: 'Français, mathématiques (jusqu’à l’arrivée des nouveaux programmes) — déjà dans Neko', text: 'Programme du cycle 4 consolidé — BO n° 31 du 30 juillet 2020', url: 'https://www.education.gouv.fr/bo/20/Hebdo31/MENE2018714A.htm' },
+  { levels: ['5e', '4e', '3e'], subjects: 'Histoire-géographie, SVT, physique-chimie, technologie, arts plastiques, éducation musicale, EPS — déjà dans Neko', text: 'Programme du cycle 4 consolidé — BO n° 31 du 30 juillet 2020', url: 'https://www.education.gouv.fr/bo/20/Hebdo31/MENE2018714A.htm' },
+  { levels: ['6e'], subjects: 'Histoire-géographie, sciences et technologie, arts, EPS', text: 'Programme du cycle 3 (2020, sciences 2023) — déjà dans Neko pour CM1-CM2', url: 'https://eduscol.education.gouv.fr/4356/enseigner-au-cycle-3' },
   { levels: ['6e', '5e', '4e', '3e'], subjects: 'Enseignement moral et civique', text: 'Programme d’EMC — BO n° 24 du 13 juin 2024 (calendrier par classe dans le texte)', url: 'https://www.education.gouv.fr/bo/2024/Hebdo24/MENE2413934A' },
   { levels: ['6e', '5e', '4e', '3e'], subjects: 'Langues vivantes', text: 'Programmes de langues vivantes — BO n° 22 du 29 mai 2025 (calendrier dans le texte)', url: 'https://eduscol.education.gouv.fr/4362/enseigner-au-cycle-4' },
 ];

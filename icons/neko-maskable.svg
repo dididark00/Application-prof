@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Neko">
+  <defs>
+    <linearGradient id="holo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb3e6"/><stop offset=".38" stop-color="#d3b8ff"/><stop offset=".7" stop-color="#a6ecf7"/><stop offset="1" stop-color="#ffd9b8"/>
+    </linearGradient>
+    <radialGradient id="fur" cx=".42" cy=".35" r=".75">
+      <stop offset="0" stop-color="#fdf6ff"/><stop offset=".7" stop-color="#eadbff"/><stop offset="1" stop-color="#d9c2f7"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="0" fill="url(#holo)"/>
+  <circle cx="420" cy="92" r="10" fill="#fff" opacity=".85"/><circle cx="96" cy="120" r="6" fill="#fff" opacity=".8"/><circle cx="440" cy="400" r="7" fill="#fff" opacity=".75"/>
+  <g transform="translate(424 196) rotate(24)"><path d="M0 -22 C15 -22 22 -7 12 5 L0 15 L-12 5 C-22 -7 -15 -22 0 -22 Z" fill="#fff" opacity=".9"/></g><g transform="translate(70 300) rotate(-20) scale(.7)"><path d="M0 -22 C15 -22 22 -7 12 5 L0 15 L-12 5 C-22 -7 -15 -22 0 -22 Z" fill="#fff" opacity=".9"/></g>
+  <path d="M84 404 l6 -16 l6 16 l16 6 l-16 6 l-6 16 l-6 -16 l-16 -6z" fill="#fff" opacity=".9"/>
+  <g transform="translate(256 276) scale(.78)">
+    <!-- oreilles -->
+    <path d="M-118 -60 L-104 -168 Q-100 -182 -88 -174 L-20 -112 Z" fill="url(#fur)" stroke="#6b3f86" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M118 -60 L104 -168 Q100 -182 88 -174 L20 -112 Z" fill="url(#fur)" stroke="#6b3f86" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M-100 -82 L-94 -148 L-50 -110 Z" fill="#ffa8cf"/>
+    <path d="M100 -82 L94 -148 L50 -110 Z" fill="#ffa8cf"/>
+    <!-- corps tout rond (comme un mochi) -->
+    <path d="M-150 30 C-150 -80 -80 -128 0 -128 C80 -128 150 -80 150 30 C150 112 84 150 0 150 C-84 150 -150 112 -150 30 Z" fill="url(#fur)" stroke="#6b3f86" stroke-width="10"/>
+    <!-- yeux brillants -->
+    <ellipse cx="-58" cy="0" rx="17" ry="22" fill="#3a2150"/><ellipse cx="58" cy="0" rx="17" ry="22" fill="#3a2150"/>
+    <circle cx="-52" cy="-9" r="7" fill="#fff"/><circle cx="64" cy="-9" r="7" fill="#fff"/><circle cx="-63" cy="8" r="3.5" fill="#fff"/><circle cx="53" cy="8" r="3.5" fill="#fff"/>
+    <!-- joues -->
+    <ellipse cx="-96" cy="40" rx="26" ry="15" fill="#ff8fc0" opacity=".75"/><ellipse cx="96" cy="40" rx="26" ry="15" fill="#ff8fc0" opacity=".75"/>
+    <!-- museau en ω -->
+    <path d="M-7 22 L7 22 L0 31 Z" fill="#ff6fa8"/>
+    <path d="M-26 40 Q-13 56 0 40 Q13 56 26 40" fill="none" stroke="#6b3f86" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- moustaches -->
+    <path d="M-120 18 L-170 8 M-120 34 L-172 38 M120 18 L170 8 M120 34 L172 38" stroke="#6b3f86" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

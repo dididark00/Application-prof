@@ -1995,7 +1995,7 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
 .propose-table tr.off { opacity: .45; } .propose-table td { vertical-align: middle; }
 .tag-warn { background: #fff1e0; border-color: #ffd2a8; color: #a64b00; font-weight: 700; margin-left: 6px; }
 
-/* ───── v0.16 : impressions aux couleurs du Classeur (rose et lilas, fond blanc) ───── */
+/* ───── v0.16 : impressions aux couleurs de Neko (rose et lilas, fond blanc) ───── */
 .print-root.theme-couleur.theme-classeur { --pn: #6d1048; --pb: #b0186a; --pl: #f7e3f1; --pa: #fcf6fd; --pline: #e2c3df; }
 .print-root.theme-classeur .print-head h1, .print-root.theme-classeur .print-h2, .print-root.theme-classeur h2 { font-family: 'Barlow Condensed', Arial, sans-serif; letter-spacing: .02em; }
 .print-root.theme-classeur .print-table thead th { background: linear-gradient(90deg, #b0186a, #7b3fe4); }
@@ -2040,3 +2040,7 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
 .fr-print h1 { font-size: 16pt; margin: 0 0 2mm; } .fr-print h2 { font-size: 12pt; margin: 4mm 0 2mm; }
 .fr-print-sec { break-inside: avoid; } .fr-print-row { break-inside: avoid; margin: 0 0 3mm; }
 .print-root .fr-print-row svg { display: block; max-width: none !important; width: auto; height: auto; }
+
+/* ───── v0.20 : Neko 猫, la mascotte ───── */
+img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; padding: 0; background: none !important; box-shadow: 0 4px 12px rgba(150, 90, 200, .3) !important; }
+.mobile-brand img.brand-neko { width: 28px; height: 28px; margin-right: 6px; align-self: center; }

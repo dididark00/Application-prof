@@ -1,8 +1,8 @@
-# Classeur — application de gestion de classe (nom provisoire)
+# Neko 猫
 
-Application web installable (PWA) pour professeurs des écoles, en français. Référence : le cahier des charges (document de travail personnel, non publié dans ce dépôt). Suivi de tout le périmètre : `FEUILLE_DE_ROUTE.md` (aussi visible dans l'application : Réglages › Feuille de route).
+Carnet personnel : application web installable (PWA), en français, qui fonctionne hors connexion. Les données restent sur l’appareil de l’utilisatrice. Référence : le cahier des charges (document de travail personnel, non publié dans ce dépôt). Suivi de tout le périmètre : `FEUILLE_DE_ROUTE.md` (aussi visible dans l'application : Réglages › Feuille de route).
 
-**État : les cinq étapes sont réalisées et testées (version 0.19.0).** Étape 5 selon votre choix du 23/10/2026 : synchronisation par **Nuage** (apps.education.fr) et communication avec les familles par le **cahier de liaison, l'e-mail ou l'application de l'école** (au choix, sans ENT), sans aucun serveur ni service payant. Ce qui reste est listé dans `FEUILLE_DE_ROUTE.md` (rien « à développer » ; ce qui est impossible gratuitement et sans serveur est marqué « Retiré », gardé pour mémoire).
+**État : les cinq étapes sont réalisées et testées (version 0.20.0).** Étape 5 selon votre choix du 23/10/2026 : synchronisation par **Nuage** (apps.education.fr) et communication avec les familles par le **cahier de liaison, l'e-mail ou l'application de l'école** (au choix, sans ENT), sans aucun serveur ni service payant. Ce qui reste est listé dans `FEUILLE_DE_ROUTE.md` (rien « à développer » ; ce qui est impossible gratuitement et sans serveur est marqué « Retiré », gardé pour mémoire).
 
 ---
 
@@ -21,7 +21,7 @@ python3 serveur.py
 
 Puis ouvrez **http://localhost:8080** dans Chrome, Edge, Firefox ou Safari. Pour arrêter : Ctrl+C dans le terminal. Vos données restent enregistrées dans le navigateur entre deux lancements.
 
-**Installer comme une application** : dans Chrome ou Edge, icône « Installer » dans la barre d'adresse (ou menu ⋮ › Installer Classeur). L'application s'ouvre alors dans sa propre fenêtre et fonctionne hors connexion.
+**Installer comme une application** : dans Chrome ou Edge, icône « Installer » dans la barre d'adresse (ou menu ⋮ › Installer Neko). L'application s'ouvre alors dans sa propre fenêtre et fonctionne hors connexion.
 
 **Sur téléphone ou tablette** : l'installation (icône sur l'écran d'accueil) et le hors-connexion exigent une adresse en **https**. Il faudra donc publier les fichiers sur un hébergement statique gratuit (voir § 5). En attendant, sur le même Wi-Fi, `http://ADRESSE-IP-DE-L-ORDINATEUR:8080` permet de tester l'affichage, mais **les données saisies sur le téléphone restent sur le téléphone** (aucune synchronisation à ce stade).
 
@@ -238,7 +238,7 @@ node tools/build-sw.mjs           # après toute modification des fichiers de l'
 Le dépôt est public : on y trouve le code et des exemples fictifs, **jamais de données d'élèves** (elles restent dans le navigateur de chaque appareil).
 
 1. Sur GitHub : **Settings › Pages** › *Source* : **Deploy from a branch** › *Branch* : **production**, dossier **/ (root)** › **Save**.
-2. Après 1 à 2 minutes, l'application est à l'adresse **https://dididark00.github.io/Application-prof/**.
+2. Après 1 à 2 minutes, l'application est à l'adresse **https://dididark00.github.io/neko/**.
 3. La branche `production` est mise à jour à la fin de chaque étape ; la page se met à jour toute seule.
 
 ## 4 ter. Autre possibilité : Netlify (non utilisée)
@@ -246,7 +246,7 @@ Le dépôt est public : on y trouve le code et des exemples fictifs, **jamais de
 Le dépôt contient `netlify.toml` : site statique, sans étape de construction ; les fichiers qui ne font pas partie de l'application (tests, outils, documents) ne sont pas servis.
 
 1. Créer un compte sur netlify.com (« Sign up with GitHub », avec le compte dididark00).
-2. « Add new project » › « Import an existing project » › GitHub › autoriser Netlify sur le seul dépôt **Application-prof**.
+2. « Add new project » › « Import an existing project » › GitHub › autoriser Netlify sur le seul dépôt **neko**.
 3. Réglages proposés : *Branch to deploy* = **production** ; *Build command* = vide ; *Publish directory* = `.` (repris de `netlify.toml`). Lancer le déploiement.
 4. Ouvrir l'adresse en `https://….netlify.app`, puis « Installer » (ordinateur) ou « Ajouter à l'écran d'accueil » (téléphone, tablette).
 
