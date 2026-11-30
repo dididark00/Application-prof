@@ -59,7 +59,7 @@ function general() {
     h('h2', {}, 'Identité'),
     field('Nom de l’application', h('input', { name: 'appName', value: s.appName, maxlength: 40 }), 'Nom provisoire, modifiable à tout moment.'),
     field('Votre prénom (auteur des modifications)', h('input', { name: 'userName', value: s.userName, maxlength: 60 }), 'Apparaît dans l’historique des modifications et dans la répartition avec la binôme.'),
-    field('Style des impressions', h('select', { name: 'printStyle', 'data-testid': 'print-style' }, [['couleur', 'Coloré (tableaux bleus, d’après vos modèles)'], ['sobre', 'Sobre (noir et blanc)']].map(([v, l]) => h('option', { value: v, selected: (s.printStyle || 'couleur') === v }, l))), 'Fiches de séance et de séquence, programmations, progressions, cahier journal…'),
+    field('Style des impressions', h('select', { name: 'printStyle', 'data-testid': 'print-style' }, [['couleur', 'Coloré (tableaux bleus, d’après vos modèles)'], ['classeur', 'Couleurs du Classeur (rose et lilas, comme l’appli)'], ['sobre', 'Sobre (noir et blanc)']].map(([v, l]) => h('option', { value: v, selected: (s.printStyle || 'couleur') === v }, l))), 'Fiches de séance et de séquence, programmations, progressions, cahier journal…'),
     field('Titre de la page d’accueil', h('input', { name: 'dashTitle', value: s.dashTitle || '', placeholder: 'Mon espace enseignante', maxlength: 60 })),
     h('h2', {}, 'Aide et tutoriel'),
     h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: s.tips !== false, 'data-testid': 'tips-toggle', onchange: (e) => store.setSettings({ tips: e.target.checked, ...(e.target.checked ? { tipsDismissed: [] } : {}) }) }), 'Afficher une astuce en haut de chaque page (pour apprendre à utiliser l’application)'),

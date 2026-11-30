@@ -9,6 +9,7 @@ import { parseCsv, toCsv } from '../csv.js';
 import { pickMany } from '../forms.js';
 import * as PR from '../programmes.js';
 import { readXlsx } from '../xlsx.js';
+import * as VEILLE from '../veille.js';
 
 let rerenderRef = () => {};
 export function render({ params, rerender }) {
@@ -22,7 +23,7 @@ export function render({ params, rerender }) {
         h('button', { class: 'btn', type: 'button', 'data-testid': 'import-library', onclick: () => importLibrary() }, icon('upload', 16), 'Importer une bibliothèque (Excel ou CSV)'),
         h('button', { class: 'btn', type: 'button', onclick: () => download('modele-referentiel.csv', toCsv([['Code', 'Domaine', 'Sous-domaine', 'Intitulé', 'Niveaux'], ['', '', '', '', 'CE1, CE2']]), 'text/csv;charset=utf-8') }, icon('download', 16), 'Modèle CSV'),
       ] }),
-    subTabs(),
+    subTabs(), VEILLE.card(),
     h('details', { class: 'card how', 'data-testid': 'ref-how', open: !refs.length }, h('summary', {}, h('strong', {}, 'À quoi ça sert ? Comment tout est relié')),
       h('ol', {},
         h('li', {}, h('strong', {}, 'Importer les compétences : '), 'dans « Programmes en vigueur » ci-dessous, le bouton « Importer les compétences » d’une ligne (ex. Mathématiques CE2) recopie la liste officielle des compétences du programme (BO) dans l’application. C’est votre « référentiel ».'),

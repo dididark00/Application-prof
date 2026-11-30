@@ -1262,6 +1262,35 @@ await test('Évaluations : total mis à jour en direct (les deux), note globale 
   await S(`await store.remove(a)`, id);
 });
 
+await test('Impressions aux couleurs du Classeur : choix dans la fenêtre d’impression, retenu, noir et blanc toujours possible', async () => {
+  await page.evaluate(() => { window.print = () => { window.__cls = document.getElementById('print-root').className; }; });
+  await go('#/cahier?d=2026-11-05'); await page.getByTestId('print-day').click(); await page.waitForTimeout(150);
+  await page.getByTestId('print-style-classeur').click(); await page.getByTestId('print-day-go').click(); await page.waitForTimeout(300);
+  let c = await page.evaluate(() => window.__cls || '');
+  assert(c.includes('theme-classeur') && c.includes('theme-couleur'), `couleurs du Classeur : ${c}`);
+  eq(await S(`return store.getSettings().printStyle;`), 'classeur', 'choix retenu');
+  await page.getByTestId('print-day').click(); await page.waitForTimeout(150);
+  eq(await page.getByTestId('print-style-classeur').getAttribute('aria-pressed'), 'true', 'repris à la fois suivante');
+  await page.getByTestId('print-style-sobre').click(); await page.getByTestId('print-day-go').click(); await page.waitForTimeout(300);
+  c = await page.evaluate(() => window.__cls || '');
+  assert(!c.includes('theme-couleur') && !c.includes('theme-classeur'), 'noir et blanc');
+  await S(`await store.setSettings({ printStyle: 'couleur' });`);
+});
+
+await test('Nouveaux programmes : signalés depuis la veille mensuelle (fichier mis à jour par GitHub), « Vu » les masque', async () => {
+  await ctx.route('**/veille/programmes.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ checkedAt: '2027-01-12T06:17:00Z', ok: true, items: [
+    { title: 'Programme du cycle 2 (exemple fictif)', link: 'https://example.org/bo-fictif', date: '2027-01-10' }, { title: 'Ancien texte (exemple)', link: 'https://example.org/ancien', date: '2025-06-01' }] }) }));
+  await go('#/programmations'); await page.waitForTimeout(400);
+  const c = page.getByTestId('veille-card');
+  assert(await c.isVisible(), 'nouveau texte signalé');
+  const t = await c.innerText();
+  assert(t.includes('cycle 2 (exemple fictif)') && !t.includes('Ancien texte'), 'seuls les textes parus après la dernière intégration');
+  await page.getByTestId('veille-seen').click(); await page.waitForTimeout(200);
+  await go('#/programmations'); await page.waitForTimeout(400);
+  eq(await page.getByTestId('veille-card').count(), 0, 'masqué après « Vu »');
+  await ctx.unroute('**/veille/programmes.json');
+});
+
 await test('Manuels : sommaire tapé (lu comme une photo), relié aux notions ; proposition de la période suivante depuis le manuel ou les programmes, modifiable, sans doublon', async () => {
   const c2 = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const p2 = await c2.newPage(); const errs2 = []; p2.on('pageerror', e => errs2.push(e.message));
   await p2.clock.setFixedTime(new Date('2026-12-10T10:00:00'));

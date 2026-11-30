@@ -9,7 +9,7 @@ import { h, icon, toast, modal, field, formData, confirmDialog, badge, emptyStat
 import { pageHeader, subTabs, needClass } from '../components.js';
 import { bound, iconBtn, pickMany } from '../forms.js';
 import { sectionFields, competencyBlock, filesBlock, manualRefsBlock, levelChips } from '../pedago-ui.js';
-import { printDocument } from '../print.js';
+import { printDocument, printStyleChooser } from '../print.js';
 import { printSession, FICHE_PARTS, FICHE_LAYOUTS } from '../printdocs.js';
 import * as G from '../groups.js';
 import { slideshowsOf, createFor } from './diaporamas.js';
@@ -301,8 +301,10 @@ export function printDialog(s, { blank = false } = {}) {
   const setAll = (v) => boxes.forEach(b => { b.checked = v; });
   // Version vierge : même fenêtre (avant, un bouton à part dans la barre de la fiche).
   const blankBox = h('input', { type: 'checkbox', checked: blank, 'data-testid': 'print-blank-session' });
+  const colors = printStyleChooser();
   const body = h('div', { class: 'print-opts' },
     h('label', { class: 'inline' }, blankBox, 'Version vierge, à remplir à la main (titres et cases vides)'),
+    colors.el,
     h('p', { class: 'print-opts-label' }, 'Mise en page'),
     h('div', { class: 'seg', role: 'group', 'aria-label': 'Mise en page' }, segBtns),
     h('p', { class: 'muted small' }, 'Tableau : votre fiche actuelle, en paysage. Sans tableau : les rubriques les unes sous les autres, en portrait.'),
@@ -315,7 +317,7 @@ export function printDialog(s, { blank = false } = {}) {
     { label: 'Annuler', onClick: () => {} },
     { label: 'Imprimer / PDF', primary: true, testid: 'print-session-go', onClick: async () => {
       const off = boxes.filter(b => !b.checked).map(b => b.value);
-      await store.setSettings({ ficheExport: { layout, hidden: off } });
+      await store.setSettings({ ficheExport: { layout, hidden: off } }); await colors.save();
       const show = new Set(boxes.filter(b => b.checked).map(b => b.value));
       printDocument(printSession(s.id, { blank: blankBox.checked, show, layout }), { orientation: layout === 'blocs' ? 'portrait' : 'landscape' });
     } }] });

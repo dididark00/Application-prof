@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (262) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 273 entrées.
+Légende : ✅ Réalisé (264) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 275 entrées.
 
 ## Étape 1 — Socle
 
@@ -301,3 +301,5 @@ Légende : ✅ Réalisé (262) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §5 Préparation | Cahier journal en tableau : une ligne par moment (heure, séance et objectif, Faite ?, bilan saisi directement dans la ligne) | Cahier journal › Disposition : Deux panneaux · Tableau · Liste complète (choix retenu sur l’appareil). |
 | ✅ | §5 Préparation | Sommaire des manuels : chapitres tapés ou lus sur une photo du sommaire (lecture sur l’appareil, rien n’est envoyé), reliés automatiquement aux notions de la programmation (à vérifier), « fait » cochable | Préparer › Manuels › Sommaire. Aucun contenu d’éditeur fourni : seulement ce que l’enseignante saisit. |
 | ✅ | §6 Planifier | Proposer la période suivante : à partir des programmes (notions de la programmation) ou du sommaire d’un manuel, selon ce qui est coché fait (progressions et cahier journal), notions non terminées reportées, réparties sur les semaines de la période ; brouillon entièrement modifiable avant « Valider », sans doublon ni écrasement | Préparer › Progressions › ✦ Proposer la période suivante. Annulable. |
+| ✅ | §14 Exports | Impressions aux couleurs du Classeur (rose et lilas, fond blanc) en plus du style coloré bleu et du noir et blanc ; choix dans la fenêtre d’impression (fiche de séance, journée du cahier journal), retenu pour toutes les impressions | Aussi dans Réglages › Général › Style des impressions. Modèles et mises en page inchangés. |
+| ✅ | §5 Préparation | Nouveaux programmes : vérification mensuelle automatique et gratuite du Bulletin officiel (GitHub Actions), textes parus signalés sur Programmations et Programmes ; ajout après relecture | Fichier veille/programmes.json ; « Vu, ne plus afficher ». |

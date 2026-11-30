@@ -1994,3 +1994,13 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
 .propose-table input:not([type]) , .propose-table td > input[aria-label="Intitulé"] { width: 100%; min-width: 180px; }
 .propose-table tr.off { opacity: .45; } .propose-table td { vertical-align: middle; }
 .tag-warn { background: #fff1e0; border-color: #ffd2a8; color: #a64b00; font-weight: 700; margin-left: 6px; }
+
+/* ───── v0.16 : impressions aux couleurs du Classeur (rose et lilas, fond blanc) ───── */
+.print-root.theme-couleur.theme-classeur { --pn: #6d1048; --pb: #b0186a; --pl: #f7e3f1; --pa: #fcf6fd; --pline: #e2c3df; }
+.print-root.theme-classeur .print-head h1, .print-root.theme-classeur .print-h2, .print-root.theme-classeur h2 { font-family: 'Barlow Condensed', Arial, sans-serif; letter-spacing: .02em; }
+.print-root.theme-classeur .print-table thead th { background: linear-gradient(90deg, #b0186a, #7b3fe4); }
+.print-root.theme-classeur .print-table tbody tr:nth-child(even) td { background: #fbf4fd; }
+.print-root.theme-classeur .print-head { border-bottom: 3px solid #e7b8e0; padding-bottom: 4px; }
+.print-root.theme-classeur .per-row.p0 td { background: #fde6f3 !important; } .print-root.theme-classeur .per-row.p1 td { background: #efe6fd !important; }
+.print-root.theme-classeur .per-row.p2 td { background: #e3f6fb !important; } .print-root.theme-classeur .per-row.p3 td { background: #fdeee2 !important; }
+.print-root.theme-classeur .per-row.p4 td { background: #f3e9fb !important; }

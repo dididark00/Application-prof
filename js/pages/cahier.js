@@ -14,7 +14,7 @@ import { levelChips } from '../pedago-ui.js';
 import { scheduleDialog, newSession } from './seance.js';
 import { homeworkDialog } from './devoirs.js';
 import { addFiles } from './files.js';
-import { printDocument } from '../print.js';
+import { printDocument, printStyleChooser } from '../print.js';
 import { printDay, printWeek, printMaterials, printWeekDossier } from '../printdocs.js';
 import * as CP from '../cahier-plus.js';
 import { consumeFlag } from '../router.js';
@@ -338,10 +338,11 @@ function sideBySide(cls, plan, inConflict) {
 /** Impression du jour : s'il y a des créneaux d'autres classes, on choisit de les montrer ou non. */
 function printDayAsk(cls, date, plan) {
   const groups = PL.otherGroups(cls, plan.entries);
-  if (!groups.length) { printDocument(printDay(cls, date)); return; }
+  const colors = printStyleChooser();
   const boxes = groups.map(g => h('label', { class: 'inline' }, h('input', { type: 'checkbox', value: g, 'data-testid': 'print-hide-group' }), `Masquer les créneaux des ${g}`));
-  modal({ title: 'Imprimer la journée', body: h('div', { class: 'form' }, boxes, h('p', { class: 'muted small' }, 'Les créneaux de votre classe sont toujours imprimés.')),
-    actions: [{ label: 'Annuler' }, { label: 'Imprimer', primary: true, testid: 'print-day-go', onClick: () => {
+  modal({ title: 'Imprimer la journée', body: h('div', { class: 'form print-opts' }, colors.el, boxes, groups.length ? h('p', { class: 'muted small' }, 'Les créneaux de votre classe sont toujours imprimés.') : null),
+    actions: [{ label: 'Annuler' }, { label: 'Imprimer', primary: true, testid: 'print-day-go', onClick: async () => {
+      await colors.save();
       const hide = new Set(boxes.map(b => b.querySelector('input')).filter(i => i.checked).map(i => i.value));
       printDocument(printDay(cls, date, { hide }));
     } }] });
