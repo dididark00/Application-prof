@@ -6,7 +6,8 @@
 import * as store from './store.js';
 
 export const SKY_MODES = [['anime', 'Ciel animé (étoiles, étoiles filantes, lune)'], ['fixe', 'Ciel fixe (sans animation)'], ['non', 'Sans ciel']];
-export const skyMode = () => { let m = 'anime'; try { m = store.getSettings().sky || 'anime'; } catch { /* stockage pas prêt */ } return SKY_MODES.some(x => x[0] === m) ? m : 'anime'; };
+// Navigateur piloté par un robot (tests automatiques) : ciel fixe par défaut, pour ne pas les ralentir.
+export const skyMode = () => { const def = navigator.webdriver ? 'fixe' : 'anime'; let m = def; try { m = store.getSettings().sky || def; } catch { /* stockage pas prêt */ } return SKY_MODES.some(x => x[0] === m) ? m : def; };
 
 let DAY = false;   // ciel de jour clair (ambiance sakura en mode clair)
 let cv = null, ctx = null, W = 0, H = 0, DPR = 1, raf = 0, last = 0, t = 0, animate = false;
@@ -34,7 +35,14 @@ function sprite(color) {
 }
 const COLORS = ['rgba(255,255,255,1)', 'rgba(255,220,244,1)', 'rgba(230,215,255,1)'];
 const DAY_COLORS = ['rgba(255,255,255,1)', 'rgba(255,150,215,1)', 'rgba(180,150,255,1)', 'rgba(130,215,240,1)'];
-let bokeh = [];
+let bokeh = [], clouds = [];
+// petit nuage doux : plusieurs bulles blanches, liseré nacré
+function cloud(x, y, w, a) {
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.shadowColor = 'rgba(220,190,255,.6)'; ctx.shadowBlur = 14;
+  const hgt = w * .22; ctx.beginPath();
+  [[0, .55, .3], [.22, .35, .34], [.45, .25, .38], [.68, .38, .3], [.86, .58, .22]].forEach(([fx, fy, fr]) => { ctx.moveTo(x + w * fx + w * fr * .6, y + hgt * fy); ctx.arc(x + w * fx, y + hgt * fy, w * fr * .6, 0, 6.28); });
+  ctx.rect(x - w * .05, y + hgt * .45, w * 1.0, hgt * .5); ctx.fill(); ctx.restore();
+}
 const trail = () => DAY ? '255,120,200' : '255,209,239';
 const moonPos = () => [W * .3, Math.max(70, H * .15)];
 
@@ -90,18 +98,19 @@ const newMote = (anyY) => ({ x: rnd(0, W), y: anyY ? rnd(0, H) : H + 10, vy: -rn
 
 function build() {
   const area = (W * H) / (1440 * 900);
-  layers = (DAY ? [0, 40, 26] : [210, 66, 16]).map((n, li) => Array.from({ length: Math.round(n * area) }, () => ({
+  layers = (DAY ? [70, 60, 30] : [210, 66, 16]).map((n, li) => Array.from({ length: Math.round(n * area) }, () => ({
     x: Math.random() * W, y: Math.random() * H * (DAY ? .65 : .55), r: [rnd(.4, 1), rnd(.9, 1.7), rnd(1.6, 2.6)][li], c: pick(DAY ? DAY_COLORS : COLORS),
     ph: Math.random() * 6.28, sp: rnd(.6, 2.2) * (li === 2 ? .8 : 1), sparkle: li === 2 ? Math.random() < (DAY ? .9 : .75) : li === 1 && Math.random() < (DAY ? .3 : .18), rot: Math.random() * 6.28, depth: [.15, .4, .9][li] })));
   motes = Array.from({ length: Math.round(16 * Math.min(1.4, W / 1280)) }, () => newMote(true));
+  clouds = DAY ? Array.from({ length: 7 }, (_, i) => ({ x: rnd(0, W), y: H * rnd(.08, .5), w: rnd(140, 300), sp: rnd(4, 10), a: rnd(.45, .75), seed: i * 7.3 })) : [];
   bokeh = DAY ? Array.from({ length: 14 }, () => ({ x: Math.random() * W, y: Math.random() * H * .7, r: rnd(50, 170), c: pick(['255,170,220', '205,180,255', '150,225,245', '255,200,170']), a: rnd(.12, .28), sp: rnd(.02, .07), ph: Math.random() * 6.28 })) : [];
   moon = makeMoon(); rays = makeRays(moon.R); mist = makeMist(); city = makeCity();
   ridges = [0, 1, 2].map(i => { const pts = [], base = H * (.75 + i * .075), seed = 3 + i * 13.7;
     for (let x = -90; x <= W + 90; x += 4) pts.push([x, base - (fbm(x * .0018 + seed, seed, 2) - .5) * (120 - i * 30)]); return { pts, i }; });
 }
 
-function sparkle(x, y, len, rot, a, lw) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; ctx.lineWidth = lw; ctx.globalAlpha = a * .9;
+function sparkle(x, y, len, rot, a, lw, color = '#fff') {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.strokeStyle = color; ctx.lineCap = 'round'; ctx.lineWidth = lw; ctx.globalAlpha = a * .9;
   ctx.beginPath(); ctx.moveTo(-len, 0); ctx.lineTo(len, 0); ctx.moveTo(0, -len); ctx.lineTo(0, len); ctx.stroke();
   ctx.lineWidth = lw * .55; ctx.globalAlpha = a * .4; const l2 = len * .45; ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(-l2, 0); ctx.lineTo(l2, 0); ctx.moveTo(0, -l2); ctx.lineTo(0, l2); ctx.stroke(); ctx.restore();
 }
@@ -132,7 +141,7 @@ function drawStars(dt) {
   layers.forEach(L => L.forEach(s => {
     const tw = .5 + .5 * Math.sin(t * s.sp + s.ph), a = .25 + .75 * tw * tw, x = ((s.x - t * 6 * s.depth) % W + W) % W, r = s.r * (.75 + .5 * tw);
     ctx.globalAlpha = a; const g = r * 9; ctx.drawImage(sprite(s.c), x - g / 2, s.y - g / 2, g, g);
-    if (s.sparkle) sparkle(x, s.y, r * (5 + 9 * tw), s.rot + t * .15, a, Math.max(.6, r * .45)); }));
+    if (s.sparkle) sparkle(x, s.y, r * (5 + 9 * tw) * (DAY ? 1.15 : 1), s.rot + t * .15, a, Math.max(.6, r * (DAY ? .55 : .45)), DAY ? s.c.replace(',1)', ',.9)') : '#fff'); }));
   ctx.globalAlpha = 1;
   // étoiles filantes
   nextShoot -= dt;
@@ -170,6 +179,7 @@ function drawDay(dt) {
   sg.addColorStop(0, `rgba(255,250,240,${.75 + .05 * Math.sin(t * .5)})`); sg.addColorStop(.25, 'rgba(255,235,245,.35)'); sg.addColorStop(1, 'rgba(255,235,245,0)'); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
   bokeh.forEach(b => { const x = b.x + Math.sin(t * b.sp + b.ph) * 40, y = b.y + Math.cos(t * b.sp * .8 + b.ph) * 30;
     const rg = ctx.createRadialGradient(x, y, 0, x, y, b.r); rg.addColorStop(0, `rgba(${b.c},${b.a})`); rg.addColorStop(1, `rgba(${b.c},0)`); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, b.r, 0, 6.28); ctx.fill(); });
+  clouds.forEach(c => { c.x += c.sp * dt; if (c.x > W + 40) c.x = -c.w - 40; cloud(c.x, c.y + Math.sin(t * .2 + c.seed) * 4, c.w, c.a); });
   drawStars(dt);
   drawLand(dt);
 }

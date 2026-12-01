@@ -179,6 +179,7 @@ function countVisit(name) {
   try { const v = JSON.parse(localStorage.getItem('classeur.visits') || '{}'); v[name] = (v[name] || 0) + 1; localStorage.setItem('classeur.visits', JSON.stringify(v)); } catch { /* stockage indisponible */ }
 }
 
+let enteredAt = 0;
 export async function render() {
   // Une navigation pendant un affichage en cours (page asynchrone) n'est jamais perdue : on réaffiche ensuite.
   if (rendering) { pending = true; return; }
@@ -192,6 +193,9 @@ export async function render() {
     main.replaceChildren();
     const node = await page.render({ params: route.params, query: route.query, navigate, rerender: render });
     main.append(node);
+    // petite entrée animée, seulement quand on change de page (et pas aux réaffichages qui suivent juste après)
+    if (!sameRoute) enteredAt = Date.now();
+    if (Date.now() - enteredAt < 450) node.classList?.add('page-enter');
     // Astuce de la page (désactivable) et visite guidée en cours.
     // Première visite : l'astuce s'affiche (et reste tant qu'on est sur la page) ; ensuite, l'ampoule 💡 du titre la ressort.
     const tipRoute = route.name === 'reglages' ? 'reglages' : route.name;

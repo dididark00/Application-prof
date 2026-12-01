@@ -10,6 +10,7 @@ import { bound } from '../forms.js';
 import { sectionFields, ownerBadge, ownerSelect } from '../pedago-ui.js';
 import { competencyIndex, competencyLabel } from './referentiels.js';
 import { parseCsv } from '../csv.js';
+import { draggable } from '../dragmove.js';
 import { printDocument } from '../print.js';
 import { MODELES, inForce, rowsOf } from '../prog-modeles.js';
 import * as PR from '../programmes.js';
@@ -155,7 +156,7 @@ function detail(id) {
         h('div', { class: 'seg', role: 'group', 'aria-label': 'Présentation' },
           [['sous-domaines', 'Par sous-domaine'], ['detaillee', 'Détaillée']].map(([m, l]) => h('button', { type: 'button', class: view.mode === m ? 'on' : '', 'aria-pressed': view.mode === m ? 'true' : 'false',
             onclick: () => { view.mode = m; rerender(); } }, l)))),
-      h('p', { class: 'muted small' }, 'Cliquez sur une notion pour la modifier, la déplacer ou la relier. Le statut est déduit des progressions : il n’est jamais saisi deux fois.'),
+      h('p', { class: 'muted small' }, 'Faites glisser une notion vers une autre période pour la déplacer (sur téléphone : appui long, puis glisser). Cliquez dessus pour la modifier ou la relier. Le statut est déduit des progressions : il n’est jamais saisi deux fois.'),
       grid),
     h('section', { class: 'card' }, h('h2', {}, 'Cohérence et suivi'),
       h('div', { class: 'grid-3' },
@@ -176,9 +177,22 @@ export async function createProgression(p, period, extra = {}) {
   return pr;
 }
 
-function notionChip(n, onClick) {
+let justMoved = null;
+// Une notion se déplace d'une période (ou d'un sous-domaine) à l'autre en la faisant glisser.
+async function dropNotion(n, target, periods) {
+  const [periodId, sub] = String(target).split('|');
+  const patch = { periodId: periodId || null };
+  if (sub !== undefined) patch.subdomain = sub;
+  const i = periods.findIndex(p => p.id === periodId), where = i >= 0 ? `en P${i + 1}` : 'hors période';
+  justMoved = n.id;
+  await store.update(n.id, patch, `Notion « ${n.title} » déplacée ${where}`);
+  toast(`« ${n.title} » déplacée ${where}`, { action: 'Annuler', onAction: () => store.undo() });
+  setTimeout(() => { justMoved = null; }, 1500);
+}
+function notionChip(n, onClick, periods) {
   const st = P.notionStatus(n);
-  return h('button', { class: `notion notion-${st.replace(' ', '-')}${n.origin === 'officiel' ? ' notion-off' : ''}`, type: 'button', title: `Statut : ${st}${n.officialQuote ? `\nRepère officiel : « ${n.officialQuote} »` : n.origin === 'proposition' ? '\nProposition de l’application (modifiable)' : ''}`, onclick: onClick, 'data-testid': 'notion' }, n.origin === 'officiel' ? '★ ' : '', n.title || 'Sans titre');
+  const el = h('button', { class: `notion notion-${st.replace(' ', '-')}${n.origin === 'officiel' ? ' notion-off' : ''}${justMoved === n.id ? ' just-moved' : ''}`, 'data-id': n.id, type: 'button', title: `Statut : ${st}${n.officialQuote ? `\nRepère officiel : « ${n.officialQuote} »` : n.origin === 'proposition' ? '\nProposition de l’application (modifiable)' : ''}`, onclick: onClick, 'data-testid': 'notion' }, n.origin === 'officiel' ? '★ ' : '', n.title || 'Sans titre');
+  return periods ? draggable(el, { onDrop: (target) => dropNotion(n, target, periods), label: 'Glisser pour changer de période' }) : el;
 }
 
 function subdomainGrid(p, periods, notions) {
@@ -190,10 +204,10 @@ function subdomainGrid(p, periods, notions) {
     h('tbody', {}, periods.map((per, i) => h('tr', {}, h('th', { scope: 'row' }, `P${i + 1}`, h('div', { class: 'muted small' }, `${model.frShort(per.start)} – ${model.frShort(per.end)}`)),
       cols.map(c => {
         const cell = notions.filter(n => n.periodId === per.id && ((c && n.subdomain === c) || (!c && (!n.subdomain || !(p.subdomains || []).includes(n.subdomain)))));
-        return h('td', {}, h('div', { class: 'cell-notions' }, cell.map(n => notionChip(n, () => notionDialog(p, n, periods))),
+        return h('td', { 'data-drop': `${per.id}|${c}`, 'data-testid': `drop-P${i + 1}${c ? '-' + c : ''}` }, h('div', { class: 'cell-notions' }, cell.map(n => notionChip(n, () => notionDialog(p, n, periods), periods)),
           h('button', { class: 'add-mini', type: 'button', 'aria-label': `Ajouter une notion en P${i + 1}${c ? ' — ' + c : ''}`, onclick: () => notionDialog(p, { periodId: per.id, subdomain: c }, periods) }, '+')));
       })))),
-    notions.some(n => !n.periodId) ? h('tfoot', {}, h('tr', {}, h('th', {}, notions.some(n => !n.periodId && n.allYear) ? 'Toute l’année' : 'Sans période'), h('td', { colspan: cols.length }, notions.filter(n => !n.periodId).map(n => notionChip(n, () => notionDialog(p, n, periods)))))) : null));
+    notions.some(n => !n.periodId) ? h('tfoot', {}, h('tr', {}, h('th', {}, notions.some(n => !n.periodId && n.allYear) ? 'Toute l’année' : 'Sans période'), h('td', { colspan: cols.length, 'data-drop': '' }, notions.filter(n => !n.periodId).map(n => notionChip(n, () => notionDialog(p, n, periods), periods))))) : null));
 }
 
 function detailedGrid(p, periods, notions, sequences) {
@@ -206,7 +220,7 @@ function detailedGrid(p, periods, notions, sequences) {
       const seqs = sequences.filter(s => s.periodId === per.id);
       return h('tr', {}, h('th', { scope: 'row' }, `P${i + 1}`),
         h('td', {}, comps.length ? h('ul', { class: 'plain' }, comps.map(c => h('li', {}, c))) : h('span', { class: 'muted' }, '—')),
-        h('td', {}, h('div', { class: 'cell-notions' }, cell.map(n => notionChip(n, () => notionDialog(p, n, periods))),
+        h('td', { 'data-drop': per.id, 'data-testid': `drop-P${i + 1}` }, h('div', { class: 'cell-notions' }, cell.map(n => notionChip(n, () => notionDialog(p, n, periods), periods)),
           h('button', { class: 'add-mini', type: 'button', 'aria-label': `Ajouter une notion en P${i + 1}`, onclick: () => notionDialog(p, { periodId: per.id }, periods) }, '+'))),
         h('td', {}, seqs.length ? h('ul', { class: 'plain' }, seqs.map(s => h('li', {}, h('a', { href: `#/sequence/${s.id}` }, P.sequenceTitle(s))))) : h('span', { class: 'muted' }, '—')),
         h('td', {}, [...new Set(cell.map(n => n.resources).filter(Boolean))].join(' ; ') || h('span', { class: 'muted' }, '—')));

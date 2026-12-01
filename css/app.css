@@ -1842,7 +1842,12 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
 [data-nav="onglets"] [data-rub="familles"] { --tab: var(--tab-familles); }
 [data-nav="onglets"] [data-rub="organisation"] { --tab: var(--tab-organisation); }
 [data-nav="onglets"] [data-rub="favoris"] { --tab: var(--tab-favoris); }
-[data-nav="onglets"][data-mode="sombre"] [data-rub] { --tab-bg: color-mix(in srgb, var(--tab) 32%, var(--surface)); }
+[data-nav="onglets"][data-mode="sombre"] [data-rub] { --tab-bg: color-mix(in srgb, var(--tab) 86%, var(--surface)); }
+/* mode sombre : couleurs des rubriques bien visibles (pastel franc, texte foncé, léger halo de la couleur) */
+[data-nav="onglets"][data-mode="sombre"] .nav-tab:not(.active) { color: #2a1d36 !important; box-shadow: 0 0 14px color-mix(in srgb, var(--tab) 30%, transparent) !important; }
+[data-nav="onglets"][data-mode="sombre"] .nav-tab:not(.active)[data-kanji]::before { color: #6b2a57; }
+[data-nav="onglets"][data-mode="sombre"] .nav-tab.active { box-shadow: inset 4px 0 0 var(--tab), 0 0 16px color-mix(in srgb, var(--tab) 40%, transparent) !important; }
+[data-nav="onglets"][data-mode="sombre"] .subtabs-wrap > .subtabs:not(.subtabs-groups) a.active, [data-nav="onglets"][data-mode="sombre"] nav.rub-tabs a.active { color: #2a1d36; }
 [data-nav="onglets"] [data-rub] { --tab-bg: var(--tab); }
 
 @media (min-width: 901px) {
@@ -2058,7 +2063,7 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 @media (min-width: 901px) {
   [data-sky="on"][data-nav="onglets"] .sidebar, [data-sky="on"][data-nav="onglets"] .topbar { background: transparent; }
   [data-sky="on"][data-mode="clair"][data-nav="onglets"] .main { box-shadow: 0 30px 80px rgba(150, 90, 170, .18), inset 0 1px 0 rgba(255, 255, 255, .7); }
-  [data-sky="on"][data-nav="onglets"] .main { background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: 0 30px 80px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .12); }
+  [data-sky="on"][data-nav="onglets"] .main { background: color-mix(in srgb, var(--surface) 42%, transparent); box-shadow: 0 30px 80px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .12); }
 }
 @keyframes neko-sheen { 0%, 75% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
 @keyframes neko-flow { to { background-position: 300% 0; } }
@@ -2074,3 +2079,44 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
   [data-ambiance] .hero-now, [data-ambiance] .hero-now::before, [data-ambiance][data-theme] .dash-banner::after, [data-ambiance] .hero-now .hero-bar span, [data-ambiance] .brand > span:nth-child(2) { animation: none; }
 }
 @media print { #neko-sky { display: none !important; } :root[data-sky="on"] { background: #fff; } [data-ambiance] .hero-now::before, [data-ambiance][data-theme] .dash-banner::after { display: none; } }
+
+/* ───── v0.22 : pages en verre (on voit le ciel), animations des pages, glisser-déposer des notions ───── */
+:root[data-sky="on"] { --glass: color-mix(in srgb, var(--surface) 72%, transparent); --glass-2: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+[data-sky="on"][data-ambiance] .card { position: relative; border-color: transparent; background: var(--glass); }
+/* bordure holographique dessinée seulement sur le bord (le centre reste transparent) */
+[data-sky="on"][data-ambiance] .card::before { content: ''; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: var(--holo); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+[data-sky="on"][data-ambiance] .tip-card { background: var(--glass-2); }
+[data-sky="on"] .table th, [data-sky="on"] .table td { background-color: transparent; }
+[data-sky="on"] .grid-table td, [data-sky="on"] .grid-table th { background-color: color-mix(in srgb, var(--surface) 30%, transparent); }
+
+@keyframes neko-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: neko-in .32s ease-out backwards; }
+.page-enter > .card, .page-enter > section, .page-enter > .grid-2 > *, .page-enter .dash-grid > * { animation: neko-in .42s ease-out backwards; }
+.page-enter > :nth-child(2) { animation-delay: .03s; } .page-enter > :nth-child(3) { animation-delay: .06s; } .page-enter > :nth-child(4) { animation-delay: .09s; }
+.page-enter > :nth-child(5) { animation-delay: .12s; } .page-enter > :nth-child(n+6) { animation-delay: .15s; }
+.card { transition: box-shadow .25s ease, transform .25s ease; }
+[data-ambiance] .card:hover { box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent), 0 10px 30px color-mix(in srgb, var(--accent) 14%, transparent); }
+.btn { transition: transform .12s ease, box-shadow .2s ease, background-color .2s ease, filter .2s ease; }
+.btn:active { transform: scale(.97); }
+.notion { transition: transform .15s ease, box-shadow .2s ease; }
+.notion:hover { transform: translateY(-1px); box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* glisser-déposer */
+.is-draggable { cursor: grab; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.is-dragging, .is-dragging * { cursor: grabbing !important; }
+.drag-ghost { position: fixed; z-index: 9999; pointer-events: none; margin: 0; transform: rotate(-2deg) scale(1.05); box-shadow: 0 14px 34px rgba(80, 30, 110, .35); opacity: .95; }
+.drag-source { opacity: .35; }
+.drop-ok { outline: 2px dashed color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: -3px; transition: background-color .15s ease, outline-color .15s ease; }
+.drop-over { outline-color: var(--accent); background-color: color-mix(in srgb, var(--accent) 14%, transparent) !important; }
+@keyframes neko-landed { 0% { transform: scale(1.18); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent); } 100% { transform: none; box-shadow: none; } }
+.notion.just-moved { animation: neko-landed .6s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter, .page-enter > *, .page-enter .dash-grid > *, .notion.just-moved { animation: none !important; }
+  .card, .btn, .notion { transition: none; } .btn:active, .notion:hover { transform: none; }
+}
+@media print { [data-sky="on"][data-ambiance] .card { background: #fff; } [data-sky="on"][data-ambiance] .card::before { display: none; } .page-enter, .page-enter > * { animation: none !important; } }
+/* mode sombre : titre de la tuile « En ce moment » lisible sur son fond pastel */
+:root[data-mode="sombre"][data-ambiance] .hero-now .hero-title, :root[data-mode="sombre"][data-ambiance] .card.hero-now > h2.hero-title { background: linear-gradient(90deg, #8a1c5f, #5b2a9e); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+:root[data-mode="sombre"] .hero-now .hero-title a { -webkit-text-fill-color: transparent; }

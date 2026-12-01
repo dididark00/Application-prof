@@ -26,6 +26,7 @@ const sky = () => page.evaluate(() => { const c = document.getElementById('neko-
 
 await page.goto(BASE); await ready();
 await page.evaluate(async () => (await import('./js/demo.js')).loadDemo());
+await page.evaluate(async () => (await import('./js/store.js')).setSettings({ sky: 'anime' }));   // les robots ont un ciel fixe par défaut
 await page.waitForTimeout(400);
 
 await test('Nuit de Kyoto : le ciel animé est derrière la page', async () => {
@@ -84,6 +85,44 @@ await test('Appareil qui demande moins d’animations : ciel fixe', async () => 
   eq(s, 'off', 'fixe'); await p2.screenshot({ path: `${OUT}ciel-telephone.png` });
   eq(errs.length, 0, `erreurs : ${errs.join(' | ')}`);
   await c2.close();
+});
+
+await test('Vue annuelle : attraper une notion et la déposer en P2 (puis annuler)', async () => {
+  const prog = await page.evaluate(async () => { const S = await import('./js/store.js'); const P = await import('./js/pedago.js');
+    const p = S.all('programmation').find(x => !x.deletedAt && P.notionsOf(x.id).some(n => n.periodId)); return p?.id; });
+  assert(prog, 'une programmation de démonstration avec des notions');
+  await go(`#/programmation/${prog}`); await page.waitForTimeout(500);
+  // vue détaillée : une case par période
+  const det = page.getByRole('button', { name: 'Détaillée' }); if (await det.count()) { await det.click(); await page.waitForTimeout(300); }
+  const chip = page.locator('[data-testid="drop-P1"] [data-testid="notion"]').first();
+  const id = await chip.getAttribute('data-id'); const title = (await chip.textContent()).trim();
+  const target = page.getByTestId('drop-P2');
+  await target.scrollIntoViewIfNeeded();
+  const a = await chip.boundingBox(), b = await target.boundingBox();
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+  await page.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2 + 10, { steps: 3 });
+  eq(await page.locator('.drag-ghost').count(), 1, 'la notion suit la souris');
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+  eq(await page.locator('.drop-over[data-testid="drop-P2"]').count(), 1, 'P2 est surlignée');
+  await page.mouse.up(); await page.waitForTimeout(500);
+  eq(await page.locator('.drag-ghost').count(), 0, 'plus de fantôme');
+  eq(await page.locator(`[data-testid="drop-P2"] [data-id="${id}"]`).count(), 1, `« ${title} » est en P2`);
+  eq(await page.locator('.modal').count(), 0, 'aucune fiche ouverte après le glisser');
+  const per = await page.evaluate(async (nid) => { const S = await import('./js/store.js'); return S.get(nid).periodId; }, id);
+  const p2 = await page.evaluate(async (pid) => { const S = await import('./js/store.js'); const M = await import('./js/model.js'); const c = S.get(S.get(pid).classId); return M.periodsOf(S.get(c.yearId))[1].id; }, prog);
+  eq(per, p2, 'période enregistrée');
+  // un simple clic ouvre toujours la fiche
+  await page.locator(`[data-id="${id}"]`).click(); await page.waitForTimeout(300);
+  eq(await page.locator('.modal').count(), 1, 'le clic ouvre la fiche'); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  await page.evaluate(async () => (await import('./js/store.js')).undo()); await page.waitForTimeout(400);
+  eq(await page.locator(`[data-testid="drop-P1"] [data-id="${id}"]`).count(), 1, 'annuler la remet en P1');
+});
+
+await test('Page qui change : petite entrée animée ; mode sombre : onglets colorés lisibles', async () => {
+  await go('#/eleves'); 
+  eq(await page.evaluate(() => [...document.querySelectorAll('#main > *')].map(x => x.className).join(' / ')).then(c => /page-enter/.test(c) || c), true, 'entrée animée');
+  const bg = await page.evaluate(() => { const t = document.querySelector('.nav-tab[data-rub="preparer"]'); return t ? getComputedStyle(t).backgroundColor : null; });
+  if (bg) { const [r, g, b] = bg.match(/\d+/g).map(Number); assert(r + g + b > 450, `onglet Préparer assez clair en mode sombre (${bg})`); }
 });
 
 await test('Aucune erreur dans la console', async () => { eq(errors.length, 0, errors.join(' | ')); });
