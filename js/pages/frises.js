@@ -17,7 +17,8 @@ const lastUse = (id) => F.state().history.find(x => x.id === id);
 export function render({ query = {}, rerender }) {
   const head = pageHeader('Atelier de frises', { favKey: 'preparer/frises', subtitle: 'Frises géométriques et calligraphiques sur quadrillage Seyès : projeter le sens du tracé, puis le modèle, imprimer une amorce.' });
   const root = h('div', { class: 'page frises-page' }, head, subTabs(), h('p', { class: 'muted' }, 'Chargement de la bibliothèque…'));
-  F.load().then(lib => {
+  F.load().then(base => {
+    const lib = F.view(base);
     const cls = model.currentClass();
     if (!ui.levels) ui.levels = F.LEVELS.filter(l => (cls?.levels || []).includes(l));
     if (query.m && F.byId(lib, query.m)) { ui.sel = query.m; if (lib.palettes[query.p]) ui.palette = query.p; if (Number(query.r)) ui.repeats = Math.max(1, Math.min(16, Number(query.r))); history.replaceState(null, '', '#/frises'); }
@@ -98,7 +99,35 @@ function detail(lib, cls, m, rerender) {
       h('button', { type: 'button', class: 'btn btn-primary', 'data-testid': 'fr-project', onclick: () => project(lib, m, opts) }, 'Projeter'),
       h('button', { type: 'button', class: 'btn', 'data-testid': 'fr-print', onclick: () => printDialog(lib, m, opts) }, 'Imprimer ou PDF…'),
       h('button', { type: 'button', class: 'btn', 'data-testid': 'fr-mark', onclick: async () => { await F.markUsed({ id: m.id, ...opts }); toast('Frise marquée comme utilisée'); rerender(); } }, 'Marquer comme utilisée'),
-      cls ? h('button', { type: 'button', class: 'btn', 'data-testid': 'fr-journal', onclick: () => journalDialog(lib, cls, m, opts, rerender) }, 'Ajouter au cahier journal…') : null));
+      cls ? h('button', { type: 'button', class: 'btn', 'data-testid': 'fr-journal', onclick: () => journalDialog(lib, cls, m, opts, rerender) }, 'Ajouter au cahier journal…') : null,
+      h('button', { type: 'button', class: 'btn', 'data-testid': 'fr-edit', onclick: () => editDialog(lib, m, rerender) }, 'Modifier…'),
+      h('button', { type: 'button', class: 'btn btn-danger', 'data-testid': 'fr-delete', onclick: async () => {
+        await F.hide(m.id); ui.sel = null; rerender();
+        toast(`« ${m.title} » supprimée de votre atelier`, { action: 'Annuler', onAction: async () => { await F.unhide(m.id); ui.sel = m.id; rerender(); } });
+      } }, 'Supprimer')),
+    m.edited ? h('p', { class: 'small muted', 'data-testid': 'fr-edited' }, 'Vous avez modifié ce motif (titre, consigne, niveau…). Le tracé reste celui d’origine.') : null);
+}
+
+// ───────── Modifier un motif : titre, objectif, consigne, niveau, difficulté (le tracé ne change pas)
+function editDialog(lib, m, rerender) {
+  const orig = lib.original.motifs.find(x => x.id === m.id) || m;
+  const inp = (k, v) => h('input', { type: 'text', value: v, 'data-testid': `fr-e-${k}`, maxlength: 200 });
+  const title = inp('title', m.title), goal = inp('goal', m.goal);
+  const instr = h('textarea', { rows: 3, 'data-testid': 'fr-e-instruction', maxlength: 400 }, m.instruction);
+  const level = h('select', { 'data-testid': 'fr-e-level' }, F.LEVELS.map(l => h('option', { value: l, selected: m.level === l }, l)));
+  const diff = h('select', { 'data-testid': 'fr-e-difficulty' }, [1, 2, 3, 4, 5].map(d => h('option', { value: d, selected: Number(m.difficulty) === d }, '★'.repeat(d))));
+  modal({ title: 'Modifier le motif', body: h('div', { class: 'form' },
+      h('label', {}, 'Titre', title), h('label', {}, 'Objectif', goal), h('label', {}, 'Consigne', instr),
+      h('div', { class: 'row wrap' }, h('label', {}, 'Niveau ', level), h('label', {}, 'Difficulté ', diff)),
+      h('p', { class: 'small muted' }, `D’origine : « ${orig.title} », ${orig.level}. Le tracé et les flèches ne changent pas.`)),
+    actions: [
+      m.edited ? { label: 'Revenir à l’original', testid: 'fr-e-reset', onClick: async () => { await F.saveEdit(m.id, null); toast('Motif d’origine rétabli'); rerender(); } } : null,
+      { label: 'Annuler' },
+      { label: 'Enregistrer', primary: true, testid: 'fr-e-save', onClick: async () => {
+        if (!title.value.trim()) { toast('Le titre ne peut pas être vide', { kind: 'error' }); return false; }
+        await F.saveEdit(m.id, { title: title.value.trim(), goal: goal.value.trim(), instruction: instr.value.trim(), level: level.value, difficulty: Number(diff.value) });
+        toast('Motif modifié'); rerender();
+      } }].filter(Boolean) });
 }
 
 const legend = (m) => h('p', { class: 'small fr-legend' }, '● point vert : départ du tracé · ➤ flèches rouges : sens du geste', m.strokes.length > 1 ? ' · 1, 2… : ordre des gestes' : '', ' · ligne foncée : ligne de base.');
@@ -188,7 +217,10 @@ function historyBlock(lib, rerender) {
       hist.length ? h('ul', { class: 'plain' }, hist.map(x => h('li', {}, `${model.frShort(x.date)} · ${x.m.title} (${F.PALETTE_NAMES[x.palette] || x.palette}, ${x.repeats} motifs) `,
         h('button', { type: 'button', class: 'btn btn-link small', 'data-testid': 'fr-reopen', onclick: () => reopen(x) }, 'Rouvrir'),
         h('button', { type: 'button', class: 'btn btn-link small', onclick: () => printDocument(printNode(lib, x.m, { repeats: x.repeats, palette: x.palette, unitMm: 2, couleur: true, contour: false, amorce: true, pointilles: true, amorceCount: 1, extraRows: 2 })) }, 'Réimprimer'))))
-        : h('p', { class: 'muted small' }, 'Une frise est notée ici quand vous la marquez comme utilisée ou l’ajoutez au cahier journal (pas à chaque aperçu).')));
+        : h('p', { class: 'muted small' }, 'Une frise est notée ici quand vous la marquez comme utilisée ou l’ajoutez au cahier journal (pas à chaque aperçu).')),
+    lib.hidden?.length ? h('section', { class: 'card', 'data-testid': 'fr-hidden' }, h('h2', {}, `Motifs supprimés (${lib.hidden.length})`),
+      h('ul', { class: 'plain' }, lib.hidden.map(m => h('li', {}, `${m.title} (${m.level}) `,
+        h('button', { type: 'button', class: 'btn btn-link small', 'data-testid': 'fr-restore', onclick: async () => { await F.unhide(m.id); toast(`« ${m.title} » remise dans l’atelier`); rerender(); } }, 'Remettre'))))) : null);
 }
 
 function ritualDialog(rerender) {

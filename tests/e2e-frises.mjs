@@ -1,4 +1,4 @@
-// Atelier de frises : bibliothèque (50 motifs), filtres, choix sans doublon, projection en deux étapes du même motif,
+// Atelier de frises : bibliothèque (150 motifs), filtres, choix sans doublon, projection en deux étapes du même motif,
 // impression (amorce + quadrillage vierge, échelle Seyès), historique et favoris persistants, cahier journal,
 // rendu téléphone / ordinateur, fonctionnement sans réseau. Données fictives uniquement.
 import { chromium } from 'playwright';
@@ -29,11 +29,11 @@ await page.goto(BASE); await ready();
 await page.evaluate(async () => (await import('./js/demo.js')).loadDemo());
 await page.waitForTimeout(400);
 
-await test('Bibliothèque : 50 motifs valides, 5 par niveau et par type, identifiants uniques', async () => {
+await test('Bibliothèque : 150 motifs valides, 15 par niveau et par type, identifiants uniques', async () => {
   const r = await F(`const c = {}; for (const m of lib.motifs) c[m.level + '/' + m.category] = (c[m.level + '/' + m.category] || 0) + 1;
     return { n: lib.motifs.length, ids: new Set(lib.motifs.map(m => m.id)).size, rejected: lib.rejected.length, counts: c, pal: Object.keys(lib.palettes).length };`);
-  eq(r.n, 50, 'motifs'); eq(r.ids, 50, 'identifiants uniques'); eq(r.rejected, 0, 'aucun motif rejeté');
-  for (const l of ['CP', 'CE1', 'CE2', 'CM1', 'CM2']) for (const c of ['geometrie', 'calligraphie']) eq(r.counts[`${l}/${c}`], 5, `${l} ${c}`);
+  eq(r.n, 150, 'motifs'); eq(r.ids, 150, 'identifiants uniques'); eq(r.rejected, 0, 'aucun motif rejeté');
+  for (const l of ['CP', 'CE1', 'CE2', 'CM1', 'CM2']) for (const c of ['geometrie', 'calligraphie']) eq(r.counts[`${l}/${c}`], 15, `${l} ${c}`);
   eq(r.pal, 5, 'palettes');
 });
 
@@ -50,20 +50,20 @@ await test('Filtres : niveaux, niveau inférieur, type, famille de gestes', asyn
     ce2: F.filter(lib, { levels: ['CE2'] }).length, ce2cal: F.filter(lib, { levels: ['CE2'], category: 'calligraphie' }).length,
     low: F.levelsWithLower(['CE2'], true).join(','), lowN: F.filter(lib, { levels: F.levelsWithLower(['CE2'], true), category: 'geometrie' }).length,
     gest: F.filter(lib, { gesture: 'boucles montantes' }).every(m => m.gestureFamilies.includes('boucles montantes')) };`);
-  eq(r.ce2, 10, 'CE2'); eq(r.ce2cal, 5, 'CE2 calligraphique'); eq(r.low, 'CE1,CE2', 'niveau inférieur'); eq(r.lowN, 10, 'CE1+CE2 géométrique'); assert(r.gest, 'famille de gestes');
+  eq(r.ce2, 30, 'CE2'); eq(r.ce2cal, 15, 'CE2 calligraphique'); eq(r.low, 'CE1,CE2', 'niveau inférieur'); eq(r.lowN, 30, 'CE1+CE2 géométrique'); assert(r.gest, 'famille de gestes');
 });
 
 await test('Nouvelle frise : pas de doublon avant épuisement, puis aucun choix (signalé)', async () => {
   const r = await F(`const f = { levels: ['CM1'], category: 'geometrie' }; const got = []; let i = 0;
-    while (i++ < 10) { const m = F.pickNew(lib, f, { exclude: got }); if (!m) break; got.push(m.id); }
+    while (i++ < 20) { const m = F.pickNew(lib, f, { exclude: got }); if (!m) break; got.push(m.id); }
     return { n: got.length, uniq: new Set(got).size, after: F.pickNew(lib, f, { exclude: got }) };`);
-  eq(r.n, 5, 'cinq tirages'); eq(r.uniq, 5, 'tous différents'); eq(r.after, null, 'épuisé : null');
+  eq(r.n, 15, 'quinze tirages'); eq(r.uniq, 15, 'tous différents'); eq(r.after, null, 'épuisé : null');
   await go('#/frises');
   for (const l of ['CP', 'CE1', 'CE2', 'CM1', 'CM2']) { const c = page.getByTestId(`fr-level-${l}`); if (await c.isChecked() !== (l === 'CP')) await c.click(); await page.waitForTimeout(80); }
   await page.getByTestId('fr-category').selectOption('calligraphie'); await page.waitForTimeout(150);
-  eq(await page.getByTestId('fr-card').count(), 5, 'galerie CP calligraphique');
+  eq(await page.getByTestId('fr-card').count(), 15, 'galerie CP calligraphique');
   const seen = [];
-  for (let k = 0; k < 5; k++) {
+  for (let k = 0; k < 15; k++) {
     await page.getByTestId('fr-new').click(); await page.waitForTimeout(150);
     const id = await page.getByTestId('fr-detail').getAttribute('data-id'); assert(!seen.includes(id), `doublon : ${id}`); seen.push(id);
     await page.getByTestId('fr-mark').click(); await page.waitForTimeout(200);
@@ -161,6 +161,35 @@ await test('Sans réseau : la page des frises fonctionne hors ligne', async () =
     await page.reload(); await ready(); await go('#/frises'); await page.waitForTimeout(600);
     assert(await page.getByTestId('fr-card').count() > 0, 'galerie hors ligne');
   } finally { await ctx.setOffline(false); }
+});
+
+await test('Modifier un motif (titre, consigne, niveau), le supprimer, le remettre', async () => {
+  await go('#/frises');
+  for (const l of ['CP', 'CE1', 'CE2', 'CM1', 'CM2']) { const c = page.getByTestId(`fr-level-${l}`); if (await c.isChecked() !== (l === 'CE1')) await c.click(); await page.waitForTimeout(60); }
+  await page.getByTestId('fr-category').selectOption('geometrie'); await page.waitForTimeout(150);
+  const n0 = await page.getByTestId('fr-card').count(); eq(n0, 15, 'galerie CE1 géométrique');
+  const card = page.getByTestId('fr-card').first(); const id = await card.getAttribute('data-id');
+  await card.getByTestId('fr-choose').click(); await page.waitForTimeout(200);
+  await page.getByTestId('fr-edit').click();
+  await page.getByTestId('fr-e-title').fill('Ma frise du lundi'); await page.getByTestId('fr-e-instruction').fill('Consigne à ma façon.');
+  await page.getByTestId('fr-e-level').selectOption('CE2'); await page.getByTestId('fr-e-save').click(); await page.waitForTimeout(300);
+  eq(await page.getByTestId('fr-card').count(), 14, 'passée en CE2 : sort de la galerie CE1');
+  const c = page.getByTestId('fr-level-CE2'); await c.click(); await page.waitForTimeout(200);
+  const det = page.getByTestId('fr-detail'); eq(await det.getAttribute('data-id'), id, 'toujours sélectionnée');
+  assert((await det.innerText()).includes('Ma frise du lundi') && (await det.innerText()).includes('Consigne à ma façon.'), 'textes modifiés affichés');
+  assert(await page.getByTestId('fr-edited').isVisible(), 'mention « modifié »');
+  // la bibliothèque d'origine n'est pas touchée
+  eq(await F(`return lib.motifs.find(m => m.id === '${id}').level`), 'CE1', 'fichier d’origine intact');
+  // supprimer
+  await page.getByTestId('fr-delete').click(); await page.waitForTimeout(300);
+  eq(await page.locator(`[data-testid=fr-card][data-id="${id}"]`).count(), 0, 'retirée de la galerie');
+  assert(await page.getByTestId('fr-hidden').isVisible(), 'liste des motifs supprimés');
+  await page.getByTestId('fr-restore').first().click(); await page.waitForTimeout(300);
+  eq(await page.locator(`[data-testid=fr-card][data-id="${id}"]`).count(), 1, 'remise');
+  // revenir à l'original
+  await page.locator(`[data-testid=fr-card][data-id="${id}"]`).getByTestId('fr-choose').click(); await page.waitForTimeout(200);
+  await page.getByTestId('fr-edit').click(); await page.getByTestId('fr-e-reset').click(); await page.waitForTimeout(300);
+  eq(await page.getByTestId('fr-edited').count(), 0, 'motif d’origine rétabli');
 });
 
 await test('Aucune erreur dans la console', async () => { eq(errors.length, 0, errors.join(' | ')); });

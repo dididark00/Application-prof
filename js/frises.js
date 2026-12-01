@@ -99,6 +99,25 @@ export function weekCount(lib, date) {
   return c;
 }
 
+// ───────── Motifs modifiés ou supprimés par l'enseignante (réglages : la bibliothèque d'origine n'est jamais touchée)
+export const EDITABLE = ['title', 'goal', 'instruction', 'level', 'difficulty'];
+/** Bibliothèque telle que l'enseignante l'a arrangée : motifs supprimés retirés, textes et niveaux modifiés appliqués. */
+export function view(lib) {
+  const s = st(); const hidden = new Set(s.hidden || []); const edits = s.edits || {};
+  const apply = (m) => { const e = edits[m.id]; if (!e) return m; const out = { ...m, edited: true };
+    for (const k of EDITABLE) if (e[k] !== undefined && e[k] !== '') out[k] = k === 'difficulty' ? Number(e[k]) : String(e[k]);
+    if (!LEVELS.includes(out.level)) out.level = m.level; return out; };
+  return { ...lib, motifs: lib.motifs.filter(m => !hidden.has(m.id)).map(apply), hidden: lib.motifs.filter(m => hidden.has(m.id)).map(apply), original: lib };
+}
+export async function hide(id) { const s = st(); await store.setSettings({ frises: { ...s, hidden: [...new Set([...(s.hidden || []), id])], favorites: s.favorites.filter(x => x !== id) } }); }
+export async function unhide(id) { const s = st(); await store.setSettings({ frises: { ...s, hidden: (s.hidden || []).filter(x => x !== id) } }); }
+/** patch = null : revenir au motif d'origine. */
+export async function saveEdit(id, patch) {
+  const s = st(); const edits = { ...(s.edits || {}) };
+  if (patch) edits[id] = Object.fromEntries(EDITABLE.filter(k => patch[k] !== undefined).map(k => [k, patch[k]])); else delete edits[id];
+  await store.setSettings({ frises: { ...s, edits } });
+}
+
 // ───────── Rendu
 export const svg = (lib, motif, { mode = 'couleur', repeats = 4, palette = 'pastel', amorceCount = 1, pointilles = false, unitMm = 2 } = {}) =>
   renderFrise(motif, { mode, repeats, amorceCount, pointilles, unitMm, palette: lib.palettes[palette] || lib.palettes.pastel });

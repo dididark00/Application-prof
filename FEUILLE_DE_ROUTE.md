@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (275) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 286 entrées.
+Légende : ✅ Réalisé (276) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 287 entrées.
 
 ## Étape 1 — Socle
 
@@ -314,3 +314,4 @@ Légende : ✅ Réalisé (275) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §2 Ergonomie | Ciel de jour plus vivant : petits nuages qui passent, étoiles nacrées colorées qui scintillent ; mode sombre : couleurs des rubriques bien visibles (onglets pastel francs, texte foncé), titre de la tuile « En ce moment » lisible |  |
 | ✅ | §6 Planifier | Vue annuelle par période : attraper une notion et la déposer dans une autre période (ou un autre sous-domaine, ou hors période) à la main ; souris ou appui long sur téléphone ; « Annuler » juste après | Un simple clic ouvre toujours la fiche de la notion ; la période se change aussi dans la fiche. |
 | ✅ | §2 Ergonomie | iPad / iPhone : les fichiers de synchronisation (.classeur) ne sont plus grisés quand on les choisit (pas de filtre sur les extensions que le système ne connaît pas, le contenu est vérifié à la lecture) ; réglages « Ciel derrière les pages » et « Mode sombre » remontés en haut de l’apparence |  |
+| ✅ | §5 Préparation | Atelier de frises : 100 nouveaux motifs originaux (CC0), soit 150 en tout, 15 par niveau et par type (vagues, ronds liés, boucles de plusieurs tailles, grecques, hexagones, étoiles, spirales carrées, perspectives…) ; modifier un motif (titre, objectif, consigne, niveau, difficulté) ou le supprimer de son atelier, puis le remettre | Choix gardés dans les réglages (et les sauvegardes) ; la bibliothèque d’origine n’est jamais réécrite ; le tracé et les flèches d’un motif ne changent pas. |
