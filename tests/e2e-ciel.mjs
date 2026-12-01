@@ -125,6 +125,21 @@ await test('Page qui change : petite entrée animée ; mode sombre : onglets col
   if (bg) { const [r, g, b] = bg.match(/\d+/g).map(Number); assert(r + g + b > 450, `onglet Préparer assez clair en mode sombre (${bg})`); }
 });
 
+await test('iPad : le fichier de synchronisation (.classeur) n’est pas grisé dans le sélecteur', async () => {
+  const c3 = await browser.newContext({ locale: 'fr-FR', viewport: { width: 1024, height: 1366 }, bypassCSP: true, hasTouch: true,
+    userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1' });
+  const p3 = await c3.newPage(); await p3.goto(BASE); await p3.waitForFunction(() => window.__classeurReady === true);
+  const r = await p3.evaluate(async () => { const U = await import('./js/ui.js'); return [U.pickerAccept('.classeur,application/json'), U.pickerAccept('image/*,application/pdf'), U.pickerAccept('.json,application/json')]; });
+  eq(r[0], '', 'aucun filtre pour .classeur'); eq(r[1], 'image/*,application/pdf', 'images inchangé'); eq(r[2], '.json,application/json', 'json inchangé');
+  // le réglage du ciel est en haut de l'apparence
+  await p3.evaluate(() => { location.hash = '#/reglages/general'; }); await p3.waitForTimeout(600);
+  const order = await p3.evaluate(() => { const box = document.querySelector('[data-testid="appearance"]'); const els = [...box.querySelectorAll('[data-testid="sky-mode"], [data-testid^="theme-"]')]; return els[0]?.dataset.testid; });
+  eq(order, 'sky-mode', 'le ciel est le premier réglage de l’apparence');
+  await c3.close();
+});
+const rOrdi = await page.evaluate(async () => (await import('./js/ui.js')).pickerAccept('.classeur,application/json'));
+await test('Ordinateur : le filtre .classeur est gardé', async () => eq(rOrdi, '.classeur,application/json', 'filtre gardé'));
+
 await test('Aucune erreur dans la console', async () => { eq(errors.length, 0, errors.join(' | ')); });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

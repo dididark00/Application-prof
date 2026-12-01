@@ -92,6 +92,10 @@ function appearance() {
     onchange: () => Theme.set({ name: 'perso', custom: { ...c } }) }), help);
   return h('div', { class: 'card form', 'data-testid': 'appearance' },
     h('h2', {}, 'Apparence'),
+    field('Ciel derrière les pages', h('select', { 'data-testid': 'sky-mode', onchange: (e) => store.setSettings({ sky: e.target.value }).then(() => { Theme.apply(); toast('Ciel : ' + SKY_MODES.find(x => x[0] === e.target.value)[1]); }) },
+      SKY_MODES.map(([v, l]) => h('option', { value: v, selected: skyMode() === v }, l))),
+      'Avec « Holographique · sakura » et « Nuit de Kyoto » : le jour, un ciel pastel avec des étoiles nacrées ; le soir, étoiles qui scintillent, étoiles filantes, lune et ombre de Tokyo derrière les pages. Fixe si l’appareil demande moins d’animations ; jamais imprimé.'),
+    field('Mode sombre', h('select', { 'data-testid': 'theme-mode', onchange: (e) => Theme.set({ mode: e.target.value }) }, Theme.MODES.map(([v, l]) => h('option', { value: v, selected: t.mode === v }, l))), 'Le soir, l’application passe dans la version sombre du même thème. Impressions, projection et diaporamas restent sur fond blanc.'),
     h('div', { class: 'theme-grid', role: 'radiogroup', 'aria-label': 'Couleurs' }, Theme.THEMES.map(([id, label, sw]) =>
       h('button', { type: 'button', role: 'radio', 'aria-checked': String(t.name === id), class: `theme-choice${t.name === id ? ' on' : ''}`, 'data-testid': `theme-${id}`, onclick: () => Theme.set({ name: id, custom: id === 'perso' ? c : t.custom }) },
         h('span', { class: 'theme-swatches' }, (sw || [c.fond, c.accent, c.menu]).map(col => h('span', { style: { background: col } }))), label))),
@@ -102,11 +106,7 @@ function appearance() {
       custom('fond', 'Couleur du fond')) : h('p', { class: 'muted small' }, 'Choisissez « Mes couleurs » pour composer votre propre thème.'),
     field('Menu', h('select', { 'data-testid': 'nav-style', onchange: (e) => store.setSettings({ navStyle: e.target.value }).then(() => toast(e.target.value === 'classique' ? 'Menu à gauche' : 'Onglets de couleur')) },
       [['onglets', 'Onglets de couleur à droite (nouveau)'], ['classique', 'Menu à gauche (classique)']].map(([v, l]) => h('option', { value: v, selected: (store.getSettings().navStyle === 'classique' ? 'classique' : 'onglets') === v }, l))),
-      'Les onglets de couleur rangent les rubriques comme les intercalaires d’un classeur ; les pages de la rubrique s’affichent en haut de chaque page.'),
-    field('Ciel derrière les pages', h('select', { 'data-testid': 'sky-mode', onchange: (e) => store.setSettings({ sky: e.target.value }).then(() => { Theme.apply(); toast('Ciel : ' + SKY_MODES.find(x => x[0] === e.target.value)[1]); }) },
-      SKY_MODES.map(([v, l]) => h('option', { value: v, selected: skyMode() === v }, l))),
-      'Avec « Holographique · sakura » et « Nuit de Kyoto » : le jour, un ciel pastel avec des étoiles nacrées ; le soir, étoiles qui scintillent, étoiles filantes, lune et ombre de Tokyo derrière les pages. Fixe si l’appareil demande moins d’animations ; jamais imprimé.'),
-    field('Mode sombre', h('select', { 'data-testid': 'theme-mode', onchange: (e) => Theme.set({ mode: e.target.value }) }, Theme.MODES.map(([v, l]) => h('option', { value: v, selected: t.mode === v }, l))), 'Le soir, l’application passe dans la version sombre du même thème. Impressions, projection et diaporamas restent sur fond blanc.'));
+      'Les onglets de couleur rangent les rubriques comme les intercalaires d’un classeur ; les pages de la rubrique s’affichent en haut de chaque page.'));
 }
 
 // ───────── Charte visuelle (étiquettes, affichages)

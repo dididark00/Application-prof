@@ -185,7 +185,16 @@ export function download(filename, content, mime = 'application/octet-stream') {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// iPad / iPhone : une extension inconnue du système (ex. « .classeur ») rend les fichiers grisés dans le sélecteur.
+// Dans ce cas on n'impose pas de filtre : le contenu du fichier est vérifié à la lecture.
+export const isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const KNOWN_EXT = new Set(['.json', '.csv', '.txt', '.pdf', '.xlsx', '.png', '.jpg', '.jpeg']);
+export function pickerAccept(accept) {
+  if (!accept || !isApple()) return accept;
+  return accept.split(',').map(x => x.trim()).some(x => x.startsWith('.') && !KNOWN_EXT.has(x.toLowerCase())) ? '' : accept;
+}
 export function pickFiles({ accept = '', multiple = true } = {}) {
+  accept = pickerAccept(accept);
   return new Promise((resolve) => {
     const input = h('input', { type: 'file', accept, multiple, style: { display: 'none' } });
     input.addEventListener('change', () => { resolve([...input.files]); input.remove(); });
