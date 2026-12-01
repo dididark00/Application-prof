@@ -1,4 +1,4 @@
-// Ciel de nuit animé derrière l'appli (ambiances « sakura » le soir et « nuit de Kyoto ») :
+// Ciel animé derrière l'appli (ambiances « sakura » et « nuit de Kyoto ») : le jour, ciel pastel clair ; le soir, ciel de nuit avec
 // étoiles qui scintillent, quelques étoiles filantes, lune et rayons, ombre de Tokyo à l'horizon, collines et brume.
 // Tout est dessiné sur l'appareil (un seul <canvas> derrière la page, rien n'est téléchargé).
 // Réglages › Apparence › Ciel : animé (par défaut), fixe, ou sans ciel. Fixe si l'appareil demande moins d'animations.
@@ -8,6 +8,7 @@ import * as store from './store.js';
 export const SKY_MODES = [['anime', 'Ciel animé (étoiles, étoiles filantes, lune)'], ['fixe', 'Ciel fixe (sans animation)'], ['non', 'Sans ciel']];
 export const skyMode = () => { let m = 'anime'; try { m = store.getSettings().sky || 'anime'; } catch { /* stockage pas prêt */ } return SKY_MODES.some(x => x[0] === m) ? m : 'anime'; };
 
+let DAY = false;   // ciel de jour clair (ambiance sakura en mode clair)
 let cv = null, ctx = null, W = 0, H = 0, DPR = 1, raf = 0, last = 0, t = 0, animate = false;
 let layers = [], shoots = [], nextShoot = 2, motes = [], ridges = [], moon = null, rays = null, mist = null, city = null;
 
@@ -32,7 +33,9 @@ function sprite(color) {
   g.fillStyle = r; g.fillRect(0, 0, size, size); return (SPR[color] = c);
 }
 const COLORS = ['rgba(255,255,255,1)', 'rgba(255,220,244,1)', 'rgba(230,215,255,1)'];
-const TRAIL = '255,209,239';
+const DAY_COLORS = ['rgba(255,255,255,1)', 'rgba(255,150,215,1)', 'rgba(180,150,255,1)', 'rgba(130,215,240,1)'];
+let bokeh = [];
+const trail = () => DAY ? '255,120,200' : '255,209,239';
 const moonPos = () => [W * .3, Math.max(70, H * .15)];
 
 function makeMoon() {
@@ -75,21 +78,23 @@ function makeCity() {
   const sx = W * .7, sh = H * .44, sw = sh * .06, st = new Path2D(); st.moveTo(sx - sw / 2, B); st.quadraticCurveTo(sx - sw * .2, B - sh * .5, sx - sw * .12, B - sh * .85); st.lineTo(sx - .9, B - sh); st.lineTo(sx + .9, B - sh); st.lineTo(sx + sw * .12, B - sh * .85);
   st.quadraticCurveTo(sx + sw * .2, B - sh * .5, sx + sw / 2, B); st.closePath(); sil.addPath(st);
   sil.ellipse(sx, B - sh * .55, sw * .55, sh * .022, 0, 0, 6.28); sil.ellipse(sx, B - sh * .7, sw * .38, sh * .014, 0, 0, 6.28); beacons.push([sx, B - sh]);
-  const gr = g.createLinearGradient(0, B - H * .45, 0, B); gr.addColorStop(0, 'rgba(78,50,128,.72)'); gr.addColorStop(.7, 'rgba(110,70,150,.62)'); gr.addColorStop(1, 'rgba(170,110,180,.4)');
+  const gr = g.createLinearGradient(0, B - H * .45, 0, B); if (DAY) { gr.addColorStop(0, 'rgba(176,150,225,.42)'); gr.addColorStop(.7, 'rgba(200,170,232,.36)'); gr.addColorStop(1, 'rgba(240,200,235,.25)'); }
+  else { gr.addColorStop(0, 'rgba(78,50,128,.72)'); gr.addColorStop(.7, 'rgba(110,70,150,.62)'); gr.addColorStop(1, 'rgba(170,110,180,.4)'); }
   g.fillStyle = gr; g.fill(sil);
   g.save(); g.clip(tower); g.strokeStyle = 'rgba(200,170,240,.12)'; g.lineWidth = .6;
   for (let k = 0; k < 14; k++) { const y = B - th * k / 16; g.beginPath(); g.moveTo(tx - tb, y); g.lineTo(tx + tb, y - th * .05); g.moveTo(tx + tb, y); g.lineTo(tx - tb, y - th * .05); g.stroke(); } g.restore();
-  const mg = g.createLinearGradient(0, B - H * .08, 0, B + 4); mg.addColorStop(0, 'rgba(220,150,205,0)'); mg.addColorStop(1, 'rgba(225,155,210,.5)'); g.fillStyle = mg; g.fillRect(0, B - H * .08, W, H * .08 + 6);
-  return { img: c, lights: lights.slice(0, 160), beacons };
+  const mg = g.createLinearGradient(0, B - H * .08, 0, B + 4); mg.addColorStop(0, DAY ? 'rgba(255,240,250,0)' : 'rgba(220,150,205,0)'); mg.addColorStop(1, DAY ? 'rgba(255,240,250,.6)' : 'rgba(225,155,210,.5)'); g.fillStyle = mg; g.fillRect(0, B - H * .08, W, H * .08 + 6);
+  return { img: c, lights: DAY ? [] : lights.slice(0, 160), beacons };
 }
-const newMote = (anyY) => ({ x: rnd(0, W), y: anyY ? rnd(0, H) : H + 10, vy: -rnd(6, 18), vx: rnd(-4, 4), r: rnd(.6, 2), ph: rnd(0, 6.28), sp: rnd(.8, 2.2), c: pick(['255,205,235', '255,225,190']) });
+const newMote = (anyY) => ({ x: rnd(0, W), y: anyY ? rnd(0, H) : H + 10, vy: -rnd(6, 18), vx: rnd(-4, 4), r: rnd(.6, 2), ph: rnd(0, 6.28), sp: rnd(.8, 2.2), c: DAY ? pick(['255,150,210', '170,150,255']) : pick(['255,205,235', '255,225,190']) });
 
 function build() {
   const area = (W * H) / (1440 * 900);
-  layers = [210, 66, 16].map((n, li) => Array.from({ length: Math.round(n * area) }, () => ({
-    x: Math.random() * W, y: Math.random() * H * .55, r: [rnd(.4, 1), rnd(.9, 1.7), rnd(1.6, 2.6)][li], c: pick(COLORS),
-    ph: Math.random() * 6.28, sp: rnd(.6, 2.2) * (li === 2 ? .8 : 1), sparkle: li === 2 ? Math.random() < .75 : li === 1 && Math.random() < .18, rot: Math.random() * 6.28, depth: [.15, .4, .9][li] })));
+  layers = (DAY ? [0, 40, 26] : [210, 66, 16]).map((n, li) => Array.from({ length: Math.round(n * area) }, () => ({
+    x: Math.random() * W, y: Math.random() * H * (DAY ? .65 : .55), r: [rnd(.4, 1), rnd(.9, 1.7), rnd(1.6, 2.6)][li], c: pick(DAY ? DAY_COLORS : COLORS),
+    ph: Math.random() * 6.28, sp: rnd(.6, 2.2) * (li === 2 ? .8 : 1), sparkle: li === 2 ? Math.random() < (DAY ? .9 : .75) : li === 1 && Math.random() < (DAY ? .3 : .18), rot: Math.random() * 6.28, depth: [.15, .4, .9][li] })));
   motes = Array.from({ length: Math.round(16 * Math.min(1.4, W / 1280)) }, () => newMote(true));
+  bokeh = DAY ? Array.from({ length: 14 }, () => ({ x: Math.random() * W, y: Math.random() * H * .7, r: rnd(50, 170), c: pick(['255,170,220', '205,180,255', '150,225,245', '255,200,170']), a: rnd(.12, .28), sp: rnd(.02, .07), ph: Math.random() * 6.28 })) : [];
   moon = makeMoon(); rays = makeRays(moon.R); mist = makeMist(); city = makeCity();
   ridges = [0, 1, 2].map(i => { const pts = [], base = H * (.75 + i * .075), seed = 3 + i * 13.7;
     for (let x = -90; x <= W + 90; x += 4) pts.push([x, base - (fbm(x * .0018 + seed, seed, 2) - .5) * (120 - i * 30)]); return { pts, i }; });
@@ -101,9 +106,11 @@ function sparkle(x, y, len, rot, a, lw) {
   ctx.lineWidth = lw * .55; ctx.globalAlpha = a * .4; const l2 = len * .45; ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(-l2, 0); ctx.lineTo(l2, 0); ctx.moveTo(0, -l2); ctx.lineTo(0, l2); ctx.stroke(); ctx.restore();
 }
 const RIDGE = [['rgba(170,120,210,.85)', 'rgba(110,70,160,.95)'], ['#5a3a8e', '#352062'], ['#2b1849', '#150a28']];
+const RIDGE_DAY = [['rgba(255,214,236,.75)', 'rgba(246,196,228,.85)'], ['rgba(228,204,246,.85)', 'rgba(212,186,242,.92)'], ['rgba(204,180,238,.9)', 'rgba(188,162,232,.96)']];
 function drawMist(y, speed, alpha) { const off = ((t * speed) % mist.w + mist.w) % mist.w; ctx.globalAlpha = alpha; ctx.drawImage(mist.img, -off, y, mist.w, mist.h); ctx.drawImage(mist.img, mist.w - off, y, mist.w, mist.h); ctx.globalAlpha = 1; }
 
 function draw(dt) {
+  if (DAY) return drawDay(dt);
   // fond
   const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0c0822'); bg.addColorStop(.55, '#2a1550'); bg.addColorStop(1, '#b0619e'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
   const hx = W * .57, hy = H * .8, hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, W * .6);
@@ -114,6 +121,13 @@ function draw(dt) {
   ctx.save(); ctx.translate(mx, my); ctx.rotate(t * .012); ctx.globalAlpha = .3 + .08 * Math.sin(t * .5); ctx.drawImage(rays.img, -rays.L / 2, -rays.L / 2); ctx.restore(); ctx.globalAlpha = 1;
   const mg = ctx.createRadialGradient(mx, my, R * .8, mx, my, R * 7); mg.addColorStop(0, `rgba(255,205,238,${.34 + .04 * Math.sin(t * .8)})`); mg.addColorStop(.3, 'rgba(255,190,230,.14)'); mg.addColorStop(1, 'rgba(255,190,230,0)');
   ctx.fillStyle = mg; ctx.fillRect(mx - R * 7, my - R * 7, R * 14, R * 14);
+  drawStars(dt);
+  ctx.drawImage(moon.img, mx - moon.img.width / DPR / 2, my - moon.img.height / DPR / 2, moon.img.width / DPR, moon.img.height / DPR);
+  drawLand(dt);
+}
+
+function drawStars(dt) {
+  ctx.globalCompositeOperation = DAY ? 'source-over' : 'lighter';
   // étoiles
   layers.forEach(L => L.forEach(s => {
     const tw = .5 + .5 * Math.sin(t * s.sp + s.ph), a = .25 + .75 * tw * tw, x = ((s.x - t * 6 * s.depth) % W + W) % W, r = s.r * (.75 + .5 * tw);
@@ -125,11 +139,12 @@ function draw(dt) {
   if (nextShoot <= 0) { nextShoot = rnd(5, 10); const ang = rnd(.35, .6); shoots.push({ x: rnd(W * .3, W * 1.05), y: rnd(-20, H * .25), vx: -Math.cos(ang) * rnd(700, 1000), vy: Math.sin(ang) * rnd(700, 1000), life: 0, max: rnd(.9, 1.4) }); }
   shoots = shoots.filter(s => (s.life += dt) < s.max);
   shoots.forEach(s => { const a = Math.sin(Math.PI * s.life / s.max), hx2 = s.x + s.vx * s.life, hy2 = s.y + s.vy * s.life, tx = hx2 - s.vx * .14, ty = hy2 - s.vy * .14;
-    const lg = ctx.createLinearGradient(hx2, hy2, tx, ty); lg.addColorStop(0, `rgba(255,255,255,${a})`); lg.addColorStop(.2, `rgba(${TRAIL},${a * .8})`); lg.addColorStop(1, `rgba(${TRAIL},0)`);
+    const lg = ctx.createLinearGradient(hx2, hy2, tx, ty); lg.addColorStop(0, `rgba(255,255,255,${a})`); lg.addColorStop(.2, `rgba(${trail()},${a * .8})`); lg.addColorStop(1, `rgba(${trail()},0)`);
     ctx.strokeStyle = lg; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx2, hy2); ctx.lineTo(tx, ty); ctx.stroke();
     ctx.globalAlpha = a; ctx.drawImage(sprite('rgba(255,255,255,1)'), hx2 - 13, hy2 - 13, 26, 26); ctx.globalAlpha = 1; });
   ctx.globalCompositeOperation = 'source-over';
-  ctx.drawImage(moon.img, mx - moon.img.width / DPR / 2, my - moon.img.height / DPR / 2, moon.img.width / DPR, moon.img.height / DPR);
+}
+function drawLand(dt) {
   // ville, brume, collines
   ctx.drawImage(city.img, 0, 0, W, H);
   ctx.globalCompositeOperation = 'lighter';
@@ -139,14 +154,24 @@ function draw(dt) {
   drawMist(H * .66, 7, .9);
   ridges.forEach(({ pts, i }) => {
     ctx.beginPath(); ctx.moveTo(pts[0][0], H); pts.forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(pts[pts.length - 1][0], H); ctx.closePath();
-    const g = ctx.createLinearGradient(0, H * .6, 0, H); g.addColorStop(0, RIDGE[i][0]); g.addColorStop(1, RIDGE[i][1]); ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = `rgba(255,205,240,${.28 - i * .07})`; ctx.lineWidth = 1; ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+    const g = ctx.createLinearGradient(0, H * .6, 0, H); g.addColorStop(0, (DAY ? RIDGE_DAY : RIDGE)[i][0]); g.addColorStop(1, (DAY ? RIDGE_DAY : RIDGE)[i][1]); ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = DAY ? `rgba(255,255,255,${.6 - i * .12})` : `rgba(255,205,240,${.28 - i * .07})`; ctx.lineWidth = 1; ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
     if (i === 0) drawMist(H * .72, 12, .8); if (i === 1) drawMist(H * .8, 18, .5); });
   // poussières de lumière qui montent
-  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalCompositeOperation = DAY ? 'source-over' : 'lighter';
   motes.forEach((m, k) => { m.y += m.vy * dt; m.x += (m.vx + Math.sin(t * .7 + m.ph) * 6) * dt; if (m.y < -20) motes[k] = newMote(false);
     const tw = .5 + .5 * Math.sin(t * m.sp + m.ph); ctx.globalAlpha = .15 + .45 * tw; const s = m.r * 10 * (.7 + .5 * tw); ctx.drawImage(sprite(`rgba(${m.c},1)`), m.x - s / 2, m.y - s / 2, s, s); });
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+// Ciel de jour : dégradé pastel, halos de lumière qui flottent, étoiles nacrées, ombre de Tokyo pâle, collines claires
+function drawDay(dt) {
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#ffe1f3'); bg.addColorStop(.55, '#efe3ff'); bg.addColorStop(1, '#dff6fb'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const [sx, sy] = moonPos(), sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, Math.max(W, H) * .45);
+  sg.addColorStop(0, `rgba(255,250,240,${.75 + .05 * Math.sin(t * .5)})`); sg.addColorStop(.25, 'rgba(255,235,245,.35)'); sg.addColorStop(1, 'rgba(255,235,245,0)'); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+  bokeh.forEach(b => { const x = b.x + Math.sin(t * b.sp + b.ph) * 40, y = b.y + Math.cos(t * b.sp * .8 + b.ph) * 30;
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, b.r); rg.addColorStop(0, `rgba(${b.c},${b.a})`); rg.addColorStop(1, `rgba(${b.c},0)`); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, b.r, 0, 6.28); ctx.fill(); });
+  drawStars(dt);
+  drawLand(dt);
 }
 
 function loop(now) {
@@ -173,15 +198,19 @@ function stop() {
 /** À appeler après chaque application du thème : montre, fige ou retire le ciel. */
 export function sync() {
   const root = document.documentElement, mode = skyMode();
-  const on = mode !== 'non' && ['sakura', 'kyoto'].includes(root.dataset.ambiance) && root.dataset.mode === 'sombre' && typeof HTMLCanvasElement !== 'undefined';
+  const on = mode !== 'non' && ['sakura', 'kyoto'].includes(root.dataset.ambiance) && typeof HTMLCanvasElement !== 'undefined';
+  const day = root.dataset.mode !== 'sombre';
   if (!on) { if (cv) stop(); return; }
   const reduce = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const wantAnim = mode === 'anime' && !reduce;
+  if (cv && day !== DAY) { DAY = day; resize(); }
+  DAY = day;
   if (!cv) {
     cv = document.createElement('canvas'); cv.id = 'neko-sky'; cv.setAttribute('aria-hidden', 'true'); cv.dataset.testid = 'neko-sky';
     ctx = cv.getContext('2d'); if (!ctx) { cv = null; return; }
     document.body.prepend(cv); root.dataset.sky = 'on'; resize();
   }
+  root.dataset.sky = 'on'; cv.dataset.variant = DAY ? 'jour' : 'nuit';
   cv.dataset.anim = wantAnim ? 'on' : 'off';
   if (wantAnim !== animate || (wantAnim && !raf)) { animate = wantAnim; start(); }
 }

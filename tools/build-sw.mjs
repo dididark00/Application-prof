@@ -26,7 +26,10 @@ const OCR_CACHE = 'ocr-tesseract-wasm-1';
 const ASSETS = ${JSON.stringify(['./', ...files], null, 2)};
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  // Fichier par fichier (deux essais chacun) : un seul fichier qui échoue sur un réseau faible ne bloque plus
+  // l'installation de l'appli ni sa mise à jour ; il sera mis en cache à sa première utilisation.
+  const one = (c, url) => c.add(new Request(url, { cache: 'reload' })).catch(() => c.add(new Request(url, { cache: 'reload' }))).catch(() => null);
+  e.waitUntil(caches.open(CACHE).then(async (c) => { for (let i = 0; i < ASSETS.length; i += 8) await Promise.all(ASSETS.slice(i, i + 8).map((u) => one(c, u))); }));
 });
 
 self.addEventListener('activate', (e) => {

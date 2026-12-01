@@ -2048,12 +2048,16 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 /* ───── v0.21 : ciel de nuit animé (js/sky.js) et lumières douces des ambiances ───── */
 #neko-sky { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; display: block; }
 :root[data-sky="on"] { background: #0c0822; }
+:root[data-sky="on"][data-mode="clair"] { background: #ffeef8; }
 :root[data-sky="on"][data-theme] body { background: transparent; }
 /* fonds légèrement translucides, sans backdrop-filter (qui déplacerait les menus en position fixe) */
 [data-sky="on"] .topbar { background: rgba(21, 16, 29, .78); }
 [data-sky="on"] .sidebar { background: rgba(21, 16, 29, .82); }
+[data-sky="on"][data-mode="clair"] .topbar { background: rgba(255, 252, 255, .8); }
+[data-sky="on"][data-mode="clair"] .sidebar { background: rgba(255, 252, 255, .85); }
 @media (min-width: 901px) {
   [data-sky="on"][data-nav="onglets"] .sidebar, [data-sky="on"][data-nav="onglets"] .topbar { background: transparent; }
+  [data-sky="on"][data-mode="clair"][data-nav="onglets"] .main { box-shadow: 0 30px 80px rgba(150, 90, 170, .18), inset 0 1px 0 rgba(255, 255, 255, .7); }
   [data-sky="on"][data-nav="onglets"] .main { background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: 0 30px 80px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .12); }
 }
 @keyframes neko-sheen { 0%, 75% { background-position: 130% 0; } 100% { background-position: -30% 0; } }

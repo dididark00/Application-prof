@@ -1,7 +1,7 @@
 // Fichier généré par tools/build-sw.mjs — ne pas modifier à la main.
 // Met en cache l'application pour un fonctionnement hors connexion.
 // Les données ne passent jamais par ce fichier : elles restent dans IndexedDB.
-const CACHE = 'classeur-b32a03541860';
+const CACHE = 'classeur-f884db20c65f';
 const OCR_CACHE = 'ocr-tesseract-wasm-1';
 const ASSETS = [
   "./",
@@ -226,7 +226,10 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  // Fichier par fichier (deux essais chacun) : un seul fichier qui échoue sur un réseau faible ne bloque plus
+  // l'installation de l'appli ni sa mise à jour ; il sera mis en cache à sa première utilisation.
+  const one = (c, url) => c.add(new Request(url, { cache: 'reload' })).catch(() => c.add(new Request(url, { cache: 'reload' }))).catch(() => null);
+  e.waitUntil(caches.open(CACHE).then(async (c) => { for (let i = 0; i < ASSETS.length; i += 8) await Promise.all(ASSETS.slice(i, i + 8).map((u) => one(c, u))); }));
 });
 
 self.addEventListener('activate', (e) => {

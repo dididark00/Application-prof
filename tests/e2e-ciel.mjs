@@ -53,11 +53,13 @@ await test('Réglage du ciel : fixe, puis sans ciel, puis de nouveau animé (mé
   s = await sky(); eq(s.on, true, 'revenu'); eq(s.anim, 'on', 'animé');
 });
 
-await test('Jour et autres thèmes : pas de ciel ; sakura le soir : ciel', async () => {
+await test('Sakura : ciel clair le jour, ciel de nuit le soir ; autres thèmes : pas de ciel', async () => {
+  const variant = () => page.evaluate(() => document.getElementById('neko-sky')?.dataset.variant || null);
   await page.getByTestId('theme-sakura').dispatchEvent('click'); await page.getByTestId('theme-mode').selectOption('clair'); await page.waitForTimeout(300);
-  eq((await sky()).on, false, 'sakura le jour');
+  eq((await sky()).on, true, 'sakura le jour'); eq(await variant(), 'jour', 'ciel clair');
+  await go('#/'); await page.waitForTimeout(600); await page.screenshot({ path: `${OUT}ciel-jour.png` }); await go('#/reglages/general');
   await page.getByTestId('theme-mode').selectOption('sombre'); await page.waitForTimeout(300);
-  eq((await sky()).on, true, 'sakura le soir');
+  eq((await sky()).on, true, 'sakura le soir'); eq(await variant(), 'nuit', 'ciel de nuit');
   await page.getByTestId('theme-lavande').dispatchEvent('click'); await page.waitForTimeout(300);
   eq((await sky()).on, false, 'Lavande');
   await page.getByTestId('theme-kanagawa').dispatchEvent('click'); await page.waitForTimeout(300);
