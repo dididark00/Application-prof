@@ -64,7 +64,7 @@ export async function newSession(cls, { sequenceId = null, subject = '' } = {}) 
   const s = await store.create('session', {
     classId: cls.id, sequenceId, title: '', subject: subject || seq?.subject || '', subdomain: seq?.subdomain || '', levels: seq?.levels || [],
     order: sequenceId ? (P.sessionsOfSequence(sequenceId).at(-1)?.order ?? 0) + 1 : 0, mode: 'quotidien', teacherMode: 'dirigé',
-    phases: P.defaultPhases(), competencyIds: [], fileIds: [], manualRefs: [], copies: [], variants: [], checklist: {},
+    phases: P.phasesFor(subject || seq?.subject || ''), competencyIds: [], fileIds: [], manualRefs: [], copies: [], variants: [], checklist: {},
   }, seq ? `Nouvelle séance dans ${seq.title}` : 'Nouvelle fiche de séance');
   location.hash = `#/seance/${s.id}`;
   return s;
@@ -90,7 +90,12 @@ function detail(id) {
       h('div', { class: 'field' }, h('label', {}, 'Séance n°'), h('p', { class: 'static' }, n ? String(n) : '—')),
       bound({ label: 'Titre de la séance', type: 'text', value: s.title, testid: 'f-title', onSave: (v) => save({ title: v }, 'Titre') })),
     h('div', { class: 'grid-3' },
-      bound({ label: 'Discipline / domaine', type: 'select', value: s.subject || '', options: ['', ...model.subjects()], testid: 'f-subject', onSave: (v) => save({ subject: v }, 'Discipline') }),
+      bound({ label: 'Discipline / domaine', type: 'select', value: s.subject || '', options: ['', ...model.subjects()], testid: 'f-subject', onSave: async (v) => {
+        await save({ subject: v }, 'Discipline', false);
+        // fiche encore vide : on prend le déroulé de la discipline (rien n'est écrit dans les phases, donc rien n'est perdu)
+        const cur = store.get(s.id), d = P.derouleOf(v);
+        if (d && (cur.phases || []).every(P.phaseIsEmpty)) { await store.update(s.id, { phases: P.phasesFor(v) }, `Déroulé ${v}`); toast(`Phases du déroulé « ${v} »`); }
+      } }),
       bound({ label: 'Sous-domaine', type: 'text', value: s.subdomain, suggestions: model.subjectDomains(s.subject), testid: 'f-subdomain', onSave: (v) => save({ subdomain: v }, 'Sous-domaine') }),
       bound({ label: 'Durée prévue (min)', type: 'number', value: s.duration, placeholder: String(P.sessionDuration({ phases: s.phases }) || ''), hint: 'Vide : somme des phases', onSave: (v) => save({ duration: v }, 'Durée') })),
     h('div', { class: 'grid-3' },
@@ -122,6 +127,7 @@ function detail(id) {
   const phases = h('section', { class: 'card', id: 'etape-phases' },
     h('div', { class: 'card-head' }, h('h2', {}, `Déroulement — ${model.durationLabel(P.sessionDuration({ phases: s.phases })) || 'durées à compléter'}`),
       visit ? null : h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: ui.showAll, onchange: (e) => { ui.showAll = e.target.checked; rerender(); } }), 'Toutes les rubriques')),
+    derouleBar(s),
     phaseBar(s),
     (s.phases || []).map((ph, i) => phaseCard(s, ph, i, full)),
     h('div', { class: 'row' }, h('span', { class: 'muted' }, 'Ajouter une phase :'), Object.entries(P.PHASE_KINDS).map(([k, d]) =>
@@ -230,6 +236,22 @@ function adaptationsBlock(s, cls) {
           onclick: () => save(store.get(s.id).adaptations.map(x => x.id === a.id ? { ...x, support: [x.support, ai.label].filter(Boolean).join(' ; ') } : x), 'Aide reprise dans l’adaptation', false) }, `${ai.label}${ai.effects?.at(-1) ? ' (' + ai.effects.at(-1).effect + ')' : ''}`))) : null,
         h('div', { class: 'fields' }, F.map(([k, l]) => bound({ label: l, value: a[k], compact: true, onSave: upd(k) }))));
     }) : h('p', { class: 'muted small' }, 'Aucune adaptation.'));
+}
+
+// Déroulé de la discipline : l'appliquer à cette fiche, ou enregistrer les phases de cette fiche comme déroulé de la discipline.
+function derouleBar(s) {
+  if (!s.subject) return null;
+  const d = P.derouleOf(s.subject);
+  const same = d && d.steps.length === (s.phases || []).length && d.steps.every((x, i) => x.title === (s.phases[i].title || '') && x.kind === s.phases[i].kind);
+  return h('div', { class: 'row wrap deroule-bar', 'data-testid': 'deroule-bar' },
+    h('span', { class: 'small muted' }, d ? `Déroulé ${s.subject}${d.own ? '' : ' (proposé)'} : ${d.steps.map(x => x.title || P.PHASE_KINDS[x.kind]?.label).join(' → ')}` : `Pas encore de déroulé pour ${s.subject}.`),
+    d && !same ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'deroule-apply', onclick: async () => {
+      await store.update(s.id, { phases: P.applyDeroule(store.get(s.id).phases || [], d.steps) }, `Déroulé ${s.subject} appliqué`);
+      toast(`Phases renommées selon le déroulé ${s.subject} (rien n’est effacé)`, { action: 'Annuler', onAction: () => store.undo() });
+    } }, `Appliquer le déroulé ${s.subject}`) : null,
+    h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'deroule-save', title: `Enregistrer ces phases comme déroulé ${s.subject} : les prochaines fiches de cette discipline commenceront avec ces phases`, onclick: async () => {
+      await P.saveDeroule(s.subject, store.get(s.id).phases || []); toast(`Déroulé ${s.subject} enregistré pour les prochaines fiches`);
+    } }, 'Enregistrer comme déroulé'));
 }
 
 function phaseCard(s, ph, i, full) {

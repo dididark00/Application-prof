@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (276) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 287 entrées.
+Légende : ✅ Réalisé (277) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 288 entrées.
 
 ## Étape 1 — Socle
 
@@ -315,3 +315,4 @@ Légende : ✅ Réalisé (276) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §6 Planifier | Vue annuelle par période : attraper une notion et la déposer dans une autre période (ou un autre sous-domaine, ou hors période) à la main ; souris ou appui long sur téléphone ; « Annuler » juste après | Un simple clic ouvre toujours la fiche de la notion ; la période se change aussi dans la fiche. |
 | ✅ | §2 Ergonomie | iPad / iPhone : les fichiers de synchronisation (.classeur) ne sont plus grisés quand on les choisit (pas de filtre sur les extensions que le système ne connaît pas, le contenu est vérifié à la lecture) ; réglages « Ciel derrière les pages » et « Mode sombre » remontés en haut de l’apparence |  |
 | ✅ | §5 Préparation | Atelier de frises : 100 nouveaux motifs originaux (CC0), soit 150 en tout, 15 par niveau et par type (vagues, ronds liés, boucles de plusieurs tailles, grecques, hexagones, étoiles, spirales carrées, perspectives…) ; modifier un motif (titre, objectif, consigne, niveau, difficulté) ou le supprimer de son atelier, puis le remettre | Choix gardés dans les réglages (et les sauvegardes) ; la bibliothèque d’origine n’est jamais réécrite ; le tracé et les flèches d’un motif ne changent pas. |
+| ✅ | §5 Préparation | Déroulés des fiches par discipline : les phases d’une fiche prennent les noms de sa discipline (arts plastiques : installation, motivation et incitation, pratique, verbalisation, lien aux œuvres ; sciences : situation de départ, hypothèses, investigation, mise en commun, application) sans changer le modèle de fiche ; « Appliquer le déroulé » sur une fiche existante (rien n’est effacé) ; enregistrer ses propres phases comme déroulé d’une discipline | Réglages › Général › Déroulés des fiches par discipline. Les autres disciplines gardent les phases habituelles. |

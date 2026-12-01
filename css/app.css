@@ -2120,3 +2120,4 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 /* mode sombre : titre de la tuile « En ce moment » lisible sur son fond pastel */
 :root[data-mode="sombre"][data-ambiance] .hero-now .hero-title, :root[data-mode="sombre"][data-ambiance] .card.hero-now > h2.hero-title { background: linear-gradient(90deg, #8a1c5f, #5b2a9e); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 :root[data-mode="sombre"] .hero-now .hero-title a { -webkit-text-fill-color: transparent; }
+.deroule-bar { gap: 6px; align-items: center; margin: 4px 0 8px; } .deroule-bar .btn { white-space: normal; max-width: 100%; }

@@ -31,6 +31,43 @@ export function defaultPhases() {
     .map(([kind, duration]) => ({ id: store.uid(), kind, title: '', duration }));
 }
 
+// ───────── Déroulés par discipline : noms, ordre et durées des phases propres à une discipline.
+// Le modèle de fiche (rubriques, mise en page, impression) ne change pas ; seules les phases sont nommées autrement.
+// Déroulés proposés (modifiables : l'enseignante enregistre le sien depuis une fiche) :
+export const DEROULES_PROPOSES = [
+  { match: /arts plastiques/i, steps: [['libre', 'Installation (espace, ambiance, matériaux à toucher)', null], ['rappel', 'Motivation et incitation (consignes, matériel)', 15],
+    ['recherche', 'Pratique', 40], ['institution', 'Verbalisation', 10], ['libre', 'Lien aux œuvres (2 ou 3 œuvres)', 10]] },
+  { match: /scien|questionner le monde|technolog/i, steps: [['rappel', 'Situation de départ', 10], ['recherche', 'Mise en hypothèses', 10], ['recherche', 'Investigation', 25],
+    ['institution', 'Mise en commun et institutionnalisation', 10], ['entrainement', 'Application dans de nouveaux contextes', 10]] },
+];
+/** Déroulé d'une discipline : le sien s'il a été enregistré, sinon celui proposé, sinon null. */
+export function derouleOf(subject) {
+  if (!subject) return null;
+  const own = store.getSettings().deroules?.[subject];
+  if (Array.isArray(own) && own.length) return { own: true, steps: own.map(x => ({ kind: PHASE_KINDS[x.kind] ? x.kind : 'libre', title: x.title || '', duration: x.duration ?? null })) };
+  const p = DEROULES_PROPOSES.find(d => d.match.test(subject));
+  return p ? { own: false, steps: p.steps.map(([kind, title, duration]) => ({ kind, title, duration })) } : null;
+}
+export const proposedDeroule = (subject) => DEROULES_PROPOSES.find(d => d.match.test(subject || '')) || null;
+/** Phases d'une nouvelle fiche dans cette discipline. */
+export function phasesFor(subject) {
+  const d = derouleOf(subject);
+  return d ? d.steps.map(x => ({ id: store.uid(), kind: x.kind, title: x.title, duration: x.duration })) : defaultPhases();
+}
+/** Renomme les phases d'une fiche selon un déroulé, sans rien perdre : le contenu écrit reste dans chaque phase,
+ *  les durées déjà saisies sont gardées, les phases en trop restent à la fin. */
+export function applyDeroule(phases = [], steps = []) {
+  const out = steps.map((st, i) => phases[i] ? { ...phases[i], kind: st.kind, title: st.title, duration: phases[i].duration ?? st.duration ?? null } : { id: store.uid(), kind: st.kind, title: st.title, duration: st.duration ?? null });
+  return [...out, ...phases.slice(steps.length)];
+}
+export const phaseIsEmpty = (ph) => Object.entries(ph).every(([k, v]) => ['id', 'kind', 'title', 'duration'].includes(k) || v == null || v === '' || (Array.isArray(v) && !v.length));
+/** Enregistre (ou oublie, steps = null) le déroulé d'une discipline. */
+export async function saveDeroule(subject, phases) {
+  const all = { ...(store.getSettings().deroules || {}) };
+  if (phases) all[subject] = phases.map(ph => ({ kind: ph.kind, title: ph.title || PHASE_KINDS[ph.kind]?.label || '', duration: ph.duration ?? null })); else delete all[subject];
+  await store.setSettings({ deroules: all });
+}
+
 // ───────── Rubriques de la fiche de séance (hors phases)
 export const SESSION_SECTIONS = [
   { title: 'Objectifs et compétences', fields: [

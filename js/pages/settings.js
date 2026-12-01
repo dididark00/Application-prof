@@ -78,10 +78,22 @@ function general() {
       h('span', { class: 'muted small' }, 'Ajoute ce qui manque (Histoire-géographie, Sciences et technologie, domaines complémentaires…) sans rien retirer.')),
     field('Disciplines et domaines', h('textarea', { name: 'subjects', rows: 12, 'data-testid': 'subjects' }, model.subjectsText()), 'Utilisées dans l’emploi du temps, les programmations, les fiches et les fichiers. Renommer une discipline ne modifie pas les fiches existantes.'),
     h('div', { class: 'row' }, h('button', { class: 'btn btn-primary', type: 'submit' }, 'Enregistrer')));
-  return h('div', { class: 'stack' }, appearance(), form,
+  return h('div', { class: 'stack' }, appearance(), form, deroulesCard(),
     h('div', { class: 'card' }, h('h2', {}, 'À propos'),
       h('p', {}, `Version ${backup.APP_VERSION} — étapes 1 à 5 réalisées. Les données sont enregistrées dans ce navigateur, sur cet appareil.`),
       h('p', { class: 'muted' }, 'Service, binôme et niveaux se règlent dans l’onglet Classes. Calendrier et périodes dans Années et périodes.')));
+}
+
+// Déroulés par discipline : phases nommées autrement selon la discipline (le modèle de fiche ne change pas)
+function deroulesCard() {
+  const box = h('section', { class: 'card', 'data-testid': 'deroules' });
+  const draw = () => box.replaceChildren(h('h2', {}, 'Déroulés des fiches par discipline'),
+    h('p', { class: 'small muted' }, 'Les phases d’une nouvelle fiche prennent les noms du déroulé de sa discipline. Pour changer un déroulé : préparez les phases sur une fiche, puis « Enregistrer comme déroulé ». Le modèle de fiche reste le même pour toutes les disciplines.'),
+    h('ul', { class: 'plain stack-sm' }, model.subjects().map(sub => { const d = P.derouleOf(sub); if (!d) return null;
+      return h('li', { 'data-testid': 'deroule-row' }, h('strong', {}, sub), d.own ? ' (le vôtre) : ' : ' (proposé) : ', d.steps.map(x => x.title || P.PHASE_KINDS[x.kind]?.label).join(' → '), ' ',
+        d.own ? h('button', { class: 'btn btn-link small', type: 'button', 'data-testid': 'deroule-forget', onclick: async () => { await P.saveDeroule(sub, null); toast(P.proposedDeroule(sub) ? `${sub} : déroulé proposé rétabli` : `${sub} : phases habituelles`); draw(); } }, P.proposedDeroule(sub) ? 'Revenir au déroulé proposé' : 'Oublier') : null); })),
+    h('p', { class: 'small muted' }, 'Les autres disciplines gardent les phases habituelles (mise en route, recherche, mise en commun, entraînement, bilan).'));
+  draw(); return box;
 }
 
 function appearance() {
