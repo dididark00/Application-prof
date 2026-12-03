@@ -2121,3 +2121,16 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 :root[data-mode="sombre"][data-ambiance] .hero-now .hero-title, :root[data-mode="sombre"][data-ambiance] .card.hero-now > h2.hero-title { background: linear-gradient(90deg, #8a1c5f, #5b2a9e); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 :root[data-mode="sombre"] .hero-now .hero-title a { -webkit-text-fill-color: transparent; }
 .deroule-bar { gap: 6px; align-items: center; margin: 4px 0 8px; } .deroule-bar .btn { white-space: normal; max-width: 100%; }
+
+/* ───── v0.25 : fiche de préparation « langues vivantes » ───── */
+.fiche-lve .lve-block { margin: 0 0 3mm; break-inside: avoid; page-break-inside: avoid; }
+.fiche-lve .lve-label { font-weight: 700; margin: 2mm 0 1mm; }
+.fiche-lve .lve-box { border: 1px solid #555; border-radius: 2px; min-height: 14mm; padding: 2mm 3mm; }
+.fiche-lve .lve-hint { color: #666; font-style: italic; }
+.fiche-lve .lve-ling td { height: 16mm; vertical-align: top; }
+.fiche-lve .lve-deroule td { height: 13mm; vertical-align: top; }
+.fiche-lve .lve-dur { font-size: .9em; color: #555; margin-top: 1mm; }
+.fiche-lve .lve-qual td { height: 30mm; vertical-align: top; }
+.fiche-lve .lve-meth td { height: 28mm; vertical-align: top; }
+.fiche-lve .lve-p2 { break-before: page; page-break-before: always; }
+.fs-model { margin: 4px 0 8px; } .fs-model .field { min-width: 240px; }

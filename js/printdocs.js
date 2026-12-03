@@ -57,8 +57,51 @@ const blocks = (pairs, { blank = false, skipEmpty = false, compact = false } = {
   return h('div', { class: 'fb-list' }, shown.map(([k, v]) => h('div', { class: `fb-item${blank ? ' fb-blank' : ''}` }, h('div', { class: 'fb-label' }, k), h('div', { class: 'fb-val pre' }, blank ? '' : (v ?? '')))));
 };
 
+// ───────── Fiche « langues vivantes » (d'après la fiche de préparation d'anglais de l'enseignante)
+// Page 1 : thème, cycle et niveau, objectifs culturels / pragmatiques / linguistiques, prérequis, supports, déroulement en 4 colonnes.
+// Page 2 (au choix) : analyse — qualités de l'enseignante, méthodes et résultats, autre commentaire.
+function printSessionLve(s, cls, { blank = false, analyse = true } = {}) {
+  const v = (k) => (blank ? '' : (s[k] ?? ''));
+  const box = (label, k, { hint = '' } = {}) => h('div', { class: 'lve-block' }, h('div', { class: 'lve-label' }, label),
+    h('div', { class: 'lve-box pre' }, hint ? h('span', { class: 'lve-hint' }, hint) : null, v(k)));
+  const lvs = s.levels?.length ? s.levels : cls.levels;
+  const files = blank ? '' : (s.fileIds || []).map(f => store.get(f)?.name).filter(Boolean).join(', ');
+  const supports = blank ? '' : lines(s.avant, pre('À projeter', s.projeter), pre('À imprimer', s.imprimer), pre('À distribuer', s.distribuer), files, manualRefsText(s.manualRefs));
+  const phases = blank ? Array.from({ length: 6 }, () => ({})) : (s.phases || []);
+  const page1 = [
+    h('header', { class: 'print-head print-head-center' }, h('h1', {}, 'Fiche de préparation — langues vivantes'), blank ? null : h('p', { class: 'print-sub' }, P.sessionTitle(s))),
+    h('table', { class: 'print-table kv4' }, h('tbody', {}, h('tr', {}, h('th', {}, 'Thème'), h('td', {}, v('theme')), h('th', {}, 'Cycle et niveau'),
+      h('td', {}, blank ? '' : [model.cycles(lvs).map(c => `cycle ${c}`).join(', '), lvs.join(', ')].filter(Boolean).join(' · '))))),
+    h2('Objectifs'),
+    box('Culturels', 'objCulturels'),
+    box('Pragmatiques (tâche finale)', 'tacheFinale', { hint: blank || !String(s.tacheFinale || '').trim().toLowerCase().startsWith('l’élève') ? 'L’élève sera capable de… ' : '' }),
+    h('div', { class: 'lve-label' }, 'Linguistiques'),
+    h('table', { class: 'print-table lve-ling' }, h('thead', {}, h('tr', {}, ['Lexicaux', 'Grammaticaux / syntaxe', 'Phonologiques'].map(t => h('th', { style: { width: '33%' } }, t)))),
+      h('tbody', {}, h('tr', {}, ['lingLexicaux', 'lingGrammaticaux', 'lingPhonologiques'].map(k => h('td', { class: 'pre' }, v(k)))))),
+    box('Prérequis', 'prerequis'),
+    h('div', { class: 'lve-block' }, h('div', { class: 'lve-label' }, 'Supports / matériels utilisés'), h('div', { class: 'lve-box pre' }, supports)),
+    h2(blank ? 'Déroulement' : `Déroulement${P.sessionDuration(s) ? ' — ' + model.durationLabel(P.sessionDuration(s)) : ''}`),
+    h('table', { class: 'print-table deroule lve-deroule' },
+      h('thead', {}, h('tr', {}, [['Phases', 22], ['Ce que dit la PE', 28], ['Ce que font les élèves', 26], ['Capacités mises en œuvre — compétences langagières', 24]].map(([t, w]) => h('th', { style: { width: `${w}%` } }, t)))),
+      h('tbody', {}, phases.map(ph => h('tr', {},
+        h('td', {}, blank ? '' : [h('strong', {}, ph.title || P.PHASE_KINDS[ph.kind]?.label || 'Phase'), ph.duration ? h('div', { class: 'lve-dur' }, `${ph.duration} min${ph.modalite ? ' · ' + ph.modalite : ''}`) : null]),
+        h('td', { class: 'pre' }, blank ? '' : (ph.enseignant || ph.consigne || '')), h('td', { class: 'pre' }, blank ? '' : (ph.eleves || '')), h('td', { class: 'pre' }, blank ? '' : (ph.capacites || '')))))),
+  ];
+  const page2 = analyse ? h('div', { class: 'lve-p2' },
+    h2('Qualités de l’enseignante'),
+    h('table', { class: 'print-table lve-qual' }, h('tbody', {}, P.LVE_ANALYSE.qualites.map(f => h('tr', {}, h('th', { style: { width: '26%' } }, f.label),
+      h('td', { class: 'pre' }, blank || !s[f.key] ? (f.placeholder ? h('span', { class: 'lve-hint' }, f.placeholder.split(' ? ').map(q => `– ${q.replace(/\?$/, '')} ?`).join('\n')) : '') : s[f.key]))))),
+    h2('Méthodes et résultats'),
+    h('table', { class: 'print-table lve-meth' }, h('tbody', {}, [P.LVE_ANALYSE.methodes.slice(0, 4), [...P.LVE_ANALYSE.methodes.slice(4), null]].map(row => h('tr', {}, row.map(f =>
+      h('td', { style: { width: '25%' } }, f ? [h('div', { class: 'lve-label' }, f.label), h('div', { class: 'pre' }, blank ? '' : (s[f.key] || ''))] : '')))))),
+    h('div', { class: 'lve-label' }, 'Autre commentaire'),
+    blank || !s.anaCommentaire ? h('div', { class: 'print-lines' }, Array.from({ length: 6 }, () => h('p', {}, ' '))) : h('div', { class: 'lve-box pre' }, s.anaCommentaire)) : null;
+  return h('div', { class: 'print-doc fiche fiche-lve' }, page1, page2, docFoot(cls, 'Fiches de préparation'));
+}
+
 export function printSession(id, { blank = false, show = null, layout = 'tableau' } = {}) {
   const s = store.get(id); const cls = store.get(s.classId);
+  if (P.modelOf(s) === 'lve') return printSessionLve(s, cls, { blank, analyse: !show || (show instanceof Set ? show.has('analyse') : show.includes('analyse')) });
   const seq = s.sequenceId ? store.get(s.sequenceId) : null;
   const full = blank || s.mode === 'visite';
   const on = (k) => !show || (show instanceof Set ? show.has(k) : show.includes(k));

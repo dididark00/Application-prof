@@ -72,6 +72,34 @@ await test('Enregistrer son propre déroulé, puis revenir au déroulé proposé
   assert(secs > 0, 'rubriques de fiche intactes');
 });
 
+await test('Langues vivantes : modèle de fiche d’anglais choisi d’après la discipline, modifiable', async () => {
+  const id = await newFiche('Langues vivantes'); await page.waitForTimeout(400);
+  eq(await page.getByTestId('f-model').inputValue(), 'lve', 'modèle langues vivantes');
+  assert(await page.getByTestId('lve-objectifs').isVisible(), 'objectifs culturels, pragmatiques, linguistiques');
+  assert(await page.getByTestId('lve-analyse').isVisible(), 'analyse de la séance');
+  eq((await titles(id))[0], 'Rituels (greetings, date, weather)', 'déroulé d’anglais');
+  await page.getByTestId('f-theme').fill('Animals'); await page.getByTestId('f-theme').blur(); await page.getByTestId('f-tacheFinale').fill('présenter son animal'); await page.getByTestId('f-tacheFinale').blur();
+  await page.getByTestId('ph-enseignant').first().fill('Hello everybody!'); await page.getByTestId('ph-enseignant').first().blur();
+  await page.getByTestId('ph-capacites').first().fill('Prendre part à une conversation'); await page.getByTestId('ph-capacites').first().blur(); await page.waitForTimeout(300);
+  const doc = await page.evaluate(async (sid) => { const D = await import('./js/printdocs.js'); const a = D.printSession(sid, { show: new Set(['analyse']) }); const b = D.printSession(sid, { show: new Set() }); const c = D.printSession(sid, { blank: true });
+    return { a: a.textContent, cls: a.className, p2: !!a.querySelector('.lve-p2'), nop2: !b.querySelector('.lve-p2'), blankRows: c.querySelectorAll('.lve-deroule tbody tr').length, blankTxt: c.textContent.includes('Hello') }; }, id);
+  assert(doc.cls.includes('fiche-lve'), 'impression au modèle d’anglais');
+  for (const t of ['Thème', 'Animals', 'Culturels', 'Pragmatiques', 'Lexicaux', 'Grammaticaux', 'Phonologiques', 'Prérequis', 'Supports', 'Ce que dit la PE', 'Ce que font les élèves', 'Capacités mises en œuvre', 'Hello everybody!', 'Qualités de l’enseignante', 'Immersion', 'Approche actionnelle', 'Prolongement', 'Autre commentaire'])
+    assert(doc.a.includes(t), `imprimé : ${t}`);
+  assert(doc.p2 && doc.nop2, 'page 2 au choix'); eq(doc.blankRows, 6, 'version vierge : 6 lignes'); eq(doc.blankTxt, false, 'version vierge sans contenu');
+  await page.getByTestId('print-session').click(); await page.waitForTimeout(200);
+  assert(await page.getByTestId('part-analyse').isVisible(), 'fenêtre d’impression : page d’analyse au choix'); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  // on garde la possibilité de choisir la fiche classique
+  await page.getByTestId('f-model').selectOption('classique'); await page.waitForTimeout(400);
+  eq(await page.getByTestId('lve-objectifs').count(), 0, 'fiche classique');
+  eq(await page.evaluate(async (sid) => { const D = await import('./js/printdocs.js'); return D.printSession(sid).className.includes('fiche-lve'); }, id), false, 'impression classique');
+  eq(await page.evaluate(async (sid) => (await import('./js/store.js')).get(sid).theme, id), 'Animals', 'rien n’est perdu en changeant de modèle');
+});
+
+await test('Mathématiques : toujours le modèle classique', async () => {
+  await newFiche('Mathématiques'); await page.waitForTimeout(300); eq(await page.getByTestId('f-model').inputValue(), 'classique', 'classique');
+});
+
 await test('Aucune erreur dans la console', async () => eq(errors.length, 0, errors.join(' | ')));
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);
 await browser.close();

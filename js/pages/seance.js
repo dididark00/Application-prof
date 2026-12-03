@@ -82,6 +82,7 @@ function detail(id) {
   const n = P.sessionNumber(s);
   const multi = (cls.levels || []).length > 1;
   const save = (patch, label, quiet = true) => store.update(s.id, patch, label, { quiet });
+  const lve = P.modelOf(s) === 'lve';
 
   const ident = h('section', { class: 'card', id: 'etape-ident' }, h('h2', {}, 'Identification'),
     h('div', { class: 'grid-3' },
@@ -98,6 +99,10 @@ function detail(id) {
       } }),
       bound({ label: 'Sous-domaine', type: 'text', value: s.subdomain, suggestions: model.subjectDomains(s.subject), testid: 'f-subdomain', onSave: (v) => save({ subdomain: v }, 'Sous-domaine') }),
       bound({ label: 'Durée prévue (min)', type: 'number', value: s.duration, placeholder: String(P.sessionDuration({ phases: s.phases }) || ''), hint: 'Vide : somme des phases', onSave: (v) => save({ duration: v }, 'Durée') })),
+    h('div', { class: 'row wrap fs-model', 'data-testid': 'fiche-model' },
+      bound({ label: 'Modèle de fiche', type: 'select', value: lve ? 'lve' : 'classique', options: P.FICHE_MODELS, testid: 'f-model',
+        hint: s.ficheModel ? 'choisi pour cette fiche' : `choisi d’après la discipline${s.subject ? ` (${s.subject})` : ''} : vous pouvez le changer`,
+        onSave: (v) => save({ ficheModel: v }, 'Modèle de fiche', false) })),
     h('div', { class: 'grid-3' },
       bound({ label: 'Place dans la journée', type: 'text', value: s.place, placeholder: 'ex. début de journée, lundi matin', testid: 'f-place', onSave: (v) => save({ place: v }, 'Place') }),
       bound({ label: 'Organisation', type: 'text', value: s.organisation, placeholder: 'collectif / individuel / binômes / groupes', onSave: (v) => save({ organisation: v }, 'Organisation') }),
@@ -108,8 +113,16 @@ function detail(id) {
       occ.length ? h('ul', { class: 'plain', 'data-testid': 'session-dates' }, occ.map(o => h('li', {}, h('a', { href: `#/cahier?d=${o.date}` }, `${model.frDate(o.date, { weekday: 'short', day: 'numeric', month: 'short' })} ${o.start || ''}`), ' ', badge(o.status, PL.OCC_STATUS[o.status]))))
         : h('p', { class: 'muted small' }, 'Pas encore programmée.')));
 
-  const objectifs = h('section', { class: 'card', id: 'etape-objectifs' }, h('h2', {}, 'Objectifs et compétences'), sectionFields(s.id, P.SESSION_SECTIONS[0].fields), competencyBlock(s.id, { levels: s.levels?.length ? s.levels : cls.levels }));
-  const materiel = h('section', { class: 'card', id: 'etape-materiel' }, h('h2', {}, 'Préparation matérielle'), sectionFields(s.id, P.SESSION_SECTIONS[1].fields), copiesBlock(s, cls), filesBlock(s.id, { title: 'Supports liés (à projeter, à imprimer, ressources)', roles: true }), manualRefsBlock(s.id));
+  const lvs = s.levels?.length ? s.levels : cls.levels;
+  const objectifs = lve
+    ? h('section', { class: 'card', id: 'etape-objectifs', 'data-testid': 'lve-objectifs' }, h('h2', {}, 'Objectifs — langues vivantes'),
+      h('p', { class: 'small muted' }, `Cycle et niveau : ${[model.cycles(lvs).map(c => `cycle ${c}`).join(', '), lvs.join(', ')].filter(Boolean).join(' · ') || '—'}`),
+      sectionFields(s.id, P.LVE_OBJECTIFS),
+      h('h3', { class: 'h3' }, 'Objectifs linguistiques'), h('div', { class: 'grid-3' }, P.LVE_LINGUISTIQUES.map(f => sectionFields(s.id, [f]))),
+      sectionFields(s.id, [P.SESSION_SECTIONS[0].fields.find(f => f.key === 'prerequis')]),
+      competencyBlock(s.id, { levels: lvs }))
+    : h('section', { class: 'card', id: 'etape-objectifs' }, h('h2', {}, 'Objectifs et compétences'), sectionFields(s.id, P.SESSION_SECTIONS[0].fields), competencyBlock(s.id, { levels: lvs }));
+  const materiel = h('section', { class: 'card', id: 'etape-materiel' }, h('h2', {}, lve ? 'Supports et matériel utilisés' : 'Préparation matérielle'), sectionFields(s.id, P.SESSION_SECTIONS[1].fields), copiesBlock(s, cls), filesBlock(s.id, { title: 'Supports liés (à projeter, à imprimer, ressources)', roles: true }), manualRefsBlock(s.id));
 
   const variants = multi ? h('section', { class: 'card', id: 'etape-niveaux' }, h('h2', {}, 'Multiniveau : objectifs, consignes et supports par niveau'),
     h('p', { class: 'muted small' }, 'Pour une séance commune à plusieurs niveaux, précisez ce qui diffère.'),
@@ -129,11 +142,17 @@ function detail(id) {
       visit ? null : h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: ui.showAll, onchange: (e) => { ui.showAll = e.target.checked; rerender(); } }), 'Toutes les rubriques')),
     derouleBar(s),
     phaseBar(s),
-    (s.phases || []).map((ph, i) => phaseCard(s, ph, i, full)),
+    (s.phases || []).map((ph, i) => phaseCard(s, ph, i, full, lve)),
     h('div', { class: 'row' }, h('span', { class: 'muted' }, 'Ajouter une phase :'), Object.entries(P.PHASE_KINDS).map(([k, d]) =>
       h('button', { class: 'btn btn-small', type: 'button', onclick: () => save({ phases: [...(store.get(s.id).phases || []), { id: store.uid(), kind: k, title: '', duration: null }] }, 'Phase ajoutée', false) }, d.label))));
 
-  const instit = h('section', { class: 'card', id: 'etape-instit' }, h('h2', {}, P.SESSION_SECTIONS[2].title), sectionFields(s.id, P.SESSION_SECTIONS[2].fields));
+  const instit = lve && !P.SESSION_SECTIONS[2].fields.some(f => s[f.key]) ? null
+    : h('section', { class: 'card', id: 'etape-instit' }, h('h2', {}, P.SESSION_SECTIONS[2].title), sectionFields(s.id, P.SESSION_SECTIONS[2].fields));
+  const analyse = lve ? h('section', { class: 'card', id: 'etape-analyse', 'data-testid': 'lve-analyse' }, h('h2', {}, 'Analyse de la séance'),
+    h('p', { class: 'small muted' }, 'Après la séance (ou pour une visite) : la page 2 de votre fiche d’anglais.'),
+    h('h3', { class: 'h3' }, 'Qualités de l’enseignante'), sectionFields(s.id, P.LVE_ANALYSE.qualites),
+    h('h3', { class: 'h3' }, 'Méthodes et résultats'), h('div', { class: 'grid-2' }, P.LVE_ANALYSE.methodes.map(f => sectionFields(s.id, [f]))),
+    sectionFields(s.id, [P.LVE_ANALYSE.autre])) : null;
   const reuse = occ.filter(o => o.after && Object.values(o.after).some(Boolean));
   const after = h('section', { class: 'card', id: 'etape-apres' }, h('h2', {}, 'Après la séance'),
     h('p', { class: 'muted small' }, 'Le bilan se saisit pour chaque date dans le cahier journal : il ne modifie pas cette fiche, qui reste réutilisable.'),
@@ -166,21 +185,22 @@ function detail(id) {
     s.copiedFrom && store.get(s.copiedFrom) ? h('p', { class: 'muted small' }, 'Copie de ', h('a', { href: `#/seance/${s.copiedFrom}` }, P.sessionTitle(store.get(s.copiedFrom))), ' : les deux fiches évoluent séparément.') : null,
     visit ? h('p', { class: 'muted small' }, 'Mode visite : toutes les rubriques sont affichées et imprimées. Ce modèle reprend votre fiche personnelle ; il n’est pas un format imposé par l’inspection.') : null,
     h('div', { class: 'fs-layout' }, stepsNav(s, { multi, visit, reuse, save }),
-      h('div', { class: 'fs-main' }, ident, objectifs, materiel, variants, adaptations, phases, instit, after, checklist, links)));
+      h('div', { class: 'fs-main' }, ident, objectifs, materiel, variants, adaptations, phases, instit, analyse, after, checklist, links)));
 }
 
 // ───────── Fiche par étapes (design I) : sommaire avec l'état de chaque étape, prête pour une visite x/10
 const filled = (v) => Array.isArray(v) ? v.length > 0 : v != null && String(v).trim() !== '';
 function stepsNav(s, { multi, visit, reuse, save }) {
   const any = (fields) => fields.some(f => filled(s[f.key]));
+  const lve = P.modelOf(s) === 'lve';
   const steps = [
     ['ident', 'Identification', filled(s.title) && filled(s.subject)],
-    ['objectifs', 'Objectifs', filled(s.objective) || filled(s.competencyIds)],
+    ['objectifs', 'Objectifs', lve ? any([...P.LVE_OBJECTIFS, ...P.LVE_LINGUISTIQUES]) : filled(s.objective) || filled(s.competencyIds)],
     ['materiel', 'Matériel', any(P.SESSION_SECTIONS[1].fields) || filled(s.fileIds) || filled(s.copies)],
     multi ? ['niveaux', 'Multiniveau', filled(s.variants)] : null,
     ['diff', 'Différenciation', filled(s.adaptations)],
     ['phases', 'Déroulement', filled(s.phases) && s.phases.every(ph => Number(ph.duration) > 0)],
-    ['instit', 'Institutionnalisation', any(P.SESSION_SECTIONS[2].fields)],
+    lve ? ['analyse', 'Analyse', any([...P.LVE_ANALYSE.qualites, ...P.LVE_ANALYSE.methodes, P.LVE_ANALYSE.autre])] : ['instit', 'Institutionnalisation', any(P.SESSION_SECTIONS[2].fields)],
     ['apres', 'Après la séance', reuse.length > 0 || filled(s.reuseNotes)],
   ].filter(Boolean);
   const done = steps.filter(x => x[2]).length;
@@ -254,10 +274,12 @@ function derouleBar(s) {
     } }, 'Enregistrer comme déroulé'));
 }
 
-function phaseCard(s, ph, i, full) {
-  const def = P.PHASE_KINDS[ph.kind] || P.PHASE_KINDS.libre;
+function phaseCard(s, ph, i, full, lve = false) {
+  const def0 = P.PHASE_KINDS[ph.kind] || P.PHASE_KINDS.libre;
+  // Modèle « langues vivantes » : les 4 colonnes de la fiche (ce que dit la PE, ce que font les élèves, capacités)
+  const def = lve ? { ...def0, fields: P.LVE_PHASE_FIELDS } : def0;
   const update = (patch, label, quiet = true) => store.update(s.id, { phases: store.get(s.id).phases.map(x => x.id === ph.id ? { ...x, ...patch } : x) }, label, { quiet });
-  const essential = ['duration', 'but', 'consigne', 'exercices', 'question', 'trace', 'tableau', 'verification', 'suite'];
+  const essential = lve ? ['duration', 'enseignant', 'eleves', 'capacites'] : ['duration', 'but', 'consigne', 'exercices', 'question', 'trace', 'tableau', 'verification', 'suite'];
   const fields = def.fields.filter(f => full || essential.includes(f.key) || ph[f.key]);
   const hidden = def.fields.length - fields.length;
   const move = (dir) => { const arr = store.get(s.id).phases.slice(); const j = i + dir; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; return store.update(s.id, { phases: arr }, 'Phase déplacée'); };
@@ -315,6 +337,7 @@ function linksSection(s) {
 /** Programmer la fiche à une date : crée une séance datée liée (pas une copie). */
 /** Impression ou export PDF : rubriques à cocher et choix de la mise en page (tableau ou sans tableau). Choix retenus dans les réglages. */
 export function printDialog(s, { blank = false } = {}) {
+  if (P.modelOf(s) === 'lve') return printDialogLve(s, { blank });
   const saved = store.getSettings().ficheExport || {};
   const hidden = new Set(saved.hidden || []);
   let layout = saved.layout || 'tableau';
@@ -342,6 +365,23 @@ export function printDialog(s, { blank = false } = {}) {
       await store.setSettings({ ficheExport: { layout, hidden: off } }); await colors.save();
       const show = new Set(boxes.filter(b => b.checked).map(b => b.value));
       printDocument(printSession(s.id, { blank: blankBox.checked, show, layout }), { orientation: layout === 'blocs' ? 'portrait' : 'landscape' });
+    } }] });
+}
+
+// Fiche « langues vivantes » : toujours le même modèle ; on choisit seulement la version vierge et la page d'analyse.
+function printDialogLve(s, { blank = false } = {}) {
+  const saved = store.getSettings().ficheExportLve || {};
+  const blankBox = h('input', { type: 'checkbox', checked: blank, 'data-testid': 'print-blank-session' });
+  const anaBox = h('input', { type: 'checkbox', checked: saved.analyse !== false, 'data-testid': 'part-analyse' });
+  const colors = printStyleChooser();
+  modal({ title: 'Imprimer ou exporter la fiche (langues vivantes)', body: h('div', { class: 'print-opts' },
+      h('label', { class: 'inline' }, blankBox, 'Version vierge, à remplir à la main'),
+      h('label', { class: 'inline' }, anaBox, 'Ajouter la page 2 « Analyse de la séance » (qualités de l’enseignante, méthodes et résultats)'),
+      colors.el,
+      h('p', { class: 'muted small' }, 'Modèle de votre fiche de préparation d’anglais, en portrait. Pour un PDF, choisissez « Enregistrer au format PDF ».')),
+    actions: [{ label: 'Annuler', onClick: () => {} }, { label: 'Imprimer / PDF', primary: true, testid: 'print-session-go', onClick: async () => {
+      await store.setSettings({ ficheExportLve: { analyse: anaBox.checked } }); await colors.save();
+      printDocument(printSession(s.id, { blank: blankBox.checked, show: new Set(anaBox.checked ? ['analyse'] : []) }), { orientation: 'portrait' });
     } }] });
 }
 

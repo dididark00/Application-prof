@@ -37,6 +37,8 @@ export function defaultPhases() {
 export const DEROULES_PROPOSES = [
   { match: /arts plastiques/i, steps: [['libre', 'Installation (espace, ambiance, matériaux à toucher)', null], ['rappel', 'Motivation et incitation (consignes, matériel)', 15],
     ['recherche', 'Pratique', 40], ['institution', 'Verbalisation', 10], ['libre', 'Lien aux œuvres (2 ou 3 œuvres)', 10]] },
+  { match: /langue|anglais|english|allemand|espagnol|\blve\b/i, steps: [['rappel', 'Rituels (greetings, date, weather)', 5], ['rappel', 'Réactivation', 5],
+    ['recherche', 'Découverte (lexique ou structure)', 10], ['entrainement', 'Entraînement et mémorisation (jeux)', 10], ['institution', 'Production : vers la tâche finale', 10], ['bilan', 'Bilan (What did we learn today?)', 5]] },
   { match: /scien|questionner le monde|technolog/i, steps: [['rappel', 'Situation de départ', 10], ['recherche', 'Mise en hypothèses', 10], ['recherche', 'Investigation', 25],
     ['institution', 'Mise en commun et institutionnalisation', 10], ['entrainement', 'Application dans de nouveaux contextes', 10]] },
 ];
@@ -67,6 +69,31 @@ export async function saveDeroule(subject, phases) {
   if (phases) all[subject] = phases.map(ph => ({ kind: ph.kind, title: ph.title || PHASE_KINDS[ph.kind]?.label || '', duration: ph.duration ?? null })); else delete all[subject];
   await store.setSettings({ deroules: all });
 }
+
+// ───────── Modèles de fiche : choisi selon la discipline, modifiable sur chaque fiche.
+// « Langues vivantes » reprend la fiche de préparation d'anglais de l'enseignante : thème, objectifs culturels,
+// pragmatiques (tâche finale) et linguistiques, déroulement en 4 colonnes, page d'analyse de la séance.
+export const FICHE_MODELS = [['classique', 'Classique'], ['lve', 'Langues vivantes (anglais…)']];
+const LVE_SUBJECT = /langue|anglais|english|allemand|espagnol|\blve\b/i;
+export const modelFor = (subject) => (LVE_SUBJECT.test(subject || '') ? 'lve' : 'classique');
+export const modelOf = (s) => (FICHE_MODELS.some(m => m[0] === s?.ficheModel) ? s.ficheModel : modelFor(s?.subject));
+export const LVE_OBJECTIFS = [
+  F('theme', 'Thème', 'ex. Animals, Christmas, My family…', 'text'),
+  F('objCulturels', 'Objectifs culturels'),
+  F('tacheFinale', 'Objectifs pragmatiques — tâche finale', 'L’élève sera capable de…'),
+];
+export const LVE_LINGUISTIQUES = [F('lingLexicaux', 'Lexicaux'), F('lingGrammaticaux', 'Grammaticaux / syntaxe'), F('lingPhonologiques', 'Phonologiques')];
+export const COMPETENCES_LANGAGIERES = ['Comprendre l’oral', 'S’exprimer oralement en continu', 'Prendre part à une conversation', 'Lire et comprendre', 'Écrire', 'Découvrir quelques aspects culturels'];
+export const LVE_PHASE_FIELDS = [DUREE, F('enseignant', 'Ce que dit la PE', 'phrases exactes en anglais'), F('eleves', 'Ce que font les élèves'),
+  F('capacites', 'Capacités mises en œuvre — compétences langagières', COMPETENCES_LANGAGIERES.join(' · ')), F('modalite', 'Modalité', 'collectif / binômes / groupes…', 'text')];
+export const LVE_ANALYSE = {
+  qualites: [F('anaDisciplinaire', 'Disciplinaire (maîtrise de la LVE)'),
+    F('anaDidactique', 'Didactique (contenus disciplinaires)', 'Quelles connaissances faire passer ? Comment les élèves vont-ils les intégrer ? Quel processus d’apprentissage ?'),
+    F('anaPedagogique', 'Pédagogique (style d’enseignement)', 'Quelle organisation ? Quelle transmission des savoirs dans la classe ? Quel enchaînement dans les applications ?')],
+  methodes: [F('anaImmersion', 'Immersion ?'), F('anaActionnelle', 'Approche actionnelle ?'), F('anaTacheFinale', 'Tâche finale ?'), F('anaAttitude', 'Attitude et performance des élèves ?'),
+    F('anaEfficacite', 'Efficacité de la séance ?'), F('anaEvaluation', 'Évaluation ?'), F('anaProlongement', 'Prolongement ?')],
+  autre: F('anaCommentaire', 'Autre commentaire'),
+};
 
 // ───────── Rubriques de la fiche de séance (hors phases)
 export const SESSION_SECTIONS = [
