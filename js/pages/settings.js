@@ -1,7 +1,7 @@
 import * as store from '../store.js';
 import * as model from '../model.js';
 import * as Theme from '../theme.js';
-import { SKY_MODES, skyMode } from '../sky.js';
+import { SKY_MODES, skyMode, SEASON_MODES, seasonMode } from '../sky.js';
 import * as LB from '../labels.js';
 import * as FO from '../fonts.js';
 import * as backup from '../backup.js';
@@ -108,6 +108,9 @@ function appearance() {
     field('Ciel derrière les pages', h('select', { 'data-testid': 'sky-mode', onchange: (e) => store.setSettings({ sky: e.target.value }).then(() => { Theme.apply(); toast('Ciel : ' + SKY_MODES.find(x => x[0] === e.target.value)[1]); }) },
       SKY_MODES.map(([v, l]) => h('option', { value: v, selected: skyMode() === v }, l))),
       'Avec « Holographique · sakura » et « Nuit de Kyoto » : le jour, un ciel pastel avec des étoiles nacrées ; le soir, étoiles qui scintillent, étoiles filantes, lune et ombre de Tokyo derrière les pages. Fixe si l’appareil demande moins d’animations ; jamais imprimé.'),
+    field('Décor de saison', h('select', { 'data-testid': 'sky-season', onchange: (e) => store.setSettings({ skySeason: e.target.value }).then(() => { Theme.apply(); toast('Décor : ' + SEASON_MODES.find(x => x[0] === e.target.value)[1]); }) },
+      SEASON_MODES.map(([v, l]) => h('option', { value: v, selected: seasonMode() === v }, l))),
+      'Neige de décembre à février, pétales au printemps, lucioles en été, feuilles en automne — par-dessus le ciel.'),
     field('Mode sombre', h('select', { 'data-testid': 'theme-mode', onchange: (e) => Theme.set({ mode: e.target.value }) }, Theme.MODES.map(([v, l]) => h('option', { value: v, selected: t.mode === v }, l))), 'Le soir, l’application passe dans la version sombre du même thème. Impressions, projection et diaporamas restent sur fond blanc.'),
     h('div', { class: 'theme-grid', role: 'radiogroup', 'aria-label': 'Couleurs' }, Theme.THEMES.map(([id, label, sw]) =>
       h('button', { type: 'button', role: 'radio', 'aria-checked': String(t.name === id), class: `theme-choice${t.name === id ? ' on' : ''}`, 'data-testid': `theme-${id}`, onclick: () => Theme.set({ name: id, custom: id === 'perso' ? c : t.custom }) },

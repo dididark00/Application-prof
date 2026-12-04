@@ -9,6 +9,12 @@ export const SKY_MODES = [['anime', 'Ciel animé (étoiles, étoiles filantes, l
 // Navigateur piloté par un robot (tests automatiques) : ciel fixe par défaut, pour ne pas les ralentir.
 export const skyMode = () => { const def = navigator.webdriver ? 'fixe' : 'anime'; let m = def; try { m = store.getSettings().sky || def; } catch { /* stockage pas prêt */ } return SKY_MODES.some(x => x[0] === m) ? m : def; };
 
+// Décor de saison : neige en hiver, pétales au printemps, lucioles en été, feuilles en automne.
+export const SEASON_MODES = [['auto', 'Selon la saison'], ['hiver', 'Hiver : neige'], ['printemps', 'Printemps : pétales'], ['ete', 'Été : lucioles'], ['automne', 'Automne : feuilles'], ['non', 'Sans décor de saison']];
+export const seasonOf = (d = new Date()) => { const m = d.getMonth(); return m === 11 || m < 2 ? 'hiver' : m < 5 ? 'printemps' : m < 8 ? 'ete' : 'automne'; };
+export const seasonMode = () => { let m = 'auto'; try { m = store.getSettings().skySeason || 'auto'; } catch { /* */ } return SEASON_MODES.some(x => x[0] === m) ? m : 'auto'; };
+export const currentSeason = () => { const m = seasonMode(); return m === 'auto' ? seasonOf() : m; };
+let SEASON = 'non', fall = [];
 let DAY = false;   // ciel de jour clair (ambiance sakura en mode clair)
 let cv = null, ctx = null, W = 0, H = 0, DPR = 1, raf = 0, last = 0, t = 0, animate = false;
 let layers = [], shoots = [], nextShoot = 2, motes = [], ridges = [], moon = null, rays = null, mist = null, city = null;
@@ -96,12 +102,49 @@ function makeCity() {
 }
 const newMote = (anyY) => ({ x: rnd(0, W), y: anyY ? rnd(0, H) : H + 10, vy: -rnd(6, 18), vx: rnd(-4, 4), r: rnd(.6, 2), ph: rnd(0, 6.28), sp: rnd(.8, 2.2), c: DAY ? pick(['255,150,210', '170,150,255']) : pick(['255,205,235', '255,225,190']) });
 
+const LEAF_COLORS = ['#e8873a', '#d9542f', '#f2b544', '#b5532c', '#c9762e'];
+function newFall(anyY) {
+  const base = { x: rnd(-20, W + 20), y: anyY ? rnd(-H * .1, H) : rnd(-60, -10), ph: rnd(0, 6.28), rot: rnd(0, 6.28) };
+  if (SEASON === 'hiver') return { ...base, r: rnd(1.2, 3.6), vy: rnd(14, 42), sw: rnd(6, 18) };
+  if (SEASON === 'printemps') return { ...base, s: rnd(5, 10), vy: rnd(18, 38), vx: rnd(4, 16), sw: rnd(10, 26), vr: rnd(-1.5, 1.5), fl: rnd(1.2, 3), c: pick(['#ffd3e6', '#ffc0dc', '#fff0f6']) };
+  if (SEASON === 'automne') return { ...base, s: rnd(8, 15), vy: rnd(20, 45), vx: rnd(-6, 14), sw: rnd(16, 34), vr: rnd(-1.2, 1.2), fl: rnd(.8, 2), c: pick(LEAF_COLORS) };
+  return { ...base, y: rnd(H * .35, H * .95), r: rnd(1.2, 2.4), vx: rnd(-8, 8), vy: rnd(-6, 6), sp: rnd(.6, 1.6) };   // été : lucioles (pollen doré le jour)
+}
+function drawSeason(dt) {
+  if (!fall.length) return;
+  fall.forEach((f, k) => {
+    if (SEASON === 'ete') {
+      f.x += (f.vx + Math.sin(t * .5 + f.ph) * 6) * dt; f.y += (f.vy + Math.cos(t * .4 + f.ph) * 5) * dt;
+      if (f.x < -20 || f.x > W + 20 || f.y < H * .25 || f.y > H) fall[k] = newFall(true);
+      const a = Math.max(0, Math.sin(t * f.sp + f.ph)) ** 2; ctx.globalCompositeOperation = DAY ? 'source-over' : 'lighter'; ctx.globalAlpha = (DAY ? .55 : .9) * a;
+      const s = f.r * 10; ctx.drawImage(sprite(DAY ? 'rgba(240,190,90,1)' : 'rgba(225,255,150,1)'), f.x - s / 2, f.y - s / 2, s, s); return;
+    }
+    f.y += f.vy * dt; f.x += ((f.vx || 0) + Math.sin(t * .8 + f.ph) * f.sw * .6) * dt; f.rot += (f.vr || 0) * dt;
+    if (f.y > H + 20 || f.x > W + 40 || f.x < -40) fall[k] = newFall(false);
+    ctx.globalCompositeOperation = 'source-over';
+    if (SEASON === 'hiver') {
+      ctx.globalAlpha = .85; const s = f.r * 4; ctx.drawImage(sprite('rgba(255,255,255,1)'), f.x - s / 2, f.y - s / 2, s, s);
+      if (DAY) { ctx.globalAlpha = .45; ctx.strokeStyle = 'rgba(160,150,220,.8)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * .8, 0, 6.28); ctx.stroke(); }
+      return;
+    }
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.scale(Math.cos(t * f.fl + f.ph), 1); ctx.globalAlpha = .9; ctx.fillStyle = f.c;
+    const s = f.s; ctx.beginPath();
+    if (SEASON === 'printemps') { ctx.moveTo(0, s * .55); ctx.bezierCurveTo(-s * .5, s * .25, -s * .5, -s * .4, -s * .15, -s * .55); ctx.lineTo(0, -s * .42); ctx.lineTo(s * .15, -s * .55); ctx.bezierCurveTo(s * .5, -s * .4, s * .5, s * .25, 0, s * .55); ctx.fill(); }
+    else { ctx.moveTo(0, -s * .6); ctx.bezierCurveTo(s * .45, -s * .3, s * .4, s * .3, 0, s * .6); ctx.bezierCurveTo(-s * .4, s * .3, -s * .45, -s * .3, 0, -s * .6); ctx.fill();
+      ctx.strokeStyle = 'rgba(90,40,20,.45)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(0, -s * .55); ctx.lineTo(0, s * .75); ctx.stroke(); }
+    ctx.restore();
+  });
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
 function build() {
   const area = (W * H) / (1440 * 900);
   layers = (DAY ? [70, 60, 30] : [210, 66, 16]).map((n, li) => Array.from({ length: Math.round(n * area) }, () => ({
     x: Math.random() * W, y: Math.random() * H * (DAY ? .65 : .55), r: [rnd(.4, 1), rnd(.9, 1.7), rnd(1.6, 2.6)][li], c: pick(DAY ? DAY_COLORS : COLORS),
     ph: Math.random() * 6.28, sp: rnd(.6, 2.2) * (li === 2 ? .8 : 1), sparkle: li === 2 ? Math.random() < (DAY ? .9 : .75) : li === 1 && Math.random() < (DAY ? .3 : .18), rot: Math.random() * 6.28, depth: [.15, .4, .9][li] })));
   motes = Array.from({ length: Math.round(16 * Math.min(1.4, W / 1280)) }, () => newMote(true));
+  SEASON = currentSeason();
+  const n = { hiver: 90, printemps: 34, ete: 26, automne: 26 }[SEASON] || 0;
+  fall = Array.from({ length: Math.round(n * Math.min(1.5, area + .2)) }, () => newFall(true));
   clouds = DAY ? Array.from({ length: 7 }, (_, i) => ({ x: rnd(0, W), y: H * rnd(.08, .5), w: rnd(140, 300), sp: rnd(4, 10), a: rnd(.45, .75), seed: i * 7.3 })) : [];
   bokeh = DAY ? Array.from({ length: 14 }, () => ({ x: Math.random() * W, y: Math.random() * H * .7, r: rnd(50, 170), c: pick(['255,170,220', '205,180,255', '150,225,245', '255,200,170']), a: rnd(.12, .28), sp: rnd(.02, .07), ph: Math.random() * 6.28 })) : [];
   moon = makeMoon(); rays = makeRays(moon.R); mist = makeMist(); city = makeCity();
@@ -171,6 +214,7 @@ function drawLand(dt) {
   motes.forEach((m, k) => { m.y += m.vy * dt; m.x += (m.vx + Math.sin(t * .7 + m.ph) * 6) * dt; if (m.y < -20) motes[k] = newMote(false);
     const tw = .5 + .5 * Math.sin(t * m.sp + m.ph); ctx.globalAlpha = .15 + .45 * tw; const s = m.r * 10 * (.7 + .5 * tw); ctx.drawImage(sprite(`rgba(${m.c},1)`), m.x - s / 2, m.y - s / 2, s, s); });
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  drawSeason(dt);
 }
 // Ciel de jour : dégradé pastel, halos de lumière qui flottent, étoiles nacrées, ombre de Tokyo pâle, collines claires
 function drawDay(dt) {
@@ -213,14 +257,14 @@ export function sync() {
   if (!on) { if (cv) stop(); return; }
   const reduce = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const wantAnim = mode === 'anime' && !reduce;
-  if (cv && day !== DAY) { DAY = day; resize(); }
+  if (cv && (day !== DAY || currentSeason() !== SEASON)) { DAY = day; resize(); }
   DAY = day;
   if (!cv) {
     cv = document.createElement('canvas'); cv.id = 'neko-sky'; cv.setAttribute('aria-hidden', 'true'); cv.dataset.testid = 'neko-sky';
     ctx = cv.getContext('2d'); if (!ctx) { cv = null; return; }
     document.body.prepend(cv); root.dataset.sky = 'on'; resize();
   }
-  root.dataset.sky = 'on'; cv.dataset.variant = DAY ? 'jour' : 'nuit';
+  root.dataset.sky = 'on'; cv.dataset.variant = DAY ? 'jour' : 'nuit'; cv.dataset.season = SEASON;
   cv.dataset.anim = wantAnim ? 'on' : 'off';
   if (wantAnim !== animate || (wantAnim && !raf)) { animate = wantAnim; start(); }
 }

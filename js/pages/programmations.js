@@ -241,7 +241,17 @@ function notionDialog(p, n, periods) {
   const actions = [{ label: 'Annuler' }];
   if (editing) {
     actions.unshift({ label: 'Supprimer', danger: true, onClick: async () => { await store.remove(n.id, `Notion « ${n.title} » mise à la corbeille`); toast('Notion mise à la corbeille', { action: 'Annuler', onAction: () => store.undo() }); } });
-    actions.splice(1, 0, { label: '↑', onClick: () => move(n, -1) }, { label: '↓', onClick: () => move(n, 1) },
+    // Préparer une séance pour cette notion : fiche pré-remplie (titre, discipline, niveau, compétences, notion liée, modèle et déroulé de la discipline)
+    actions.splice(1, 0, { label: 'Préparer une séance', testid: 'notion-prep', onClick: async () => {
+      const cls = store.get(p.classId) || model.currentClass(); if (!cls) { toast('Choisissez d’abord une classe', { kind: 'error' }); return; }
+      const { newSession } = await import('./seance.js');
+      await newSession(cls, { subject: p.subject || '', extra: {
+        title: n.title || '', subdomain: n.subdomain || '', levels: p.level ? [p.level] : [], notionIds: [n.id], competencyIds: [...(n.competencyIds || [])],
+        competencesText: [n.competences, n.officialQuote ? `Repère officiel : « ${n.officialQuote} »` : ''].filter(Boolean).join('\n'),
+        ...(n.resources ? { avant: `Ressources : ${n.resources}` } : {}) } });
+      toast(`Fiche préparée pour « ${n.title} »`);
+    } });
+    actions.splice(2, 0, { label: '↑', onClick: () => move(n, -1) }, { label: '↓', onClick: () => move(n, 1) },
       { label: 'Compétences officielles…', onClick: async () => { const { pickCompetencies } = await import('./referentiels.js'); const sel = await pickCompetencies(n.competencyIds || [], { levels: [p.level] }); if (sel) await store.update(n.id, { competencyIds: sel }, 'Compétences de la notion'); } });
   }
   actions.push({ label: 'Enregistrer', primary: true, onClick: async () => {

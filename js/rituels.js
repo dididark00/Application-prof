@@ -56,6 +56,34 @@ export function ritual(cls, date, { meteo = null, birthdays = false } = {}) {
   };
 }
 
+// ───────── Rituel d'anglais (Morning routine) : date, météo et humeur en anglais, à projeter
+const EN_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const ordinalEn = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')}`;
+export function dateEn(iso, { year = true } = {}) {
+  const [y, m, d] = iso.split('-').map(Number); const dt = new Date(Date.UTC(y, m - 1, d));
+  return `${EN_DAYS[dt.getUTCDay()]}, ${EN_MONTHS[m - 1]} ${ordinalEn(d)}${year ? `, ${y}` : ''}`;
+}
+export const METEO_EN = { soleil: 'It’s sunny', nuages: 'It’s cloudy', couvert: 'It’s grey', pluie: 'It’s rainy', orage: 'It’s stormy', brouillard: 'It’s foggy', neige: 'It’s snowy', vent: 'It’s windy' };
+export const FEELINGS = [['happy', '😊', 'I’m happy'], ['fine', '🙂', 'I’m fine'], ['tired', '😴', 'I’m tired'], ['sad', '😢', 'I’m sad'],
+  ['hungry', '😋', 'I’m hungry'], ['angry', '😠', 'I’m angry'], ['sick', '🤒', 'I’m sick'], ['excited', '🤩', 'I’m excited']];
+const SEASON_EN = (iso) => { const m = Number(iso.slice(5, 7)); return m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn'; };
+export function englishRitual(date, { meteo = null, feeling = null } = {}) {
+  const f = FEELINGS.find(x => x[0] === feeling);
+  const em = METEO.find(x => x[0] === meteo);
+  return {
+    hello: 'Hello everybody! 👋',
+    today: `Today is ${dateEn(date)}.`,
+    yesterday: `Yesterday was ${dateEn(model.addDays(date, -1), { year: false })}.`,
+    tomorrow: `Tomorrow will be ${dateEn(model.addDays(date, 1), { year: false })}.`,
+    season: `It’s ${SEASON_EN(date)}.`,
+    weather: meteo && METEO_EN[meteo] ? { emoji: em?.[1] || '', text: `${METEO_EN[meteo]} today.` } : null,
+    question: 'How are you today?',
+    feeling: f ? { emoji: f[1], text: `${f[2]}!` } : null,
+    choices: FEELINGS.map(([, e, l]) => `${e} ${l}`),
+  };
+}
+
 /** Élèves pouvant être tirés : inscrits ce jour, sans les absents de la journée. */
 export function drawPool(cls, date) {
   const abs = G.absentsOn(cls, date);

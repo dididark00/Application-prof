@@ -2,6 +2,7 @@
 // Chaque date garde son propre bilan ; ce qui est fait est figé (instantané) ;
 // les reports conservent la séance d'origine et ses supports.
 import * as store from '../store.js';
+import { inkPad, hasInk } from '../ink.js';
 import { daySwitch } from './journee.js';
 import { diagramsOfSession } from '../eps.js';
 import * as model from '../model.js';
@@ -348,6 +349,18 @@ function printDayAsk(cls, date, plan) {
     } }] });
 }
 
+// Notes manuscrites d'une activité du cahier journal (enregistrées sur l'activité de ce jour).
+function inkDialog(cls, e) {
+  let recId = e.kind === 'occ' ? e.occ.id : e.kind === 'event' ? e.event.id : null;
+  const cur = recId ? store.get(recId)?.ink : null;
+  modal({ title: `Notes à la main — ${e.title || e.subject || 'activité'}`, wide: true,
+    body: inkPad({ get: () => cur, height: 520, testid: 'entry-ink-pad', save: async (ink) => {
+      if (recId) return store.update(recId, { ink }, 'Notes manuscrites', { quiet: true });
+      const r = await PL.patchEntry(e, cls, { ink }, 'Notes manuscrites'); recId = r?.id || null;
+    } }),
+    actions: [{ label: 'Fermer', primary: true }] });
+}
+
 function entryCard(cls, e, inConflict) {
   const s = e.session;
   const done = e.status === 'faite' || e.status === 'partielle';
@@ -369,6 +382,7 @@ function entryCard(cls, e, inConflict) {
     s ? h('a', { class: 'entry-title', href: `#/seance/${s.id}` }, e.title) : h('strong', { class: 'entry-title' }, e.title),
     PL.groupOf(e, cls) ? badge(PL.groupOf(e, cls), 'info') : null, mode, statusBadge, e.kind === 'intervention' || e.intervention ? badge('intervention', 'info') : null,
     e.occ?.postponedFrom ? badge(`report du ${model.frShort(store.get(e.occ.postponedFrom)?.date)}`, 'info') : null,
+    hasInk(e.occ?.ink || e.event?.ink) ? h('button', { type: 'button', class: 'tag', 'data-testid': 'entry-ink-tag', onclick: () => inkDialog(cls, e) }, '✍️ notes') : null,
     ...(e.occ?.frises || []).map(f => h('a', { class: 'tag', href: `#/frises?m=${encodeURIComponent(f.id)}&p=${encodeURIComponent(f.palette || '')}&r=${f.repeats || 4}`, 'data-testid': 'entry-frise' }, `Frise : ${f.title}`)));
 
   const body = [];
@@ -407,6 +421,7 @@ function entryCard(cls, e, inConflict) {
     active && e.status === 'prévue' && e.session?.sequenceId ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'shift-sequence', title: 'Cette séance prend la place de la suivante de la séquence, et ainsi de suite', onclick: () => shiftDialog(cls, e) }, 'Décaler la séquence…') : null,
     active ? h('button', { class: 'btn btn-small', type: 'button', onclick: () => PL.setStatus(e, cls, e.status === 'annulée' ? 'prévue' : 'annulée') }, e.status === 'annulée' ? 'Rétablir' : 'Annuler') : null,
     h('details', { class: 'more' }, h('summary', { class: 'btn btn-small', 'data-testid': 'entry-more' }, 'Plus'), h('div', { class: 'more-menu', onclick: (ev) => { if (ev.target.closest('button')) ev.currentTarget.parentElement.open = false; } },
+      h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-ink', onclick: () => inkDialog(cls, e) }, '✍️ Notes à la main…'),
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'attach-entry-file', onclick: () => FL.attachToEntry(cls, e) }, '📎 Joindre un fichier (à projeter, à imprimer, ressource)…'),
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'edit-activity', onclick: () => activityDialog(cls, e) }, 'Modifier l’activité (objectif, déroulement…)'),
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'duplicate-activity', title: 'Autre jour, ou au même moment pour une autre classe (côte à côte)', onclick: () => duplicateDialog(cls, e) }, 'Dupliquer…'),

@@ -17,7 +17,7 @@ import { pageHeader, subTabs, needClass } from '../components.js';
 
 const KEY = 'classeur-projection';
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel('classeur-projection') : null;
-const DEF = { panels: { programme: true, consigne: true, devoirs: false, timer: true, support: false, groupes: false, diapo: false, rituels: false, chrono: false, horloge: false, qr: false, des: false, vote: false, tableau: false }, qr: { text: '', label: '' }, dice: null, diceCount: 2, diceFaces: 6, vote: { question: '', options: [] }, rotation: { on: false, step: 0, auto: false }, pubDate: null, layoutId: null, chrono: null, clock: { mode: 'reelle', time: '09:00', digital: true, seconds: false }, picto: null, feu: null, tirage: null, drawn: [], drawCount: 1, noRepeat: true, meteo: null, birthdays: false, groupSetId: null, slideshowId: null, slideIndex: 0, entryKey: null, phaseId: null, message: '', supportFileId: null, blank: false };
+const DEF = { panels: { programme: true, consigne: true, devoirs: false, timer: true, support: false, groupes: false, diapo: false, rituels: false, anglais: false, chrono: false, horloge: false, qr: false, des: false, vote: false, tableau: false }, qr: { text: '', label: '' }, dice: null, diceCount: 2, diceFaces: 6, vote: { question: '', options: [] }, rotation: { on: false, step: 0, auto: false }, pubDate: null, layoutId: null, chrono: null, clock: { mode: 'reelle', time: '09:00', digital: true, seconds: false }, picto: null, feu: null, tirage: null, drawn: [], drawCount: 1, noRepeat: true, meteo: null, feeling: null, birthdays: false, groupSetId: null, slideshowId: null, slideIndex: 0, entryKey: null, phaseId: null, message: '', supportFileId: null, blank: false };
 
 function loadCtrl() { try { return { ...DEF, ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { return { ...DEF }; } }
 let ctrl = loadCtrl();
@@ -56,10 +56,11 @@ export function buildPayload(cls, date, c = ctrl) {
   const layout = c.layoutId ? W.layoutOf(c.layoutId) : null;
   const has = (k) => !!layout?.items.some(x => x.key === k);
   const rituel = c.panels.rituels || has('rituel') ? R.ritual(cls, date, { meteo: c.meteo, birthdays: c.birthdays }) : null;
+  const anglais = c.panels.anglais || has('anglais') ? R.englishRitual(date, { meteo: c.meteo, feeling: c.feeling }) : null;
   const qr = (c.panels.qr || has('qr')) && c.qr?.text ? { text: c.qr.text, label: c.qr.label || '' } : null;
   const vote = (c.panels.vote || has('vote')) && c.vote?.options?.length ? { question: c.vote.question || '', options: c.vote.options } : null;
   const des = (c.panels.des || has('des')) && c.dice ? c.dice : null;
-  return { qr, vote, des, tableau: !!(c.panels.tableau || has('tableau')), layout: layout ? { name: layout.name, items: layout.items } : null, chrono: c.chrono || W.CHRONO0, clock: { ...DEF.clock, ...(c.clock || {}) }, picto: R.pictoOf(c.picto), feu: c.feu || null, tirage, rituel, diapo, groupes, date, dateLabel: model.frDate(date, { weekday: 'long', day: 'numeric', month: 'long' }), panels: c.panels, programme, consigne, devoirs, message: c.message || '', support, blank: !!c.blank };
+  return { anglais, qr, vote, des, tableau: !!(c.panels.tableau || has('tableau')), layout: layout ? { name: layout.name, items: layout.items } : null, chrono: c.chrono || W.CHRONO0, clock: { ...DEF.clock, ...(c.clock || {}) }, picto: R.pictoOf(c.picto), feu: c.feu || null, tirage, rituel, diapo, groupes, date, dateLabel: model.frDate(date, { weekday: 'long', day: 'numeric', month: 'long' }), panels: c.panels, programme, consigne, devoirs, message: c.message || '', support, blank: !!c.blank };
 }
 
 /** Envoie une diapositive à l'écran de projection (sans les notes présentateur). */
@@ -350,6 +351,12 @@ function classLifeCard(cls, date, set) {
             if (await startMic((f) => { if (ctrl.feu !== f) set({ feu: f }); }, marker)) set({});
           } }, mic.stream ? 'Arrêter le micro' : 'Automatique (micro)'), marker),
         h('p', { class: 'muted small' }, 'Automatique : le feu suit le niveau sonore de la classe (seuils du sonomètre). Le son est analysé sur cet appareil, jamais enregistré ni envoyé.')),
+      h('div', { class: 'life-block', 'data-testid': 'anglais-block' }, h('h3', {}, 'Rituel d’anglais (Morning routine)'),
+        h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: !!ctrl.panels.anglais, 'data-testid': 'panel-anglais', onchange: (e) => set({ panels: { ...ctrl.panels, anglais: e.target.checked } }) }), 'Projeter « Today is… », la météo et « How are you today? » en anglais'),
+        h('p', { class: 'small' }, R.englishRitual(date).today, ' La météo choisie ci-dessous s’affiche aussi en anglais.'),
+        h('p', { class: 'small' }, 'How are you today? (humeur choisie avec la classe)'),
+        h('div', { class: 'picto-grid meteo' }, R.FEELINGS.map(([k, e, l]) => h('button', { type: 'button', class: `picto-btn ${ctrl.feeling === k ? 'on' : ''}`, 'aria-pressed': String(ctrl.feeling === k), title: l, 'data-testid': `feeling-${k}`,
+          onclick: () => set({ feeling: ctrl.feeling === k ? null : k, panels: { ...ctrl.panels, anglais: true } }) }, h('span', { class: 'picto-emoji', 'aria-hidden': 'true' }, e), h('span', { class: 'picto-label', lang: 'en' }, l))))),
       h('div', { class: 'life-block' }, h('h3', {}, 'Rituels du matin'),
         h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: !!ctrl.panels.rituels, 'data-testid': 'panel-rituels', onchange: (e) => set({ panels: { ...ctrl.panels, rituels: e.target.checked } }) }), 'Projeter la date et le jour d’école'),
         h('p', { class: 'small' }, R.ritual(cls, date).dayNumberText || 'Pas de classe ce jour : le numéro du jour d’école n’est pas affiché.'),
@@ -412,6 +419,14 @@ export function screenView(p, preview = false) {
       p.des.values.length > 1 ? h('div', { class: 'dice-sum', 'data-sum': '1' }, `Total : ${p.des.values.reduce((a, b) => a + b, 0)}`) : null) : null,
     vote: () => p.vote ? voteEl(p.vote) : null,
     tableau: () => p.tableau ? boardEl(preview) : null,
+    anglais: () => p.anglais ? h('section', { class: 'screen-rituel screen-anglais', lang: 'en', 'data-testid': 'screen-anglais' },
+      h('p', { class: 'rituel-hello' }, p.anglais.hello),
+      h('p', { class: 'rituel-today' }, p.anglais.today),
+      h('p', { class: 'rituel-around' }, p.anglais.yesterday, ' ', p.anglais.tomorrow, ' ', p.anglais.season),
+      p.anglais.weather ? h('p', { class: 'rituel-meteo' }, h('span', { class: 'rituel-meteo-emoji', 'aria-hidden': 'true' }, p.anglais.weather.emoji), ` ${p.anglais.weather.text}`) : null,
+      h('p', { class: 'rituel-question' }, p.anglais.question),
+      p.anglais.feeling ? h('p', { class: 'rituel-meteo' }, h('span', { class: 'rituel-meteo-emoji', 'aria-hidden': 'true' }, p.anglais.feeling.emoji), ` ${p.anglais.feeling.text}`)
+        : h('p', { class: 'rituel-choices' }, p.anglais.choices.join('   '))) : null,
   };
   if (free) {
     return h('div', { class: `screen free ${preview ? 'preview' : ''}`, 'data-testid': preview ? 'screen-preview' : 'screen' },
@@ -424,7 +439,7 @@ export function screenView(p, preview = false) {
     parts.date(), parts.message(),
     h('div', { class: 'screen-grid' },
       parts.programme(),
-      h('div', { class: 'screen-main' }, parts.tirage(), parts.rituel(), parts.consigne(), parts.support(), parts.groupes(), parts.devoirs(), parts.des(), parts.vote(), parts.qr(), parts.tableau()),
+      h('div', { class: 'screen-main' }, parts.tirage(), parts.rituel(), parts.anglais(), parts.consigne(), parts.support(), parts.groupes(), parts.devoirs(), parts.des(), parts.vote(), parts.qr(), parts.tableau()),
       h('div', { class: 'screen-side' }, sig, parts.timer(), parts.chrono(), parts.horloge())));
 }
 

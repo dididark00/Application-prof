@@ -5,6 +5,7 @@ import * as P from './pedago.js';
 import * as PL from './planning.js';
 import { h } from './ui.js';
 import * as EPS from './eps.js';
+import { inkSvg, hasInk } from './ink.js';
 import { manualRefsText } from './pedago-ui.js';
 import { competencyIndex, competencyLabel, competencySource } from './pages/referentiels.js';
 
@@ -96,7 +97,8 @@ function printSessionLve(s, cls, { blank = false, analyse = true } = {}) {
       h('td', { style: { width: '25%' } }, f ? [h('div', { class: 'lve-label' }, f.label), h('div', { class: 'pre' }, blank ? '' : (s[f.key] || ''))] : '')))))),
     h('div', { class: 'lve-label' }, 'Autre commentaire'),
     blank || !s.anaCommentaire ? h('div', { class: 'print-lines' }, Array.from({ length: 6 }, () => h('p', {}, ' '))) : h('div', { class: 'lve-box pre' }, s.anaCommentaire)) : null;
-  return h('div', { class: 'print-doc fiche fiche-lve' }, page1, page2, docFoot(cls, 'Fiches de préparation'));
+  const ink = !blank && hasInk(s.ink) ? h('div', { class: 'keep print-ink' }, h2('Notes à la main'), inkSvg(s.ink)) : null;
+  return h('div', { class: 'print-doc fiche fiche-lve' }, page1, ink, page2, docFoot(cls, 'Fiches de préparation'));
 }
 
 export function printSession(id, { blank = false, show = null, layout = 'tableau' } = {}) {
@@ -170,6 +172,7 @@ export function printSession(id, { blank = false, show = null, layout = 'tableau
   if (full && on('checklist')) {
     sections.push(h('div', { class: 'keep' }, h2('Checklist avant visite / INSPE'), h('ul', { class: 'print-check' }, P.VISIT_CHECKLIST.map(([k, l]) => h('li', {}, `${!blank && s.checklist?.[k] ? '☑' : '☐'} ${l}`)))));
   }
+  if (!blank && hasInk(s.ink)) sections.push(h('div', { class: 'keep print-ink' }, h2('Notes à la main'), inkSvg(s.ink)));
   sections.push(docFoot(cls, 'Fiches de préparation'));
   return h('div', { class: `print-doc fiche${flat ? ' fiche-blocs' : ''}` }, sections);
 }
@@ -274,7 +277,8 @@ function entryCard(e, cls, multi) {
       objective ? h('div', { class: 'cjp-obj' }, h('span', { class: 'cjp-obj-label' }, 'Objectif'), h('div', { class: 'pre' }, objective)) : null,
       infos.length ? h('div', { class: `cjp-grid cjp-grid-${Math.min(infos.length, 2)}` }, infos) : null),
     cjSec('Déroulement', deroule),
-    cjSec('Notes', o.notes ? h('div', { class: 'pre' }, o.notes) : null), cjSec('Bilan', o.note ? h('div', { class: 'pre' }, o.note) : null));
+    cjSec('Notes', o.notes ? h('div', { class: 'pre' }, o.notes) : null), cjSec('Bilan', o.note ? h('div', { class: 'pre' }, o.note) : null),
+    hasInk(o.ink || e.event?.ink) ? cjSec('Notes à la main', inkSvg(o.ink || e.event?.ink, { cls: 'ink-svg cjp-ink' })) : null);
 }
 /** Les pauses (récréation, pause méridienne) entre deux activités. */
 function breakBar(prev, next) {

@@ -14,6 +14,7 @@ import { printSession, FICHE_PARTS, FICHE_LAYOUTS } from '../printdocs.js';
 import * as G from '../groups.js';
 import { slideshowsOf, createFor } from './diaporamas.js';
 import { gamesOfSession } from '../jeux.js';
+import { inkPad } from '../ink.js';
 import { phaseDiagrams } from './eps.js';
 import { diagramsOfPhase } from '../eps.js';
 
@@ -59,12 +60,13 @@ export function sessionLine(s) {
     occ.length ? badge(`${done}/${occ.length} faite(s)`, done ? 'ok' : 'muted') : null);
 }
 
-export async function newSession(cls, { sequenceId = null, subject = '' } = {}) {
+export async function newSession(cls, { sequenceId = null, subject = '', extra = {} } = {}) {
   const seq = sequenceId ? store.get(sequenceId) : null;
   const s = await store.create('session', {
     classId: cls.id, sequenceId, title: '', subject: subject || seq?.subject || '', subdomain: seq?.subdomain || '', levels: seq?.levels || [],
     order: sequenceId ? (P.sessionsOfSequence(sequenceId).at(-1)?.order ?? 0) + 1 : 0, mode: 'quotidien', teacherMode: 'dirigé',
     phases: P.phasesFor(subject || seq?.subject || ''), competencyIds: [], fileIds: [], manualRefs: [], copies: [], variants: [], checklist: {},
+    ...extra,
   }, seq ? `Nouvelle séance dans ${seq.title}` : 'Nouvelle fiche de séance');
   location.hash = `#/seance/${s.id}`;
   return s;
@@ -119,6 +121,8 @@ function detail(id) {
       h('p', { class: 'small muted' }, `Cycle et niveau : ${[model.cycles(lvs).map(c => `cycle ${c}`).join(', '), lvs.join(', ')].filter(Boolean).join(' · ') || '—'}`),
       sectionFields(s.id, P.LVE_OBJECTIFS),
       h('h3', { class: 'h3' }, 'Objectifs linguistiques'), h('div', { class: 'grid-3' }, P.LVE_LINGUISTIQUES.map(f => sectionFields(s.id, [f]))),
+      h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn btn-small', 'data-testid': 'lve-flashcards', onclick: () => flashcardsFromLexique(s.id) }, '🃏 Flashcards du lexique'),
+        h('span', { class: 'small muted' }, 'Crée (ou complète) des flashcards à imprimer et à projeter avec les mots « lexicaux », reliées à cette fiche. Écrivez « dog = chien » pour ajouter la traduction.')),
       sectionFields(s.id, [P.SESSION_SECTIONS[0].fields.find(f => f.key === 'prerequis')]),
       competencyBlock(s.id, { levels: lvs }))
     : h('section', { class: 'card', id: 'etape-objectifs' }, h('h2', {}, 'Objectifs et compétences'), sectionFields(s.id, P.SESSION_SECTIONS[0].fields), competencyBlock(s.id, { levels: lvs }));
@@ -185,7 +189,10 @@ function detail(id) {
     s.copiedFrom && store.get(s.copiedFrom) ? h('p', { class: 'muted small' }, 'Copie de ', h('a', { href: `#/seance/${s.copiedFrom}` }, P.sessionTitle(store.get(s.copiedFrom))), ' : les deux fiches évoluent séparément.') : null,
     visit ? h('p', { class: 'muted small' }, 'Mode visite : toutes les rubriques sont affichées et imprimées. Ce modèle reprend votre fiche personnelle ; il n’est pas un format imposé par l’inspection.') : null,
     h('div', { class: 'fs-layout' }, stepsNav(s, { multi, visit, reuse, save }),
-      h('div', { class: 'fs-main' }, ident, objectifs, materiel, variants, adaptations, phases, instit, analyse, after, checklist, links)));
+      h('div', { class: 'fs-main' }, ident, objectifs, materiel, variants, adaptations, phases, instit, analyse,
+        h('section', { class: 'card', id: 'etape-ink', 'data-testid': 'ink-card' }, h('h2', {}, '✍️ Notes à la main'),
+          inkPad({ get: () => store.get(s.id)?.ink, save: (ink) => store.update(s.id, { ink }, 'Notes manuscrites', { quiet: true }) })),
+        after, checklist, links)));
 }
 
 // ───────── Fiche par étapes (design I) : sommaire avec l'état de chaque étape, prête pour une visite x/10
@@ -256,6 +263,31 @@ function adaptationsBlock(s, cls) {
           onclick: () => save(store.get(s.id).adaptations.map(x => x.id === a.id ? { ...x, support: [x.support, ai.label].filter(Boolean).join(' ; ') } : x), 'Aide reprise dans l’adaptation', false) }, `${ai.label}${ai.effects?.at(-1) ? ' (' + ai.effects.at(-1).effect + ')' : ''}`))) : null,
         h('div', { class: 'fields' }, F.map(([k, l]) => bound({ label: l, value: a[k], compact: true, onSave: upd(k) }))));
     }) : h('p', { class: 'muted small' }, 'Aucune adaptation.'));
+}
+
+/** Mots du lexique : « dog, cat » ou une ligne par mot ; « dog = chien », « dog : chien », « dog (chien) » donnent la traduction. */
+export function lexiqueWords(text = '') {
+  return String(text).split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).map(x => {
+    const m = x.match(/^(.+?)\s*(?:=|:|→|->|\()\s*(.+?)\)?$/);
+    return m ? { a: m[1].trim(), b: m[2].trim() } : { a: x, b: '' };
+  }).filter(w => w.a.length <= 60);
+}
+async function flashcardsFromLexique(sid) {
+  const s = store.get(sid); const words = lexiqueWords(s.lingLexicaux);
+  if (!words.length) { toast('Écrivez d’abord les mots dans « Lexicaux » (ex. dog, cat, rabbit)', { kind: 'error' }); return; }
+  const J = await import('../jeux.js');
+  let g = J.gamesOfSession(sid).find(x => x.kind === 'flashcards' && !x.deletedAt);
+  if (g) {
+    const have = new Set((g.items || []).map(i => String(i.a).toLowerCase()));
+    const add = words.filter(w => !have.has(w.a.toLowerCase()));
+    if (add.length) await store.update(g.id, { items: [...(g.items || []), ...add] }, `${add.length} mot(s) ajouté(s) aux flashcards`);
+    toast(add.length ? `${add.length} mot(s) ajouté(s) aux flashcards` : 'Les flashcards ont déjà tous ces mots');
+  } else {
+    g = await store.create('game', { title: `Flashcards — ${s.theme || s.title || 'lexique'}`, kind: 'flashcards', subject: s.subject || 'Langues vivantes', level: (s.levels || [])[0] || '',
+      sessionId: sid, consigne: '', items: words, options: { bingoCards: 6, bingoSize: 4 } }, 'Flashcards du lexique');
+    toast(`Flashcards créées (${words.length} mots) : ajoutez une image à chaque mot si vous voulez`);
+  }
+  location.hash = `#/jeux/${g.id}`;
 }
 
 // Déroulé de la discipline : l'appliquer à cette fiche, ou enregistrer les phases de cette fiche comme déroulé de la discipline.

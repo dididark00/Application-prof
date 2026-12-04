@@ -8,7 +8,7 @@ qrcode.stringToBytes = (s) => Array.from(new TextEncoder().encode(s));
 
 export const WIDGETS = [
   ['date', 'Date du jour'], ['message', 'Message'], ['programme', 'Programme du jour'], ['consigne', 'Consigne'],
-  ['rituel', 'Rituels du matin'], ['tirage', 'Tirage au sort'], ['picto', 'Pictogramme'], ['feu', 'Feu du bruit'],
+  ['rituel', 'Rituels du matin'], ['anglais', 'Morning routine (anglais)'], ['tirage', 'Tirage au sort'], ['picto', 'Pictogramme'], ['feu', 'Feu du bruit'],
   ['timer', 'Timer'], ['chrono', 'Chronomètre'], ['horloge', 'Horloge'], ['groupes', 'Groupes'], ['devoirs', 'Devoirs'], ['support', 'Support'],
   ['qr', 'QR code'], ['des', 'Dés'], ['vote', 'Vote'], ['tableau', 'Tableau blanc'],
 ];
@@ -18,6 +18,7 @@ const it = (key, x, y, w, h, scale = 1) => ({ key, x, y, w, h, scale });
 export const TEMPLATES = [
   ['vide', 'Vide', []],
   ['rituels', 'Rituels du matin', [it('rituel', 2, 3, 60, 62), it('horloge', 65, 3, 33, 50), it('tirage', 65, 56, 33, 40), it('programme', 2, 68, 60, 29, .8)]],
+  ['anglais', 'Rituel d’anglais', [it('anglais', 2, 3, 62, 94), it('horloge', 66, 3, 32, 46), it('tirage', 66, 52, 32, 45)]],
   ['classe', 'Travail en classe', [it('date', 2, 2, 50, 9), it('consigne', 2, 13, 64, 84), it('timer', 69, 2, 29, 44), it('picto', 69, 48, 16, 49), it('feu', 87, 48, 11, 49)]],
   ['ateliers', 'Ateliers', [it('groupes', 2, 2, 68, 95), it('timer', 72, 2, 26, 40), it('picto', 72, 44, 26, 30), it('feu', 72, 76, 26, 21)]],
 ];
