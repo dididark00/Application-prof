@@ -81,6 +81,7 @@ function general() {
   return h('div', { class: 'stack' }, appearance(), form, deroulesCard(),
     h('div', { class: 'card' }, h('h2', {}, 'À propos'),
       h('p', {}, `Version ${backup.APP_VERSION} — étapes 1 à 5 réalisées. Les données sont enregistrées dans ce navigateur, sur cet appareil.`),
+      h('p', { class: 'small muted', 'data-testid': 'copyright' }, '© dididark00 — tous droits réservés. Le code de Neko n’est pas libre : il ne peut être copié, modifié ou réutilisé sans autorisation. Les polices, cartes, programmes officiels et frises fournis gardent leur propre licence.'),
       h('p', { class: 'muted' }, 'Service, binôme et niveaux se règlent dans l’onglet Classes. Calendrier et périodes dans Années et périodes.')));
 }
 

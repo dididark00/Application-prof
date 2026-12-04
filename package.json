@@ -1,6 +1,7 @@
 {
   "name": "classeur",
-  "version": "0.25.0",
+  "version": "0.25.1",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "description": "Application de gestion de classe (PWA, sans dépendance à l'exécution)",

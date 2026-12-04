@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (278) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 289 entrées.
+Légende : ✅ Réalisé (279) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 290 entrées.
 
 ## Étape 1 — Socle
 
@@ -317,3 +317,4 @@ Légende : ✅ Réalisé (278) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §5 Préparation | Atelier de frises : 100 nouveaux motifs originaux (CC0), soit 150 en tout, 15 par niveau et par type (vagues, ronds liés, boucles de plusieurs tailles, grecques, hexagones, étoiles, spirales carrées, perspectives…) ; modifier un motif (titre, objectif, consigne, niveau, difficulté) ou le supprimer de son atelier, puis le remettre | Choix gardés dans les réglages (et les sauvegardes) ; la bibliothèque d’origine n’est jamais réécrite ; le tracé et les flèches d’un motif ne changent pas. |
 | ✅ | §5 Préparation | Déroulés des fiches par discipline : les phases d’une fiche prennent les noms de sa discipline (arts plastiques : installation, motivation et incitation, pratique, verbalisation, lien aux œuvres ; sciences : situation de départ, hypothèses, investigation, mise en commun, application) sans changer le modèle de fiche ; « Appliquer le déroulé » sur une fiche existante (rien n’est effacé) ; enregistrer ses propres phases comme déroulé d’une discipline | Réglages › Général › Déroulés des fiches par discipline. Les autres disciplines gardent les phases habituelles. |
 | ✅ | §5 Préparation | Modèles de fiche de préparation : « Classique » ou « Langues vivantes » (d’après la fiche d’anglais de l’enseignante : thème, cycle et niveau, objectifs culturels, pragmatiques / tâche finale, linguistiques lexicaux-grammaticaux-phonologiques, prérequis, supports, déroulement en 4 colonnes « ce que dit la PE / ce que font les élèves / capacités mises en œuvre », page 2 « analyse de la séance ») ; choisi d’après la discipline, modifiable sur chaque fiche ; impression au même modèle, version vierge comprise ; déroulé d’anglais proposé (rituels, réactivation, découverte, entraînement, production, bilan) | Changer de modèle ne perd rien : les rubriques de l’autre modèle restent enregistrées. |
+| ✅ | §15 Fiabilité | Licence « tous droits réservés » : fichier LICENCE.md (code non libre, éléments de tiers listés avec leur licence), mention dans le LISEZMOI et dans Réglages |  |
