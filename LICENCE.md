@@ -1,6 +1,6 @@
 # Neko 猫 — licence
 
-Copyright © 2025-2026 dididark00. **Tous droits réservés.**
+Copyright © 2025-2026 athenarc. **Tous droits réservés.**
 
 Le code source de Neko (application, styles, scripts, outils et tests de ce dépôt) est protégé par le droit d’auteur.
 **Aucune licence n’est accordée.** Sans autorisation écrite préalable de l’autrice, il est interdit de copier,
