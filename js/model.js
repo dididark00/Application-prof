@@ -83,6 +83,9 @@ export function currentYear() {
   const y = s.currentYearId && store.get(s.currentYearId);
   return y && !y.deletedAt ? y : null;
 }
+/** Année de PES (professeure stagiaire) ? Réglé année par année : les outils PES (page « PES et visites »,
+ *  carnet de réflexion) disparaissent les années où ce n'est pas coché. Années créées avant ce réglage : oui. */
+export const isPES = (y = currentYear()) => !!y && y.pes !== false;
 /** Situe une date dans l'année : période en cours, vacances entre deux périodes, hors année. */
 export function situate(year, date = todayIso()) {
   if (!year) return { kind: 'none' };

@@ -1,7 +1,7 @@
 // Fichier généré par tools/build-sw.mjs — ne pas modifier à la main.
 // Met en cache l'application pour un fonctionnement hors connexion.
 // Les données ne passent jamais par ce fichier : elles restent dans IndexedDB.
-const CACHE = 'classeur-c5c52902bb34';
+const CACHE = 'classeur-69576d82e7e9';
 const OCR_CACHE = 'ocr-tesseract-wasm-1';
 const ASSETS = [
   "./",
@@ -112,6 +112,7 @@ const ASSETS = [
   "js/labels.js",
   "js/link-comps.js",
   "js/main.js",
+  "js/memo.js",
   "js/model.js",
   "js/ocr.js",
   "js/orga.js",
@@ -123,16 +124,19 @@ const ASSETS = [
   "js/pages/ateliers.js",
   "js/pages/attestations.js",
   "js/pages/avancement.js",
+  "js/pages/avent.js",
   "js/pages/bibliotheque.js",
   "js/pages/bilans.js",
   "js/pages/cahier-activite.js",
   "js/pages/cahier.js",
+  "js/pages/comptines.js",
   "js/pages/contacts.js",
   "js/pages/devoirs.js",
   "js/pages/diaporamas.js",
   "js/pages/differenciation.js",
   "js/pages/dossiers.js",
   "js/pages/edt.js",
+  "js/pages/emotions.js",
   "js/pages/enclasse.js",
   "js/pages/eps-gen.js",
   "js/pages/eps.js",
@@ -165,6 +169,7 @@ const ASSETS = [
   "js/pages/pes.js",
   "js/pages/placeholder.js",
   "js/pages/plan.js",
+  "js/pages/plantravail.js",
   "js/pages/programmations.js",
   "js/pages/progressions.js",
   "js/pages/projection.js",

@@ -78,11 +78,24 @@ function general() {
       h('span', { class: 'muted small' }, 'Ajoute ce qui manque (Histoire-géographie, Sciences et technologie, domaines complémentaires…) sans rien retirer.')),
     field('Disciplines et domaines', h('textarea', { name: 'subjects', rows: 12, 'data-testid': 'subjects' }, model.subjectsText()), 'Utilisées dans l’emploi du temps, les programmations, les fiches et les fichiers. Renommer une discipline ne modifie pas les fiches existantes.'),
     h('div', { class: 'row' }, h('button', { class: 'btn btn-primary', type: 'submit' }, 'Enregistrer')));
-  return h('div', { class: 'stack' }, appearance(), form, deroulesCard(),
+  return h('div', { class: 'stack' }, appearance(), anneeCard(), form, deroulesCard(),
     h('div', { class: 'card' }, h('h2', {}, 'À propos'),
       h('p', {}, `Version ${backup.APP_VERSION} — étapes 1 à 5 réalisées. Les données sont enregistrées dans ce navigateur, sur cet appareil.`),
       h('p', { class: 'small muted', 'data-testid': 'copyright' }, '© athenarc — tous droits réservés. Le code de Neko n’est pas libre : il ne peut être copié, modifié ou réutilisé sans autorisation. Les polices, cartes, programmes officiels et frises fournis gardent leur propre licence.'),
       h('p', { class: 'muted' }, 'Service, binôme et niveaux se règlent dans l’onglet Classes. Calendrier et périodes dans Années et périodes.')));
+}
+
+// Cette année : outils PES et binôme, à éteindre l'année suivante (rien n'est effacé).
+function anneeCard() {
+  const y = model.currentYear(); if (!y) return null;
+  const cls = model.currentClass();
+  return h('section', { class: 'card', 'data-testid': 'annee-card' }, h('h2', {}, `Cette année (${y.label})`),
+    h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: model.isPES(y), 'data-testid': 'annee-pes', onchange: async (e) => {
+      await store.update(y.id, { pes: e.target.checked }, e.target.checked ? 'Année de PES' : 'Outils PES masqués'); toast(e.target.checked ? 'Outils PES affichés' : 'Outils PES masqués (rien n’est effacé)');
+    } }), 'Je suis professeure stagiaire (PES) : page « PES et visites », carnet de réflexion après les séances'),
+    h('p', { class: 'small' }, cls ? (model.hasBinome(cls) ? `Binôme : oui pour ${cls.name} (transmissions, jours de la binôme). ` : `Binôme : non pour ${cls.name}. `) : '',
+      cls ? h('a', { href: '#/reglages/classes' }, 'Changer dans Réglages › Classes') : null),
+    h('p', { class: 'small muted' }, 'L’année prochaine : en créant la nouvelle année, la case PES est décochée ; le binôme se règle classe par classe. Les données de cette année restent consultables.'));
 }
 
 // Déroulés par discipline : phases nommées autrement selon la discipline (le modèle de fiche ne change pas)
@@ -205,9 +218,11 @@ function yearDialog(year) {
   presetSel.addEventListener('change', applyPreset);
   if (!editing) applyPreset(); else drawPeriods();
 
+  const pesBox = h('input', { type: 'checkbox', checked: editing ? model.isPES(year) : false, 'data-testid': 'year-pes' });
   const body = h('div', { class: 'form' },
     editing ? null : field('Point de départ', presetSel, 'Dates issues de service-public.gouv.fr (consulté le 19/10/2026). Vérifiez-les et modifiez-les si besoin.'),
     h('div', { class: 'grid-3' }, field('Nom', label), field('Début', start), field('Fin', end)),
+    h('label', { class: 'inline' }, pesBox, 'Cette année, je suis professeure stagiaire (PES) : page « PES et visites » et carnet de réflexion'),
     h('h3', {}, 'Périodes'),
     h('table', { class: 'table table-edit' }, h('thead', {}, h('tr', {}, h('th', {}, 'Nom'), h('th', {}, 'Début'), h('th', {}, 'Fin'), h('th', {}, ''))), tbody),
     h('button', { class: 'btn', type: 'button', onclick: () => { periods.push({ id: store.uid(), name: `Période ${periods.length + 1}`, start: '', end: '' }); drawPeriods(); } }, icon('plus', 16), 'Ajouter une période'),
@@ -218,7 +233,7 @@ function yearDialog(year) {
     { label: 'Enregistrer', primary: true, onClick: async () => {
       const errs = validateYear(label.value.trim(), start.value, end.value, periods);
       if (errs.length) { errors.replaceChildren(...errs.map(e => h('p', {}, e))); return false; }
-      const data = { label: label.value.trim(), start: start.value, end: end.value, periods: periods.map(p => ({ ...p, name: p.name.trim() })) };
+      const data = { label: label.value.trim(), start: start.value, end: end.value, pes: pesBox.checked, periods: periods.map(p => ({ ...p, name: p.name.trim() })) };
       if (editing) await store.update(year.id, data, `Modification de l’année ${data.label}`);
       else {
         if (presetSel.value) Object.assign(data, { zone: preset.zone, source: preset.source, noSchoolDays: preset.noSchoolDays });

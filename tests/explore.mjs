@@ -69,6 +69,7 @@ async function run(width, height, tag) {
         await handle.click({ timeout: 2500 });
         clicked++;
         await page.waitForTimeout(150);
+        if (await page.locator('.big-overlay').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(80); }
         if (await page.locator('.modal-backdrop').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(80); while (await page.locator('.modal-backdrop').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(80); if (await page.locator('.modal-backdrop').count()) { await page.locator('.modal-head .icon-btn').last().click().catch(() => {}); } } }
         if (page.url() !== before || !(await page.evaluate(h => location.hash === h, r))) { await page.evaluate(h => { location.hash = h; }, r); await page.waitForTimeout(250); }
       } catch (e) { if (!/Timeout|detached|not attached|intercepts/.test(e.message)) note(`${tag} ${r}`, `clic « ${t} » : ${e.message.split('\n')[0]}`); }

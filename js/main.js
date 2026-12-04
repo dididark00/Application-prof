@@ -54,6 +54,10 @@ import * as pArgent from './pages/argent.js';
 import * as pMateriel from './pages/materiel.js';
 import * as pEtiquettes from './pages/etiquettes.js';
 import * as pJeux from './pages/jeux.js';
+import * as pEmotions from './pages/emotions.js';
+import * as pPlansTravail from './pages/plantravail.js';
+import * as pComptines from './pages/comptines.js';
+import * as pAvent from './pages/avent.js';
 import * as pEps from './pages/eps.js';
 import * as pInfos from './pages/infos.js';
 import * as pOutils from './pages/outils.js';
@@ -134,6 +138,10 @@ const ROUTES = {
   materiel: pMateriel,
   etiquettes: pEtiquettes,
   jeux: pJeux,
+  emotions: pEmotions,
+  'plans-travail': pPlansTravail,
+  comptines: pComptines,
+  avent: pAvent,
   eps: pEps,
   infos: pInfos,
   outils: pOutils,

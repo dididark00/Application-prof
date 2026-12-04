@@ -45,7 +45,32 @@ export function render({ params, rerender }) {
         return h('a', { class: 'card link-card', href: `#/pes/${v.id}`, 'data-testid': 'pes-visit' },
           h('div', { class: 'card-head' }, h('strong', {}, `${v.date ? model.frDate(v.date, { weekday: 'short', day: 'numeric', month: 'short' }) : 'date à fixer'} — ${v.visitType || 'visite'}`), v.feedback ? badge('retour noté', 'ok') : (v.date && v.date < today ? badge('retour à noter', 'warn') : badge('à venir', 'info'))),
           h('p', { class: 'muted small' }, [v.visitor, s ? `séance : ${P.sessionTitle(s)}` : 'séance à choisir', (v.actions || []).length ? `${v.actions.length} action(s)` : null].filter(Boolean).join(' · ')));
-      })) : emptyState('Aucune visite', 'Ajoutez une visite et reliez-la à la fiche de séance observée : la fiche en mode « visite » s’imprime depuis la séance.')));
+      })) : emptyState('Aucune visite', 'Ajoutez une visite et reliez-la à la fiche de séance observée : la fiche en mode « visite » s’imprime depuis la séance.')),
+    reflexionCard());
+}
+
+// ───────── Carnet de réflexion : les réflexions notées après les séances (cahier journal › Plus › Réflexion PES)
+const REFL = [['marche', 'Ce qui a bien marché'], ['changer', 'Ce que je changerais'], ['appris', 'Ce que j’ai appris']];
+export function reflexions() {
+  return store.all('occurrence').filter(o => !o.deletedAt && o.reflexion && Object.values(o.reflexion).some(Boolean))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.start || '').localeCompare(a.start || ''))
+    .map(o => { const s = o.sessionId ? store.get(o.sessionId) : null; return { o, title: [o.subject, s ? P.sessionTitle(s) : o.title].filter(Boolean).join(' — ') || 'Séance' }; });
+}
+function reflexionCard() {
+  const list = reflexions();
+  return h('section', { class: 'card', 'data-testid': 'pes-reflexions' },
+    h('div', { class: 'card-head' }, h('h2', {}, `Carnet de réflexion${list.length ? ` (${list.length})` : ''}`),
+      list.length ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'pes-reflexions-print', onclick: () => printDocument(printReflexions(list)) }, 'Imprimer ou PDF…') : null),
+    list.length ? h('div', { class: 'stack' }, list.map(({ o, title }) => h('article', { class: 'refl-item', 'data-testid': 'pes-reflexion' },
+      h('p', { class: 'small muted' }, `${model.frDate(o.date, { weekday: 'long', day: 'numeric', month: 'long' })}${o.start ? ` · ${o.start}` : ''}`), h('strong', {}, title),
+      h('dl', { class: 'refl-dl' }, REFL.filter(([k]) => o.reflexion[k]).flatMap(([k, l]) => [h('dt', {}, l), h('dd', { class: 'pre' }, o.reflexion[k])])),
+      h('a', { class: 'btn btn-link small', href: `#/cahier?d=${o.date}` }, 'Voir au cahier journal'))))
+      : h('p', { class: 'muted small' }, 'Après une séance : cahier journal › « Plus » › « Réflexion PES… ». Trois questions rapides ; tout se relit ici avant vos visites et entretiens.'));
+}
+function printReflexions(list) {
+  return h('div', { class: 'print-doc' }, h('header', { class: 'print-head' }, h('h1', {}, 'Carnet de réflexion'), h('p', {}, `${list.length} séance(s)`)),
+    list.map(({ o, title }) => h('div', { class: 'keep' }, h('h2', { class: 'print-h2' }, `${model.frDate(o.date, { weekday: 'long', day: 'numeric', month: 'long' })} — ${title}`),
+      h('table', { class: 'print-table' }, h('tbody', {}, REFL.map(([k, l]) => h('tr', {}, h('th', { style: { width: '28%' } }, l), h('td', { class: 'pre' }, o.reflexion[k] || ''))))))));
 }
 
 function itemDialog(kind, it = null) {

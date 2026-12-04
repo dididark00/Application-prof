@@ -5,9 +5,10 @@ import { mkdirSync } from 'node:fs';
 const BASE = process.env.BASE || 'http://localhost:8080/';
 const OUT = new URL('./out/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
 let passed = 0, failed = 0;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 const ctx = await browser.newContext({ locale: 'fr-FR', viewport: { width: 1280, height: 900 }, bypassCSP: true });
 await ctx.addInitScript(() => { try { if (!localStorage.getItem('classeur.cahier.layout')) localStorage.setItem('classeur.cahier.layout', 'liste'); } catch { /* */ } });
+await ctx.grantPermissions(['microphone'], { origin: new URL(BASE).origin });
 const page = await ctx.newPage();
 const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 async function test(name, fn) { try { await fn(); passed++; console.log(`✔ ${name}`); } catch (e) { failed++; console.log(`✘ ${name}\n   `, e.message); try { await page.screenshot({ path: `${OUT}echec-idees-${failed}.png` }); } catch { /* */ } } }
@@ -105,6 +106,89 @@ await test('Notes à la main dans le cahier journal : enregistrées sur l’acti
   eq(await page.getByTestId('entry-ink-tag').count(), 1, 'repère « notes » sur l’activité');
   const pr = await S(`const D = await import('./js/printdocs.js'); return D.printDay(model.currentClass(), arg).querySelectorAll('.cjp-ink path').length`, d);
   eq(pr, 2, 'imprimé avec la journée');
+});
+
+await test('Mémo vocal sur une fiche : enregistrer, titrer, supprimer (sur l’appareil)', async () => {
+  await go(`#/seance/${lve}`);
+  const start = page.getByTestId('memo-start'); await start.scrollIntoViewIfNeeded();
+  if (await start.isDisabled()) { console.log('   (enregistrement indisponible dans ce navigateur de test)'); return; }
+  await start.click(); await page.waitForTimeout(1500); await page.getByTestId('memo-stop').click(); await page.waitForTimeout(800);
+  eq(await S(`return (store.get(arg).memos || []).length`, lve), 1, 'mémo enregistré');
+  await page.getByTestId('memo-label').first().fill('Penser aux flashcards'); await page.getByTestId('memo-label').first().blur(); await page.waitForTimeout(200);
+  eq(await S(`return store.get(arg).memos[0].label`, lve), 'Penser aux flashcards', 'titre');
+  await page.getByTestId('memo-delete').first().click(); await page.waitForTimeout(250);
+  eq(await S(`return (store.get(arg).memos || []).length`, lve), 0, 'supprimé');
+});
+
+await test('PES : carnet de réflexion depuis le cahier journal, relu et imprimé ; masqué si ce n’est plus une année de PES', async () => {
+  const d = await S(`const cls = model.currentClass(); const PL = await import('./js/planning.js');
+    for (let k = 0; k < 30; k++) { const x = model.addDays('2026-11-02', k); const p = PL.dayPlan(cls, x); if (p.school.ok && p.entries.some(e => e.kind !== 'event')) return x; } return null;`);
+  await go(`#/cahier?d=${d}`);
+  await page.getByTestId('entry-more').first().click(); await page.getByTestId('entry-reflexion').first().click(); await page.waitForTimeout(200);
+  await page.getByTestId('refl-marche').fill('Les élèves ont bien manipulé les plaques.'); await page.getByTestId('refl-changer').fill('Donner la consigne avant de distribuer.');
+  await page.getByTestId('refl-save').click(); await page.waitForTimeout(300);
+  await go('#/pes');
+  eq(await page.getByTestId('pes-reflexion').count(), 1, 'réflexion dans le carnet');
+  assert((await page.getByTestId('pes-reflexions').innerText()).includes('Donner la consigne avant de distribuer.'), 'texte');
+  const pr = await page.evaluate(async () => { const M = await import('./js/pages/pes.js'); return M.reflexions().length; }); eq(pr, 1, 'liste pour l’impression');
+  await go('#/reglages/general'); await page.getByTestId('annee-pes').uncheck(); await page.waitForTimeout(300);
+  eq(await page.evaluate(async () => (await import('./js/router.js')).isHidden('organisation', 'pes')), true, 'page PES masquée');
+  await go(`#/cahier?d=${d}`); await page.getByTestId('entry-more').first().click();
+  eq(await page.getByTestId('entry-reflexion').count(), 0, 'plus de réflexion PES dans le cahier'); await page.keyboard.press('Escape');
+  await go('#/reglages/general'); await page.getByTestId('annee-pes').check(); await page.waitForTimeout(300);
+  eq(await page.evaluate(async () => (await import('./js/router.js')).isHidden('organisation', 'pes')), false, 'PES réaffiché, rien d’effacé');
+  eq(await page.evaluate(async () => (await import('./js/pages/pes.js')).reflexions().length), 1, 'réflexion gardée');
+});
+
+await test('Météo des émotions : humeurs du jour, alerte après 3 jours d’école difficiles', async () => {
+  await go('#/emotions?d=2026-11-05');
+  const rows = page.getByTestId('mood-row'); assert(await rows.count() > 3, 'élèves listés');
+  await rows.nth(0).getByTestId('mood-content').click(); await page.waitForTimeout(200);
+  await rows.nth(1).getByTestId('mood-triste').click(); await page.waitForTimeout(200);
+  assert((await page.getByTestId('mood-summary').innerText()).includes('😀 1'), 'résumé');
+  eq(await page.getByTestId('mood-alert').count(), 0, 'pas encore d’alerte');
+  await S(`const cls = model.currentClass(); const st = model.studentsOfClass(cls.id, { date: '2026-11-05' }).map(x => x.student).sort((a, b) => (a.firstName || '').localeCompare(b.firstName || ''))[1];
+    for (const d of ['2026-11-03', '2026-11-02']) await store.create('mood', { classId: cls.id, studentId: st.id, date: d, mood: 'triste', sensitive: true });`);
+  await go('#/emotions?d=2026-11-04'); await go('#/emotions?d=2026-11-05');
+  eq(await page.getByTestId('mood-alert').count(), 1, 'alerte « à surveiller »');
+  await rows.nth(0).getByTestId('mood-content').click(); await page.waitForTimeout(200);
+  assert(!(await page.getByTestId('mood-summary').innerText()).includes('😀'), 'retoucher la même humeur l’enlève');
+  const pay = await page.evaluate(() => localStorage.getItem('classeur-projection-payload') || '');
+  assert(!pay.includes('triste'), 'jamais projeté');
+});
+
+await test('Plans de travail : tâches pour tous et pour un élève, une feuille par élève', async () => {
+  await go('#/plans-travail'); await page.getByTestId('wp-new').click(); await page.waitForTimeout(400);
+  await page.getByTestId('wp-task-add').click(); await page.getByTestId('wp-task-label').fill('Fichier de maths p. 12, ex. 1 à 3'); await page.getByTestId('wp-task-save').click(); await page.waitForTimeout(250);
+  await page.getByTestId('wp-task-add').click(); await page.getByTestId('wp-task-label').fill('Relire le texte 4 à voix haute'); await page.getByTestId('wp-task-for').selectOption('eleves');
+  await page.getByTestId('wp-task-student').first().check(); await page.getByTestId('wp-task-save').click(); await page.waitForTimeout(250);
+  eq(await page.getByTestId('wp-task').count(), 2, 'deux tâches');
+  const r = await S(`const M = await import('./js/pages/plantravail.js'); const cls = model.currentClass(); const p = M.plansOf(cls.id)[0];
+    const sts = model.studentsOfClass(cls.id).map(x => x.student); const doc = M.printPlan(p, cls, sts, () => '');
+    return { sheets: doc.querySelectorAll('.wp-sheet').length, n: sts.length, rows: [...doc.querySelectorAll('.wp-sheet')].map(s => s.querySelectorAll('tbody tr').length) };`);
+  eq(r.sheets, r.n, 'une feuille par élève'); eq(r.rows.filter(x => x === 2).length, 1, 'un seul élève a la tâche en plus'); assert(r.rows.every(x => x >= 1), 'tout le monde a la tâche commune');
+});
+
+await test('Comptines : 4 comptines du domaine public, paroles en grand', async () => {
+  await go('#/comptines'); await page.getByTestId('song-pd').click(); await page.waitForTimeout(400);
+  eq(await page.getByTestId('song-card').count(), 4, 'quatre comptines');
+  await page.getByTestId('song-card').filter({ hasText: 'Twinkle' }).click(); await page.waitForTimeout(300);
+  await page.getByTestId('song-big').click(); await page.waitForTimeout(300);
+  assert((await page.getByTestId('song-overlay').innerText()).includes('How I wonder what you are!'), 'paroles affichées');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  eq(await page.getByTestId('song-overlay').count(), 0, 'fermé');
+});
+
+await test('Calendrier de l’Avent : ouvrir une case, cases à venir fermées en décembre', async () => {
+  const c = await page.evaluate(async () => { const A = await import('./js/pages/avent.js'); return [A.canOpen(4, '2026-12-04'), A.canOpen(5, '2026-12-04'), A.canOpen(20, '2027-01-10'), A.AVENT_DEFAUT.length]; });
+  eq(c, [true, false, true, 24], 'règles d’ouverture');
+  await go('#/avent'); await page.getByTestId('avent-1').click(); await page.waitForTimeout(300);
+  assert((await page.getByTestId('avent-overlay').innerText()).includes('bonjour dans trois langues'), 'contenu en grand');
+  await page.getByTestId('avent-overlay').click(); await page.waitForTimeout(300);
+  assert((await page.getByTestId('avent-1').getAttribute('class')).includes('open'), 'case ouverte gardée');
+  await page.getByTestId('avent-edit').click(); const ta = page.getByTestId('avent-items');
+  const v = (await ta.inputValue()).split('\n'); v[0] = 'Défi : sourire à tout le monde.'; await ta.fill(v.join('\n')); await page.getByTestId('avent-save').click(); await page.waitForTimeout(300);
+  assert((await page.getByTestId('avent-1').innerText()).includes('sourire'), 'case modifiée');
 });
 
 await test('Aucune erreur dans la console', async () => eq(errors.length, 0, errors.join(' | ')));

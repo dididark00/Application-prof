@@ -33,6 +33,8 @@ export function currentLocation(route = parseHash()) {
 export function isHidden(rubId, subId) {
   const s = store.getSettings(); const hidden = s.hiddenModules || [];
   // Transmissions binôme : masquées tant que la classe affichée n'a pas de binôme.
+  // PES et visites : seulement les années de PES (réglage de l'année).
+  if (rubId === 'organisation' && subId === 'pes') { const y = s.currentYearId && store.get(s.currentYearId); if (y && y.pes === false) return true; }
   if (rubId === 'organisation' && subId === 'transmissions') { const c = s.currentClassId && store.get(s.currentClassId); if (c && (c.binome?.active === false || !(c.binome?.name || c.serviceDays?.length))) return true; }
   return hidden.includes(rubId) || (subId && hidden.includes(`${rubId}/${subId}`));
 }

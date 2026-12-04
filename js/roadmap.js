@@ -341,6 +341,13 @@ export const ROADMAP = [
   R(5, '§19 Atelier', 'Fiche d’anglais : « Flashcards du lexique » crée (ou complète, sans doublon) des flashcards reliées à la fiche à partir des mots « lexicaux » ; « dog = chien » ajoute la traduction', 'fait', 'Images et enregistrements à ajouter ensuite dans Jeux et anglais.'),
   R(5, '§7 Quotidien', 'Écran projeté : rituel d’anglais « Morning routine » (Hello everybody!, Today is…, yesterday / tomorrow, saison, météo en anglais, How are you today? avec humeurs à choisir) ; widget et disposition « Rituel d’anglais »', 'fait', 'Minuteur, tirage au sort, feu du bruit (micro), tableau blanc et projection des frises existaient déjà.'),
   R(5, '§5 Préparation', 'Notes à la main (stylet, Apple Pencil, souris ou doigt) sur les fiches de séance et les activités du cahier journal : couleurs, épaisseurs, gomme, dernier trait, tout effacer, zone agrandissable ; la paume est ignorée quand on écrit au stylet ; imprimées avec la fiche et avec la journée', 'fait', 'Enregistrées en tracés (légers, nets à l’impression) ; pas sur la version vierge.'),
+  R(5, '§4 Années', 'Réglage « Je suis PES cette année » (année par année, décoché pour une nouvelle année) : masque la page « PES et visites » et la réflexion PES du cahier journal, sans rien effacer ; carte « Cette année » dans Réglages › Général (PES, binôme de la classe)', 'fait', 'Le binôme se règle déjà classe par classe (Réglages › Classes).'),
+  R(5, '§22 Visites', 'Carnet de réflexion PES : après une séance (cahier journal › Plus › Réflexion PES), ce qui a marché, ce que je changerais, ce que j’ai appris ; relu et imprimé dans PES et visites', 'fait', ''),
+  R(5, '§5 Préparation', 'Mémos vocaux sur les fiches, les activités du cahier journal et les comptines : enregistrés sur l’appareil, jamais envoyés ; titre facultatif ; 10 min au plus', 'fait', 'Pas de transcription automatique : elle passerait par un serveur (Apple ou Google).'),
+  R(5, '§8 Élèves', 'Météo des émotions : humeur de chaque élève chaque matin, résumé, alerte discrète après 3 jours d’école difficiles de suite ; jamais projetée ni dans les documents aux familles', 'fait', ''),
+  R(5, '§6 Planifier', 'Plans de travail : tâches de la semaine pour toute la classe, un niveau ou des élèves choisis ; impression d’une feuille par élève (fait, corrigé, mon avis, signature des parents)', 'fait', ''),
+  R(5, '§19 Atelier', 'Comptines et chants : paroles affichées en grand (plein écran), enregistrements sur l’appareil ; 4 comptines anglaises du domaine public proposées (Twinkle Twinkle, Row Your Boat, London Bridge, Old MacDonald)', 'fait', 'Les paroles de chansons protégées ne sont pas fournies : on tape les siennes.'),
+  R(5, '§7 Quotidien', 'Calendrier de l’Avent de la classe : 24 cases (défis, énigmes, mots d’anglais), modifiables ; contenu en grand à l’ouverture ; en décembre, les cases à venir restent fermées', 'fait', ''),
 
   // ── §23 Bibliothèque
   R(3, '§23 Bibliothèque', 'Catalogue (exemplaires distincts) et prêts ; un exemplaire = un prêt actif', 'fait'),
@@ -385,6 +392,8 @@ export const RUBRIQUES = [
     { id: 'exercices', groupe: 'Créer', titre: 'Générateurs d’exercices', route: 'exercices' },
     { id: 'importer', groupe: 'Mes ressources', titre: 'Importer un tableau (CSV)', route: 'importer' },
     { id: 'jeux', groupe: 'Créer', titre: 'Jeux et anglais', route: 'jeux' },
+    { id: 'comptines', groupe: 'Créer', titre: 'Comptines et chants', route: 'comptines' },
+    { id: 'plans-travail', groupe: 'Séquences et séances', titre: 'Plans de travail', route: 'plans-travail' },
     { id: 'eps-generateur', groupe: 'Créer', titre: 'Générateur EPS', route: 'eps-generateur' },
     { id: 'eps', groupe: 'Créer', titre: 'Schémas EPS', route: 'eps' },
     { id: 'etiquettes', groupe: 'Créer', titre: 'Étiquettes et affichages', route: 'etiquettes' },
@@ -412,6 +421,8 @@ export const RUBRIQUES = [
     { id: 'passation', groupe: 'Mes élèves', titre: 'Transmissions de fin d’année', route: 'passation' },
     { id: 'plan', groupe: 'Vie de la classe', titre: 'Plan de classe et groupes', route: 'plan' },
     { id: 'responsabilites', groupe: 'Vie de la classe', titre: 'Responsabilités', route: 'responsabilites' },
+    { id: 'emotions', groupe: 'Vie de la classe', titre: 'Météo des émotions', route: 'emotions' },
+    { id: 'avent', groupe: 'Vie de la classe', titre: 'Calendrier de l’Avent', route: 'avent' },
     { id: 'bibliotheque', groupe: 'Vie de la classe', titre: 'Bibliothèque', route: 'bibliotheque' },
   ]},
   { id: 'familles', titre: 'Familles', icone: 'home', sous: [

@@ -391,7 +391,7 @@ await test('Menu regroupé : Préparer en 4 groupes (menu, onglets, « Plus »),
   const groups = page.getByTestId('subtabs-groups').locator('a');
   eq(JSON.stringify(await groups.allInnerTexts()), JSON.stringify(['Mon année', 'Séquences et séances', 'Mes ressources', 'Créer']), 'groupes de Préparer');
   const pages = await page.locator('.subtabs-wrap > nav.subtabs:not(.subtabs-groups) a').allInnerTexts();
-  eq(JSON.stringify(pages), JSON.stringify(['Séquences', 'Fiches de séance', 'Leçons']), 'pages du groupe affiché');
+  eq(JSON.stringify(pages), JSON.stringify(['Séquences', 'Fiches de séance', 'Leçons', 'Plans de travail']), 'pages du groupe affiché');
   await groups.filter({ hasText: 'Créer' }).click(); await page.waitForTimeout(300);
   assert((await page.evaluate(() => location.hash)).startsWith('#/atelier'), 'le groupe ouvre sa première page');
   await page.setViewportSize({ width: 1280, height: 900 }); await page.waitForTimeout(200);

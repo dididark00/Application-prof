@@ -15,6 +15,7 @@ import * as G from '../groups.js';
 import { slideshowsOf, createFor } from './diaporamas.js';
 import { gamesOfSession } from '../jeux.js';
 import { inkPad } from '../ink.js';
+import { memoBlock } from '../memo.js';
 import { phaseDiagrams } from './eps.js';
 import { diagramsOfPhase } from '../eps.js';
 
@@ -190,8 +191,9 @@ function detail(id) {
     visit ? h('p', { class: 'muted small' }, 'Mode visite : toutes les rubriques sont affichées et imprimées. Ce modèle reprend votre fiche personnelle ; il n’est pas un format imposé par l’inspection.') : null,
     h('div', { class: 'fs-layout' }, stepsNav(s, { multi, visit, reuse, save }),
       h('div', { class: 'fs-main' }, ident, objectifs, materiel, variants, adaptations, phases, instit, analyse,
-        h('section', { class: 'card', id: 'etape-ink', 'data-testid': 'ink-card' }, h('h2', {}, '✍️ Notes à la main'),
-          inkPad({ get: () => store.get(s.id)?.ink, save: (ink) => store.update(s.id, { ink }, 'Notes manuscrites', { quiet: true }) })),
+        h('section', { class: 'card', id: 'etape-ink', 'data-testid': 'ink-card' }, h('h2', {}, '✍️ Notes à la main et mémos vocaux'),
+          inkPad({ get: () => store.get(s.id)?.ink, save: (ink) => store.update(s.id, { ink }, 'Notes manuscrites', { quiet: true }) }),
+          memoBlock({ get: () => store.get(s.id)?.memos, save: (memos) => store.update(s.id, { memos }, 'Mémos vocaux', { quiet: true }) })),
         after, checklist, links)));
 }
 

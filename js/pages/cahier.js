@@ -3,6 +3,7 @@
 // les reports conservent la séance d'origine et ses supports.
 import * as store from '../store.js';
 import { inkPad, hasInk } from '../ink.js';
+import { memoBlock } from '../memo.js';
 import { daySwitch } from './journee.js';
 import { diagramsOfSession } from '../eps.js';
 import * as model from '../model.js';
@@ -350,15 +351,38 @@ function printDayAsk(cls, date, plan) {
 }
 
 // Notes manuscrites d'une activité du cahier journal (enregistrées sur l'activité de ce jour).
-function inkDialog(cls, e) {
+// Enregistrement de l'activité de ce jour (créé au premier enregistrement si besoin).
+function entryRecord(cls, e) {
   let recId = e.kind === 'occ' ? e.occ.id : e.kind === 'event' ? e.event.id : null;
-  const cur = recId ? store.get(recId)?.ink : null;
+  return {
+    get: (k) => (recId ? store.get(recId)?.[k] : null),
+    save: async (patch, label) => { if (recId) return store.update(recId, patch, label, { quiet: true }); const r = await PL.patchEntry(e, cls, patch, label); recId = r?.id || null; return r; },
+  };
+}
+function inkDialog(cls, e) {
+  const R = entryRecord(cls, e);
   modal({ title: `Notes à la main — ${e.title || e.subject || 'activité'}`, wide: true,
-    body: inkPad({ get: () => cur, height: 520, testid: 'entry-ink-pad', save: async (ink) => {
-      if (recId) return store.update(recId, { ink }, 'Notes manuscrites', { quiet: true });
-      const r = await PL.patchEntry(e, cls, { ink }, 'Notes manuscrites'); recId = r?.id || null;
-    } }),
+    body: inkPad({ get: () => R.get('ink'), height: 520, testid: 'entry-ink-pad', save: (ink) => R.save({ ink }, 'Notes manuscrites') }),
     actions: [{ label: 'Fermer', primary: true }] });
+}
+function memoDialog(cls, e) {
+  const R = entryRecord(cls, e);
+  modal({ title: `Mémos vocaux — ${e.title || e.subject || 'activité'}`,
+    body: memoBlock({ get: () => R.get('memos'), save: (memos) => R.save({ memos }, 'Mémos vocaux'), testid: 'entry-memo' }),
+    actions: [{ label: 'Fermer', primary: true }] });
+}
+
+// Carnet de réflexion PES : trois questions après la séance, relues avant les visites (Organisation › PES et visites).
+export const REFLEXION = [['marche', 'Ce qui a bien marché'], ['changer', 'Ce que je changerais'], ['appris', 'Ce que j’ai appris (sur les élèves, sur moi)']];
+function reflexionDialog(cls, e) {
+  const R = entryRecord(cls, e); const cur = R.get('reflexion') || {};
+  const tas = REFLEXION.map(([k, l]) => [k, h('textarea', { rows: 3, 'data-testid': `refl-${k}`, 'aria-label': l }, cur[k] || '')]);
+  modal({ title: `Réflexion — ${e.title || e.subject || 'séance'} (${model.frShort(e.date)})`,
+    body: h('div', { class: 'form' }, tas.map(([k, t]) => field(REFLEXION.find(x => x[0] === k)[1], t)),
+      h('p', { class: 'small muted' }, 'Rien n’est obligatoire. Tout le carnet se relit et s’imprime dans Organisation › PES et visites.')),
+    actions: [{ label: 'Annuler' }, { label: 'Enregistrer', primary: true, testid: 'refl-save', onClick: async () => {
+      await R.save({ reflexion: Object.fromEntries(tas.map(([k, t]) => [k, t.value.trim()])) }, 'Réflexion PES'); toast('Réflexion enregistrée');
+    } }] });
 }
 
 function entryCard(cls, e, inConflict) {
@@ -383,6 +407,8 @@ function entryCard(cls, e, inConflict) {
     PL.groupOf(e, cls) ? badge(PL.groupOf(e, cls), 'info') : null, mode, statusBadge, e.kind === 'intervention' || e.intervention ? badge('intervention', 'info') : null,
     e.occ?.postponedFrom ? badge(`report du ${model.frShort(store.get(e.occ.postponedFrom)?.date)}`, 'info') : null,
     hasInk(e.occ?.ink || e.event?.ink) ? h('button', { type: 'button', class: 'tag', 'data-testid': 'entry-ink-tag', onclick: () => inkDialog(cls, e) }, '✍️ notes') : null,
+    (e.occ?.memos || e.event?.memos || []).length ? h('button', { type: 'button', class: 'tag', 'data-testid': 'entry-memo-tag', onclick: () => memoDialog(cls, e) }, `🎙️ ${(e.occ?.memos || e.event?.memos).length}`) : null,
+    e.occ?.reflexion && Object.values(e.occ.reflexion).some(Boolean) ? h('button', { type: 'button', class: 'tag', 'data-testid': 'entry-reflexion-tag', onclick: () => reflexionDialog(cls, e) }, '🪞 réflexion') : null,
     ...(e.occ?.frises || []).map(f => h('a', { class: 'tag', href: `#/frises?m=${encodeURIComponent(f.id)}&p=${encodeURIComponent(f.palette || '')}&r=${f.repeats || 4}`, 'data-testid': 'entry-frise' }, `Frise : ${f.title}`)));
 
   const body = [];
@@ -422,6 +448,8 @@ function entryCard(cls, e, inConflict) {
     active ? h('button', { class: 'btn btn-small', type: 'button', onclick: () => PL.setStatus(e, cls, e.status === 'annulée' ? 'prévue' : 'annulée') }, e.status === 'annulée' ? 'Rétablir' : 'Annuler') : null,
     h('details', { class: 'more' }, h('summary', { class: 'btn btn-small', 'data-testid': 'entry-more' }, 'Plus'), h('div', { class: 'more-menu', onclick: (ev) => { if (ev.target.closest('button')) ev.currentTarget.parentElement.open = false; } },
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-ink', onclick: () => inkDialog(cls, e) }, '✍️ Notes à la main…'),
+      h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-memo-open', onclick: () => memoDialog(cls, e) }, '🎙️ Mémos vocaux…'),
+      model.isPES() ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-reflexion', onclick: () => reflexionDialog(cls, e) }, '🪞 Réflexion PES…') : null,
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'attach-entry-file', onclick: () => FL.attachToEntry(cls, e) }, '📎 Joindre un fichier (à projeter, à imprimer, ressource)…'),
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'edit-activity', onclick: () => activityDialog(cls, e) }, 'Modifier l’activité (objectif, déroulement…)'),
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'duplicate-activity', title: 'Autre jour, ou au même moment pour une autre classe (côte à côte)', onclick: () => duplicateDialog(cls, e) }, 'Dupliquer…'),

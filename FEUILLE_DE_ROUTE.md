@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (284) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 295 entrées.
+Légende : ✅ Réalisé (291) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 302 entrées.
 
 ## Étape 1 — Socle
 
@@ -323,3 +323,10 @@ Légende : ✅ Réalisé (284) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §19 Atelier | Fiche d’anglais : « Flashcards du lexique » crée (ou complète, sans doublon) des flashcards reliées à la fiche à partir des mots « lexicaux » ; « dog = chien » ajoute la traduction | Images et enregistrements à ajouter ensuite dans Jeux et anglais. |
 | ✅ | §7 Quotidien | Écran projeté : rituel d’anglais « Morning routine » (Hello everybody!, Today is…, yesterday / tomorrow, saison, météo en anglais, How are you today? avec humeurs à choisir) ; widget et disposition « Rituel d’anglais » | Minuteur, tirage au sort, feu du bruit (micro), tableau blanc et projection des frises existaient déjà. |
 | ✅ | §5 Préparation | Notes à la main (stylet, Apple Pencil, souris ou doigt) sur les fiches de séance et les activités du cahier journal : couleurs, épaisseurs, gomme, dernier trait, tout effacer, zone agrandissable ; la paume est ignorée quand on écrit au stylet ; imprimées avec la fiche et avec la journée | Enregistrées en tracés (légers, nets à l’impression) ; pas sur la version vierge. |
+| ✅ | §4 Années | Réglage « Je suis PES cette année » (année par année, décoché pour une nouvelle année) : masque la page « PES et visites » et la réflexion PES du cahier journal, sans rien effacer ; carte « Cette année » dans Réglages › Général (PES, binôme de la classe) | Le binôme se règle déjà classe par classe (Réglages › Classes). |
+| ✅ | §22 Visites | Carnet de réflexion PES : après une séance (cahier journal › Plus › Réflexion PES), ce qui a marché, ce que je changerais, ce que j’ai appris ; relu et imprimé dans PES et visites |  |
+| ✅ | §5 Préparation | Mémos vocaux sur les fiches, les activités du cahier journal et les comptines : enregistrés sur l’appareil, jamais envoyés ; titre facultatif ; 10 min au plus | Pas de transcription automatique : elle passerait par un serveur (Apple ou Google). |
+| ✅ | §8 Élèves | Météo des émotions : humeur de chaque élève chaque matin, résumé, alerte discrète après 3 jours d’école difficiles de suite ; jamais projetée ni dans les documents aux familles |  |
+| ✅ | §6 Planifier | Plans de travail : tâches de la semaine pour toute la classe, un niveau ou des élèves choisis ; impression d’une feuille par élève (fait, corrigé, mon avis, signature des parents) |  |
+| ✅ | §19 Atelier | Comptines et chants : paroles affichées en grand (plein écran), enregistrements sur l’appareil ; 4 comptines anglaises du domaine public proposées (Twinkle Twinkle, Row Your Boat, London Bridge, Old MacDonald) | Les paroles de chansons protégées ne sont pas fournies : on tape les siennes. |
+| ✅ | §7 Quotidien | Calendrier de l’Avent de la classe : 24 cases (défis, énigmes, mots d’anglais), modifiables ; contenu en grand à l’ouverture ; en décembre, les cases à venir restent fermées |  |
