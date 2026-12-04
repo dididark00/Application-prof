@@ -10,6 +10,13 @@ de ce code, y compris pour créer une autre application.
 Le fait que ce dépôt soit consultable publiquement, ou que l’application soit accessible en ligne, ne donne
 aucun droit d’utilisation du code, sinon celui d’utiliser l’application telle qu’elle est publiée.
 
+**Fouille de textes et de données, intelligence artificielle.** Conformément à l’article L122-5-3 du Code de la
+propriété intellectuelle et à l’article 4 de la directive (UE) 2019/790, l’autrice **s’oppose expressément** à toute
+fouille de textes et de données (« text and data mining ») sur ce code, y compris pour constituer des jeux de données
+ou entraîner, affiner ou évaluer des modèles d’intelligence artificielle, et à toute reproduction de ce code par un
+outil d’intelligence artificielle. Cette réserve est aussi exprimée de façon lisible par machine dans l’application
+(balises `tdm-reservation` et `robots` de `index.html`).
+
 Pour toute demande d’autorisation : ouvrir une discussion (issue) sur ce dépôt.
 
 ## Éléments de tiers (gardent leur propre licence)
