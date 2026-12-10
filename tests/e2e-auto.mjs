@@ -148,6 +148,29 @@ await test('Préparer la semaine : une proposition par créneau vide, tout prép
   eq(await page.getByTestId('ws-item').count(), w.n, 'Annuler défait tout');
 });
 
+await test('Nouvelle fiche : on choisit la discipline, qui donne le bon modèle (modifiable ensuite)', async () => {
+  await go('#/preparations');
+  await page.getByTestId('new-session').click(); await page.waitForTimeout(250);
+  const pick = page.getByTestId('subject-pick'); await pick.waitFor();
+  assert((await pick.locator('[data-subject="Langues vivantes"]').innerText()).toLowerCase().includes('langues vivantes'), 'modèle annoncé pour l’anglais');
+  await page.screenshot({ path: `${OUT}auto-choix-discipline.png` });
+  await pick.locator('[data-subject="Langues vivantes"]').click(); await page.waitForTimeout(500);
+  assert(/#\/seance\//.test(await page.evaluate(() => location.hash)), 'fiche ouverte');
+  eq(await page.getByTestId('f-model').inputValue(), 'lve', 'modèle langues vivantes par défaut');
+  eq(await page.getByTestId('f-subject').inputValue(), 'Langues vivantes', 'discipline remplie');
+  await page.getByTestId('f-model').selectOption('classique'); await page.waitForTimeout(300);
+  eq(await page.getByTestId('f-model').inputValue(), 'classique', 'modifiable ensuite');
+  await go('#/preparations');
+  await page.getByTestId('new-session').click(); await page.waitForTimeout(250);
+  await pick.locator('[data-subject="Arts plastiques"]').click(); await page.waitForTimeout(500);
+  const ph = await S(`return store.get(location.hash.split('/').pop()).phases.map(p => p.title)`);
+  assert(ph.length && ph.some(x => /pratique/i.test(x || '')), `déroulé d’arts : ${ph}`);
+  await go('#/preparations'); const n = await S(`return store.all('session').length`);
+  await page.getByTestId('new-session').click(); await page.waitForTimeout(250);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+  eq(await S(`return store.all('session').length`), n, 'fermer ne crée rien');
+});
+
 await test('Pas d’erreur dans la console', async () => { eq(errors.filter(e => !/favicon|Failed to load resource/.test(e)), [], 'erreurs'); });
 console.log(`\n${passed} réussi(s), ${failed} échec(s)`);
 await browser.close();

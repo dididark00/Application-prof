@@ -355,6 +355,7 @@ export const ROADMAP = [
   R(5, '§47 Automatismes', 'Ambiance sonore de travail dans le timer (pluie, bruit doux, forêt), fabriquée sur place, qui peut s’arrêter avec le timer', 'fait', 'Aucun fichier son ni service.'),
   R(5, '§47 Automatismes', 'Bilan de l’année imprimable : séances par discipline, séquences, notions, évaluations, PES, notes personnelles ; parties au choix', 'fait'),
   R(5, '§47 Automatismes', 'Préparer la semaine : créneaux sans fiche, séance suivante de la séquence ou fiche pour la notion prévue, « Tout préparer » (annulable), fiches vides, photocopies', 'fait'),
+  R(5, '§47 Automatismes', 'Nouvelle fiche : on choisit d’abord la discipline, qui donne le modèle de fiche (classique, langues vivantes) et le déroulé par défaut', 'fait', 'Modifiable ensuite sur la fiche ; « Autre / je choisirai sur la fiche » possible.'),
 
   // ── §23 Bibliothèque
   R(3, '§23 Bibliothèque', 'Catalogue (exemplaires distincts) et prêts ; un exemplaire = un prêt actif', 'fait'),

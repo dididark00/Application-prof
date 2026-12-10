@@ -432,7 +432,7 @@ function entryCard(cls, e, inConflict) {
     body.push(h('div', { class: 'row' },
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'choose-session', onclick: () => chooseSession(cls, e) }, 'Choisir une fiche de séance'),
       h('button', { class: 'btn btn-small', type: 'button', onclick: async () => {
-        const created = await newSession(cls, { subject: e.subject });
+        const created = await newSession(cls, { subject: e.subject }); if (!created) return;
         await PL.patchEntry(e, cls, { sessionId: created.id }, 'Nouvelle fiche programmée');
       } }, 'Nouvelle fiche')));
   }

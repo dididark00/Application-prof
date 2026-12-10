@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (298) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 309 entrées.
+Légende : ✅ Réalisé (299) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 310 entrées.
 
 ## Étape 1 — Socle
 
@@ -337,3 +337,4 @@ Légende : ✅ Réalisé (298) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §47 Automatismes | Ambiance sonore de travail dans le timer (pluie, bruit doux, forêt), fabriquée sur place, qui peut s’arrêter avec le timer | Aucun fichier son ni service. |
 | ✅ | §47 Automatismes | Bilan de l’année imprimable : séances par discipline, séquences, notions, évaluations, PES, notes personnelles ; parties au choix |  |
 | ✅ | §47 Automatismes | Préparer la semaine : créneaux sans fiche, séance suivante de la séquence ou fiche pour la notion prévue, « Tout préparer » (annulable), fiches vides, photocopies |  |
+| ✅ | §47 Automatismes | Nouvelle fiche : on choisit d’abord la discipline, qui donne le modèle de fiche (classique, langues vivantes) et le déroulé par défaut | Modifiable ensuite sur la fiche ; « Autre / je choisirai sur la fiche » possible. |

@@ -71,8 +71,31 @@ export function sessionData(cls, { sequenceId = null, subject = '', extra = {} }
     ...extra,
   };
 }
+/** Avant de créer une fiche : choisir la discipline, qui donne le modèle de fiche et le déroulé par défaut
+ *  (tout reste modifiable ensuite sur la fiche). Renvoie la discipline, '' pour « plus tard », null si on ferme. */
+export function chooseSubject() {
+  return new Promise((resolve) => {
+    let done = false; let m;
+    const pick = (v) => { done = true; m.close(); resolve(v); };
+    const info = (sub) => {
+      const d = P.derouleOf(sub);
+      return `${P.modelFor(sub) === 'lve' ? 'Fiche langues vivantes' : 'Fiche classique'} · ${d ? `${d.steps.length} phases propres à la discipline` : 'phases habituelles'}`;
+    };
+    m = modal({ title: 'Nouvelle fiche : quelle discipline ?', wide: true, onClose: () => { if (!done) resolve(null); },
+      body: h('div', { class: 'stack' },
+        h('p', { class: 'small muted' }, 'La discipline choisit le bon modèle de fiche et le déroulé par défaut. Tout reste modifiable ensuite sur la fiche.'),
+        h('div', { class: 'subj-pick', 'data-testid': 'subject-pick' }, model.subjects().filter(x => x !== 'Autre').map(sub =>
+          h('button', { class: 'subj-tile', type: 'button', 'data-testid': 'subject-tile', 'data-subject': sub, vars: { '--c': model.subjectColor(sub) }, onclick: () => pick(sub) },
+            h('strong', {}, sub), h('span', { class: 'small muted' }, info(sub))))),
+        h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'subject-later', onclick: () => pick('') }, 'Autre / je choisirai sur la fiche')) });
+  });
+}
 export async function newSession(cls, { sequenceId = null, subject = '', extra = {}, go = true } = {}) {
   const seq = sequenceId ? store.get(sequenceId) : null;
+  if (!subject && !seq?.subject && !extra.subject) {
+    const v = await chooseSubject(); if (v === null) return null;
+    subject = v;
+  }
   const s = await store.create('session', sessionData(cls, { sequenceId, subject, extra }), seq ? `Nouvelle séance dans ${seq.title}` : 'Nouvelle fiche de séance');
   if (go) location.hash = `#/seance/${s.id}`;
   return s;

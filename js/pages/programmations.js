@@ -245,11 +245,11 @@ function notionDialog(p, n, periods) {
     actions.splice(1, 0, { label: 'Préparer une séance', testid: 'notion-prep', onClick: async () => {
       const cls = store.get(p.classId) || model.currentClass(); if (!cls) { toast('Choisissez d’abord une classe', { kind: 'error' }); return; }
       const { newSession } = await import('./seance.js');
-      await newSession(cls, { subject: p.subject || '', extra: {
+      const made = await newSession(cls, { subject: p.subject || '', extra: {
         title: n.title || '', subdomain: n.subdomain || '', levels: p.level ? [p.level] : [], notionIds: [n.id], competencyIds: [...(n.competencyIds || [])],
         competencesText: [n.competences, n.officialQuote ? `Repère officiel : « ${n.officialQuote} »` : ''].filter(Boolean).join('\n'),
         ...(n.resources ? { avant: `Ressources : ${n.resources}` } : {}) } });
-      toast(`Fiche préparée pour « ${n.title} »`);
+      if (made) toast(`Fiche préparée pour « ${n.title} »`);
     } });
     actions.splice(2, 0, { label: '↑', onClick: () => move(n, -1) }, { label: '↓', onClick: () => move(n, 1) },
       { label: 'Compétences officielles…', onClick: async () => { const { pickCompetencies } = await import('./referentiels.js'); const sel = await pickCompetencies(n.competencyIds || [], { levels: [p.level] }); if (sel) await store.update(n.id, { competencyIds: sel }, 'Compétences de la notion'); } });

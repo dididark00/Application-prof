@@ -2228,3 +2228,7 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 .ws-subj { border-left: 4px solid; padding-left: 6px; }
 .ws-sugg { flex: 1 1 220px; min-width: 0; } .ws-sugg.ws-k-blank { color: var(--muted, #777); }
 .ba-preview .print-doc { box-shadow: none; }
+/* Choix de la discipline à la création d'une fiche */
+.subj-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.subj-tile { display: grid; gap: 4px; align-content: start; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line, #e6dcef); border-left: 6px solid var(--c); background: var(--surface, #fff); color: inherit; cursor: pointer; font: inherit; }
+.subj-tile:hover, .subj-tile:focus-visible { box-shadow: 0 4px 14px rgba(80, 30, 110, .15); transform: translateY(-1px); }
