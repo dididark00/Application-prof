@@ -10,7 +10,7 @@ const COMMUNS = [
   F('but', 'But'), F('consigne', 'Consigne exacte à donner'), F('modalite', 'Modalité', 'collectif / oral / ardoise…', 'text'),
   F('enseignant', 'Actions de l’enseignant'), F('eleves', 'Activité attendue des élèves'),
   F('reponses', 'Réponses attendues / éléments à faire émerger'), F('difficultes', 'Difficultés anticipées'),
-  F('differenciation', 'Différenciation / rôle AESH'),
+  F('differenciation', 'Différenciation / rôle AESH'), F('criteres', 'Critères de réussite'),
 ];
 export const PHASE_KINDS = {
   rappel: { label: 'Mise en route / rappel', fields: [DUREE, ...COMMUNS] },
@@ -51,11 +51,81 @@ export function derouleOf(subject) {
   return p ? { own: false, steps: p.steps.map(([kind, title, duration]) => ({ kind, title, duration })) } : null;
 }
 export const proposedDeroule = (subject) => DEROULES_PROPOSES.find(d => d.match.test(subject || '')) || null;
-/** Phases d'une nouvelle fiche dans cette discipline. */
-export function phasesFor(subject) {
+/** Phases d'une nouvelle fiche dans cette discipline (ou selon une trame de la bibliothèque, si elle est choisie). */
+export function phasesFor(subject, trameId = null) {
+  const t = trameId ? trameById(trameId) : null;
+  if (t) return trameSteps(t).map(x => ({ id: store.uid(), ...x }));
   const d = derouleOf(subject);
   return d ? d.steps.map(x => ({ id: store.uid(), kind: x.kind, title: x.title, duration: x.duration })) : defaultPhases();
 }
+
+// ───────── Bibliothèque de trames (d'après la bibliothèque de fiches de l'enseignante) : par discipline et par activité,
+// les phases d'une séance, les points de vigilance et les objectifs d'une séquence type en 6 séances.
+// [type de phase, titre, durée indicative, champs pré-remplis]
+const T = (id, label, match, steps, vigilance, seq, opts = {}) => ({ id, label, match, steps, vigilance, seq, ...opts });
+export const TRAMES = [
+  T('fr-langue', 'Étude de la langue', /fran[cç]ais|grammaire|orthographe|conjugaison|vocabulaire|[ée]tude de la langue/i,
+    [['rappel', 'Rappel'], ['recherche', 'Observation du corpus'], ['recherche', 'Manipulation / recherche'], ['institution', 'Mise en commun'], ['institution', 'Institutionnalisation'], ['entrainement', 'Entraînement']],
+    'Corpus, manipulations, régularités, métalangage, exemples et contre-exemples.', ['Observer', 'Manipuler', 'Structurer', 'Entraîner', 'Transférer', 'Évaluer']),
+  T('fr-lecture', 'Lecture compréhension', /fran[cç]ais|lecture|litt[ée]rature|compr[ée]hension/i,
+    [['rappel', 'Mise en projet'], ['recherche', 'Lecture'], ['recherche', 'Recherche / compréhension'], ['institution', 'Échanges et justification'], ['institution', 'Explicitation des stratégies'], ['entrainement', 'Réinvestissement']],
+    'Texte, obstacles, implicite, stratégies, justification par indices.', ['Découvrir', 'Comprendre', 'Inférer', 'Justifier', 'Transférer', 'Évaluer']),
+  T('fr-ecrit', 'Production écrite', /fran[cç]ais|production|r[ée]daction|[ée]crit/i,
+    [['rappel', 'Mise en projet'], ['recherche', 'Planification'], ['entrainement', 'Mise en texte'], ['institution', 'Relecture / retour'], ['entrainement', 'Révision / réécriture'], ['bilan', 'Valorisation / bilan']],
+    'Destinataire, genre, consigne, critères, aides, révision et réécriture.', ['Découvrir le genre', 'Planifier', 'Rédiger', 'Relire', 'Réécrire', 'Publier / évaluer']),
+  T('fr-oral', 'Oral', /fran[cç]ais|oral|langage/i,
+    [['rappel', 'Mise en situation'], ['recherche', 'Préparation'], ['entrainement', 'Production orale'], ['institution', 'Écoute / échanges'], ['institution', 'Retour explicite'], ['entrainement', 'Nouvel essai']],
+    'Situation de communication, écoute, tours de parole, critères observables.', ['Diagnostiquer', 'Observer', 'Préparer', 'S’exercer', 'Ajuster', 'Présenter']),
+  T('fr-graphisme', 'Écriture / graphisme', /fran[cç]ais|[ée]criture|graphisme/i,
+    [['rappel', 'Mise en condition'], ['institution', 'Observation / démonstration'], ['entrainement', 'Entraînement guidé'], ['entrainement', 'Pratique autonome'], ['bilan', 'Retour sur le geste']],
+    'Posture, tenue, geste, sens du tracé, lignage et lisibilité.', ['Observer', 'Tracer', 'Automatiser', 'Enchaîner', 'Transférer', 'Évaluer']),
+  T('maths', 'Mathématiques', /math|num[ée]ration|calcul|g[ée]om[ée]trie|grandeurs/i,
+    [['rappel', 'Rappel / calcul mental si pertinent'], ['recherche', 'Recherche'], ['institution', 'Mise en commun'], ['institution', 'Institutionnalisation'], ['entrainement', 'Entraînement'], ['bilan', 'Bilan']],
+    'Problème, procédures, matériel, représentations, erreurs anticipées.', ['Diagnostiquer', 'Découvrir', 'Structurer', 'Entraîner', 'Réinvestir', 'Évaluer']),
+  T('sciences', 'Sciences — vivant, matière, objets', /scien|questionner le monde|technolog|le vivant|mati[eè]re/i,
+    [['rappel', 'Situation déclenchante'], ['recherche', 'Question / hypothèses'], ['recherche', 'Investigation'], ['institution', 'Résultats'], ['institution', 'Confrontation'], ['institution', 'Structuration / trace']],
+    'Question, hypothèses, investigation, résultats, sécurité, trace.', ['Questionner', 'Émettre des hypothèses', 'Investiguer', 'Comparer', 'Structurer', 'Réinvestir']),
+  T('histoire', 'Histoire — le temps', /questionner le monde|histoire(?! des arts)|\btemps\b/i,
+    [['rappel', 'Rappel / repères'], ['rappel', 'Problématique'], ['recherche', 'Étude de documents'], ['institution', 'Mise en commun'], ['institution', 'Structuration / trace'], ['entrainement', 'Réinvestissement']],
+    'Repères temporels, sources, contextualisation, distinction passé-présent.', ['Questionner', 'Observer', 'Situer', 'Comparer', 'Structurer', 'Évaluer']),
+  T('geographie', 'Géographie — l’espace', /questionner le monde|g[ée]ographie|espace/i,
+    [['rappel', 'Situation de départ'], ['rappel', 'Questionnement'], ['recherche', 'Étude de documents'], ['recherche', 'Localisation / comparaison'], ['institution', 'Mise en commun'], ['entrainement', 'Trace / réinvestissement']],
+    'Échelles, cartes, légendes, observation et localisation.', ['Observer', 'Localiser', 'Décrire', 'Comparer', 'Représenter', 'Évaluer']),
+  T('emc', 'EMC', /\bemc\b|moral|civique/i,
+    [['rappel', 'Situation déclenchante'], ['rappel', 'Questionnement'], ['recherche', 'Réflexion'], ['institution', 'Échange argumenté'], ['institution', 'Synthèse'], ['entrainement', 'Réinvestissement']],
+    'Situation concrète, règles du débat, argumentation, distinction opinion/savoir.', ['Questionner', 'Identifier', 'Débattre', 'Argumenter', 'Construire des repères', 'Réinvestir']),
+  T('arts', 'Arts plastiques', /arts plastiques|arts visuels/i,
+    [['libre', 'Installation'], ['rappel', 'Motivation / incitation', 15], ['recherche', 'Pratique', 40], ['institution', 'Verbalisation', 10], ['libre', 'Lien avec 2–3 œuvres', 10]],
+    'Composante plastique, incitation, contraintes matérielles, techniques libres ; œuvres après la pratique.', ['Explorer', 'Expérimenter', 'Diversifier', 'Approfondir', 'Créer', 'Présenter et verbaliser']),
+  T('hda', 'Histoire des arts', /arts plastiques|histoire des arts|[ée]ducation musicale|musique/i,
+    [['rappel', 'Rencontre avec l’œuvre'], ['libre', 'Expression du ressenti'], ['recherche', 'Observation / description'], ['institution', 'Contextualisation'], ['institution', 'Interprétation'], ['bilan', 'Trace culturelle']],
+    'Œuvre, contexte, description, ressenti argumenté, vocabulaire et liens.', ['Rencontrer', 'Décrire', 'Contextualiser', 'Comparer', 'Interpréter', 'Réinvestir']),
+  T('chant', 'Musique — chant', /musique|musicale|chant|chorale/i,
+    [['rappel', 'Échauffement : posture, respiration, vocalisation'], ['recherche', 'Présentation du chant'], ['libre', 'Code gestuel'], ['entrainement', 'Imitation par phrases'], ['entrainement', 'Entraînement'], ['institution', 'Interprétation'], ['bilan', 'Écoute critique']],
+    'Tessiture, note de départ, code gestuel, justesse, rythme ; imitation sans paroles écrites.', ['Découvrir', 'Imiter', 'Enchaîner', 'Mémoriser', 'Interpréter', 'Écouter et ajuster']),
+  T('ecoute', 'Musique — écoute', /musique|musicale|[ée]coute/i,
+    [['rappel', 'Première écoute'], ['libre', 'Expression du ressenti'], ['recherche', 'Écoute ciblée'], ['recherche', 'Comparaison / repérage'], ['institution', 'Mise en commun'], ['entrainement', 'Réinvestissement']],
+    'Extrait, consigne d’écoute, timbre, hauteur, durée, intensité ; références culturelles.', ['Découvrir', 'Discriminer', 'Identifier', 'Comparer', 'Nommer', 'Réinvestir']),
+  T('eps', 'EPS — activités', /\beps\b|sport|natation|athl[ée]tisme|jeux collectifs/i,
+    [['rappel', 'Échauffement'], ['rappel', 'Situation de référence ou rappel'], ['recherche', 'Situation d’apprentissage 1'], ['entrainement', 'Situation d’apprentissage 2'], ['entrainement', 'Réinvestissement'], ['bilan', 'Retour au calme']],
+    'Champ d’apprentissage, dispositif, sécurité active/passive, variables, temps moteur.', ['Diagnostiquer', 'Explorer', 'Progresser', 'Complexifier', 'Réinvestir', 'Évaluer']),
+  T('danse', 'EPS — danse', /\beps\b|danse/i,
+    [['rappel', 'Mise en disponibilité'], ['recherche', 'Exploration'], ['institution', 'Structuration'], ['entrainement', 'Composition / mémorisation'], ['libre', 'Présentation / observation'], ['bilan', 'Retour au calme']],
+    'Inducteur ; corps, espace, temps, énergie, relations ; sécurité physique et affective.', ['Explorer', 'Varier', 'Structurer', 'Composer', 'Répéter', 'Présenter']),
+  T('anglais', 'Langues vivantes — 5 phases', /langue|anglais|english|allemand|espagnol|\blve\b/i,
+    [['rappel', 'Rituels / réactivation', null, { capacites: 'Écouter, prendre part à un échange' }], ['recherche', 'Découverte / présentation', null, { capacites: 'Comprendre à l’oral' }],
+      ['entrainement', 'Appropriation / entraînement', null, { capacites: 'Écouter, répéter, mémoriser' }], ['institution', 'Production / interaction', null, { capacites: 'Parler en continu ou interagir' }],
+      ['bilan', 'Bilan / réinvestissement', null, { capacites: 'Mobiliser les acquis ; écrit si pertinent' }]],
+    'Priorité à l’oral, modèle sonore, lexique, structures, interaction et culture.', ['Découvrir', 'Comprendre', 'Répéter', 'Interagir', 'Réinvestir', 'Évaluer']),
+];
+const SHORT = {"sciences": "Sciences", "histoire": "Histoire", "geographie": "Géographie", "chant": "Chant", "ecoute": "Écoute", "eps": "Autres activités", "danse": "Danse", "anglais": "5 phases", "hda": "Histoire des arts", "arts": "Arts plastiques"};
+/** Nom court (étiquette) d'une trame. */
+export const trameShort = (t) => SHORT[t.id] || t.label;
+export const trameById = (id) => TRAMES.find(t => t.id === id) || null;
+export const tramesFor = (subject) => (subject ? TRAMES.filter(t => t.match.test(subject)) : []);
+export function trameSteps(t) { return t.steps.map(([kind, title, duration = null, extra = {}]) => ({ kind, title, duration, ...extra })); }
+/** Trame choisie pour une fiche (les trames sont facultatives : sans choix, la fiche garde les phases de sa discipline). */
+export function trameOf(s) { return trameById(s?.trameId) || null; }
 /** Renomme les phases d'une fiche selon un déroulé, sans rien perdre : le contenu écrit reste dans chaque phase,
  *  les durées déjà saisies sont gardées, les phases en trop restent à la fin. */
 export function applyDeroule(phases = [], steps = []) {
@@ -103,7 +173,9 @@ export const SESSION_SECTIONS = [
     F('criteres', 'Critère(s) de réussite annoncé(s) aux élèves'),
     F('prerequis', 'Prérequis mobilisés'),
     F('vocabulaire', 'Vocabulaire / notion'),
-    F('problematique', 'Problématique', 'la question posée aux élèves')] },
+    F('problematique', 'Problématique', 'la question posée aux élèves'),
+    F('socle', 'Domaine du socle', 'ex. D1 — les langages pour penser et communiquer', 'text'), F('attendus', 'Attendus de fin de cycle'),
+    F('interdisciplinarite', 'Interdisciplinarité', '', 'text')] },
   { title: 'Préparation matérielle', fields: [
     F('avant', 'À préparer avant la séance'), F('projeter', 'À projeter'), F('imprimer', 'À imprimer'),
     F('distribuer', 'À distribuer / faire coller', 'quoi ? dans quel cahier ?'), F('cahier', 'Trace et cahier', 'où la trace est copiée ou collée : cahier rouge, petit cahier bleu…', 'text'),

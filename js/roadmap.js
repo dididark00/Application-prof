@@ -356,6 +356,9 @@ export const ROADMAP = [
   R(5, '§47 Automatismes', 'Bilan de l’année imprimable : séances par discipline, séquences, notions, évaluations, PES, notes personnelles ; parties au choix', 'fait'),
   R(5, '§47 Automatismes', 'Préparer la semaine : créneaux sans fiche, séance suivante de la séquence ou fiche pour la notion prévue, « Tout préparer » (annulable), fiches vides, photocopies', 'fait'),
   R(5, '§47 Automatismes', 'Nouvelle fiche : on choisit d’abord la discipline, qui donne le modèle de fiche (classique, langues vivantes) et le déroulé par défaut', 'fait', 'Modifiable ensuite sur la fiche ; « Autre / je choisirai sur la fiche » possible.'),
+  R(5, '§48 Bibliothèque de trames', '17 trames de séance par discipline et par activité (lecture, production écrite, oral, chant, écoute, danse, sciences, histoire, géographie…) avec leurs points de vigilance', 'fait', 'D’après la bibliothèque de fiches de l’enseignante ; choisies à la création ou changées sur la fiche sans rien perdre.'),
+  R(5, '§48 Bibliothèque de trames', 'Impression : tableau actuel, tableau par discipline (5 colonnes : organisation, consignes, critères, remédiations) ou sans tableau ; la fiche d’anglais a aussi sa version sans tableau ; choix retenu', 'fait'),
+  R(5, '§48 Bibliothèque de trames', 'Séquence type en 6 séances d’après une trame (objectifs des séances, évaluations diagnostique, formative, sommative)', 'fait'),
 
   // ── §23 Bibliothèque
   R(3, '§23 Bibliothèque', 'Catalogue (exemplaires distincts) et prêts ; un exemplaire = un prêt actif', 'fait'),

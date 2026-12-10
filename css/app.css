@@ -2230,5 +2230,17 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 .ba-preview .print-doc { box-shadow: none; }
 /* Choix de la discipline à la création d'une fiche */
 .subj-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 8px; }
-.subj-tile { display: grid; gap: 4px; align-content: start; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line, #e6dcef); border-left: 6px solid var(--c); background: var(--surface, #fff); color: inherit; cursor: pointer; font: inherit; }
-.subj-tile:hover, .subj-tile:focus-visible { box-shadow: 0 4px 14px rgba(80, 30, 110, .15); transform: translateY(-1px); }
+.subj-tile { display: grid; gap: 6px; align-content: start; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line, #e6dcef); border-left: 6px solid var(--c); background: var(--surface, #fff); }
+.subj-main { display: grid; gap: 4px; text-align: left; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; }
+.subj-main:hover strong, .subj-main:focus-visible strong { text-decoration: underline; }
+.subj-trames { display: flex; flex-wrap: wrap; gap: 4px; }
+.subj-trame { font-size: .78rem; padding: 3px 8px; cursor: pointer; }
+.vigilance { font-size: .9rem; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft, #f4ecff); }
+
+/* Fiche « tableau par discipline » (5 colonnes) */
+.fiche-trame .tr-head td { vertical-align: top; height: 9mm; }
+.fiche-trame .tr-label { font-weight: 600; }
+.fiche-trame .tr-vigil { margin: 2mm 0; font-size: .92em; }
+.fiche-trame .tr-deroule td { height: 16mm; vertical-align: top; }
+.fiche-trame .tr-bilan td { vertical-align: top; }
+.fiche-trame .tr-blank { min-height: 12mm; }

@@ -8,7 +8,7 @@ import { h, icon, toast, modal, field, formData, confirmDialog, badge, emptyStat
 import { pageHeader, subTabs, needClass } from '../components.js';
 import { bound, iconBtn, pickMany } from '../forms.js';
 import { sectionFields, competencyBlock, filesBlock, manualRefsBlock, ownerBadge, ownerSelect, levelChips } from '../pedago-ui.js';
-import { newSession } from './seance.js';
+import { newSession, sessionData } from './seance.js';
 import { printDocument } from '../print.js';
 import { printSequence } from '../printdocs.js';
 import { linkDialog } from '../link-comps.js';
@@ -129,6 +129,7 @@ function detail(id) {
       h('div', { class: 'card-head' }, h('h2', {}, 'Déroulé de la séquence'),
         h('div', { class: 'row' },
           h('button', { class: 'btn btn-primary btn-small', type: 'button', 'data-testid': 'add-session', onclick: () => newSession(cls, { sequenceId: s.id }) }, icon('plus', 14), 'Nouvelle séance'),
+          h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'seq-trame', title: 'Créer d’un coup les séances d’une séquence type (objectifs, évaluations diagnostique, formative, sommative)', onclick: () => trameSequenceDialog(cls, s) }, 'Séquence type…'),
           h('button', { class: 'btn btn-small', type: 'button', onclick: async () => {
             const loose = P.ofClass('session', cls.id).filter(x => !x.sequenceId);
             const sel = await pickMany({ title: 'Rattacher des fiches hors séquence', items: loose.map(x => ({ id: x.id, label: x.title || 'Sans titre', detail: x.subject })), emptyText: 'Aucune fiche hors séquence.' });
@@ -146,4 +147,28 @@ function detail(id) {
               iconBtn('copy', 'Dupliquer (copie indépendante)', async () => { await P.duplicateSession(x.id); toast('Copie créée dans la séquence'); })));
         })))) : emptyState('Aucune séance', 'Ajoutez les fiches de séance de cette séquence.')),
     h('section', { class: 'card' }, h('h2', {}, 'Bilan de séquence'), sectionFields(s.id, P.sequenceBilan(cls), { prefix: 'Bilan : ' })));
+}
+
+// ───────── Séquence type en 6 séances (d'après la bibliothèque de fiches de séquence de l'enseignante) :
+// une fiche par séance, titrée par son objectif, avec les phases de la trame ; évaluation diagnostique, formative, sommative.
+export function trameSequenceDialog(cls, seq) {
+  const all = P.TRAMES; const fit = P.tramesFor(seq.subject);
+  let id = (fit.find(t => t.default) || fit[0] || all[0]).id;
+  const preview = h('ol', { class: 'small', 'data-testid': 'seq-trame-preview' });
+  const draw = () => { const t = P.trameById(id); preview.replaceChildren(...t.seq.map((v, i) => h('li', {}, v, i === 0 ? ' — évaluation diagnostique' : i === 2 ? ' — évaluation formative' : i === 5 ? ' — évaluation sommative' : ''))); };
+  draw();
+  const have = P.sessionsOfSequence(seq.id).length;
+  modal({ title: `Séquence type — ${seq.title || 'séquence'}`, body: h('div', { class: 'stack' },
+    h('label', {}, 'Trame', h('select', { 'data-testid': 'seq-trame-select', onchange: (e) => { id = e.target.value; draw(); } },
+      (fit.length ? fit : all).map(t => h('option', { value: t.id, selected: t.id === id }, t.label)),
+      fit.length ? h('optgroup', { label: 'Autres disciplines' }, all.filter(t => !fit.includes(t)).map(t => h('option', { value: t.id }, t.label))) : null)),
+    preview,
+    h('p', { class: 'small muted' }, `${have ? `Les ${have} séance(s) déjà là restent ; les nouvelles s’ajoutent à la suite. ` : ''}Chaque fiche reprend les phases de la trame et ses points de vigilance ; tout reste modifiable. Annuler défait tout.`)),
+    actions: [{ label: 'Annuler' }, { label: 'Créer les 6 séances', primary: true, testid: 'seq-trame-go', onClick: async () => {
+      const t = P.trameById(id); let order = P.sessionsOfSequence(seq.id).at(-1)?.order ?? 0;
+      const ev = ['Diagnostique', '', 'Formative', '', '', 'Sommative'];
+      await store.batch(t.seq.map((v, i) => ({ create: { type: 'session', data: { ...sessionData(cls, { sequenceId: seq.id, trameId: t.id, extra: { title: v, objective: '', ...(ev[i] ? { evaluation: `Évaluation ${ev[i].toLowerCase()}` } : {}) } }), order: ++order } } })),
+        `Séquence type « ${t.label} »`);
+      toast('6 séances créées', { action: 'Annuler', onAction: () => store.undo() });
+    } }] });
 }

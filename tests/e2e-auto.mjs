@@ -171,6 +171,61 @@ await test('Nouvelle fiche : on choisit la discipline, qui donne le bon modèle 
   eq(await S(`return store.all('session').length`), n, 'fermer ne crée rien');
 });
 
+await test('Trames par activité : choisie à la création, changée sur la fiche, points de vigilance', async () => {
+  await go('#/preparations');
+  await page.getByTestId('new-session').click(); await page.waitForTimeout(250);
+  const fr = page.locator('[data-testid=subject-pick] .subj-tile').filter({ has: page.locator('[data-subject="Français"]') });
+  eq(await fr.getByTestId('subject-trame').count(), 5, 'cinq trames en français');
+  await fr.locator('[data-trame="fr-lecture"]').click(); await page.waitForTimeout(500);
+  let s = await S(`return store.get(location.hash.split('/').pop())`);
+  eq(s.trameId, 'fr-lecture', 'trame gardée'); eq(s.phases[0].title, 'Mise en projet', 'phases de lecture');
+  assert((await page.getByTestId('vigilance').innerText()).includes('implicite'), 'points de vigilance');
+  await S(`const s = store.get(arg); await store.update(s.id, { phases: s.phases.map((p, i) => i === 1 ? { ...p, consigne: 'GARDE-MOI' } : p) });`, s.id);
+  await page.getByTestId('trame-select').selectOption('fr-oral'); await page.waitForTimeout(400);
+  s = await S(`return store.get(arg)`, s.id);
+  eq(s.phases[1].title, 'Préparation', 'phases renommées'); eq(s.phases[1].consigne, 'GARDE-MOI', 'contenu gardé');
+  const maths = await page.evaluate(async () => { const P = await import('./js/pedago.js'); return [P.phasesFor('Mathématiques')[0].title, P.phasesFor('Mathématiques', 'maths')[0].title]; });
+  eq(maths, ['', 'Rappel / calcul mental si pertinent'], 'maths : phases habituelles par défaut, trame sur demande');
+});
+
+await test('Impression : tableau par discipline (5 colonnes) ou sans tableau, pour toutes les fiches, choix retenu', async () => {
+  const id = await S(`const cls = model.currentClass(); const S2 = await import('./js/pages/seance.js');
+    const s = await store.create('session', { ...S2.sessionData(cls, { subject: 'Mathématiques', trameId: 'maths' }), title: 'Fiche trame test', objective: 'OBJ-TRAME' });
+    const ph = s.phases.map((p, i) => i === 1 ? { ...p, modalite: 'binômes', consigne: 'Cherchez', criteres: 'CRIT-1', differenciation: 'REM-1', duration: 15 } : p);
+    await store.update(s.id, { phases: ph, socle: 'D1' }); await store.setSettings({ ficheExport: null, ficheExportLve: null }); return s.id;`);
+  await page.evaluate(() => { window.print = () => { window.__p = document.getElementById('print-root').textContent; window.__t = document.querySelectorAll('#print-root table').length; window.__h = [...document.querySelectorAll('#print-root .tr-deroule th')].map(x => x.textContent); }; });
+  await go(`#/seance/${id}`); await page.getByTestId('print-session').click();
+  await page.getByTestId('layout-trame').click(); await page.getByTestId('print-session-go').click(); await page.waitForTimeout(250);
+  const r = await page.evaluate(() => ({ t: window.__p, h: window.__h }));
+  eq(r.h, ['Situation / phase et durée', 'Organisation spatiale / modalités', 'Consignes / activité', 'Critères de réussite', 'Remédiations / différenciation'], 'colonnes');
+  for (const x of ['OBJ-TRAME', 'CRIT-1', 'REM-1', 'binômes', 'Recherche — 15 min', 'Points de vigilance', 'Domaine du socle', 'D1', 'Bilan : acquis']) assert(r.t.includes(x), `contient ${x}`);
+  eq(await S(`return store.getSettings().ficheExport.layout`), 'trame', 'retenu');
+  // fiche d'anglais : le choix tableau / sans tableau existe aussi
+  const lve = await S(`const cls = model.currentClass(); const S2 = await import('./js/pages/seance.js'); const s = await store.create('session', { ...S2.sessionData(cls, { subject: 'Langues vivantes', trameId: 'anglais' }), title: 'Pets', theme: 'THEME-PETS' }); return s.id;`);
+  await go(`#/seance/${lve}`); await page.getByTestId('print-session').click();
+  await page.getByTestId('layout-blocs').click(); await page.getByTestId('print-session-go').click(); await page.waitForTimeout(250);
+  let q = await page.evaluate(() => ({ t: window.__p, n: window.__t }));
+  eq(q.n, 0, 'anglais sans tableau'); assert(q.t.includes('THEME-PETS') && q.t.includes('Écouter, répéter, mémoriser'), 'contenu et capacités de la trame');
+  await page.getByTestId('print-session').click();
+  assert(await page.getByTestId('layout-blocs').evaluate(b => b.classList.contains('on')), 'choix retenu (anglais)');
+  await page.getByTestId('layout-tableau').click(); await page.getByTestId('print-session-go').click(); await page.waitForTimeout(250);
+  q = await page.evaluate(() => ({ n: window.__t })); assert(q.n > 0, 'anglais en tableau');
+  await S(`await store.setSettings({ ficheExport: null, ficheExportLve: null })`);
+});
+
+await test('Séquence type : 6 séances créées d’après la trame, avec les évaluations', async () => {
+  const id = await S(`const cls = model.currentClass(); const q = await store.create('sequence', { classId: cls.id, title: 'Danse test', subject: 'EPS', levels: [] }); return q.id;`);
+  await go(`#/sequence/${id}`);
+  await page.getByTestId('seq-trame').click(); await page.waitForTimeout(200);
+  await page.getByTestId('seq-trame-select').selectOption('danse'); await page.waitForTimeout(100);
+  assert((await page.getByTestId('seq-trame-preview').innerText()).includes('Composer'), 'aperçu');
+  await page.getByTestId('seq-trame-go').click(); await page.waitForTimeout(400);
+  const ss = await S(`const P = await import('./js/pedago.js'); return P.sessionsOfSequence(arg).map(x => ({ t: x.title, tr: x.trameId, ev: x.evaluation || '', p: x.phases[0].title }))`, id);
+  eq(ss.map(x => x.t), ['Explorer', 'Varier', 'Structurer', 'Composer', 'Répéter', 'Présenter'], 'objectifs des séances');
+  assert(ss.every(x => x.tr === 'danse' && x.p === 'Mise en disponibilité'), 'phases de danse');
+  eq([ss[0].ev, ss[2].ev, ss[5].ev], ['Évaluation diagnostique', 'Évaluation formative', 'Évaluation sommative'], 'évaluations');
+});
+
 await test('Pas d’erreur dans la console', async () => { eq(errors.filter(e => !/favicon|Failed to load resource/.test(e)), [], 'erreurs'); });
 console.log(`\n${passed} réussi(s), ${failed} échec(s)`);
 await browser.close();

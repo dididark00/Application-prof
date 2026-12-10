@@ -48,7 +48,46 @@ export const FICHE_PARTS = [
   { group: 'Déroulement', items: [['multiniveau', 'Multiniveau'], ['deroulement', 'Déroulement des phases'], ['col-eleves', 'Activité des élèves'], ['col-ens', 'Rôle de l’enseignante'], ['col-diff', 'Différenciation et évaluation']] },
   { group: 'Après la séance', items: [['instit', 'Institutionnalisation, correction et évaluation'], ['bilan', 'Bilan après la séance'], ['checklist', 'Checklist avant visite (mode Visite)']] },
 ];
-export const FICHE_LAYOUTS = [['tableau', 'Tableau (format actuel)'], ['blocs', 'Sans tableau (rubriques à la suite)']];
+export const FICHE_LAYOUTS = [['tableau', 'Tableau (format actuel)'], ['trame', 'Tableau par discipline (5 colonnes)'], ['blocs', 'Sans tableau (rubriques à la suite)']];
+export const FICHE_LAYOUTS_LVE = [['tableau', 'Tableau (modèle d’anglais)'], ['blocs', 'Sans tableau (rubriques à la suite)']];
+
+// ───────── Fiche « trame par discipline » (d'après la bibliothèque de fiches de l'enseignante) : en-tête en cases,
+// points de vigilance de la trame, déroulement en 5 colonnes (phase et durée, organisation, consignes, critères, remédiations), bilan.
+function printSessionTrame(s, cls, { blank = false } = {}) {
+  const v = (x) => (blank ? '' : (x ?? ''));
+  const t = P.trameOf(s);
+  const lvs = s.levels?.length ? s.levels : cls.levels;
+  const occs = P.occurrencesOfSession(s.id).filter(x => x.status !== 'reportée');
+  const year = store.get(cls.yearId); const per = occs[0] ? model.periodOfDate(year, occs[0].date) : null;
+  const cell = (label, val, span = 1) => h('td', { colspan: span }, h('span', { class: 'tr-label' }, `${label} : `), h('span', { class: 'pre' }, v(val)));
+  const idx = competencyIndex();
+  const comps = [s.competencesText, ...(s.competencyIds || []).map(c => competencyLabel(c, idx))].filter(Boolean).join('\n');
+  const phases = blank ? (t ? P.trameSteps(t) : P.defaultPhases()).map(x => ({ ...x, duration: null })) : (s.phases || []);
+  const bilans = blank ? [] : occs.filter(x => x.after && Object.values(x.after).some(Boolean));
+  return h('div', { class: 'print-doc fiche fiche-trame' },
+    h('header', { class: 'print-head print-head-center' }, h('h1', {}, `Fiche de préparation${s.subject ? ` — ${s.subject}` : ''}${t && s.subject && !P.trameShort(t).toLowerCase().startsWith(s.subject.toLowerCase()) && P.tramesFor(s.subject).length > 1 ? ` – ${P.trameShort(t).toLowerCase()}` : ''}`),
+      blank ? null : h('p', { class: 'print-sub' }, P.sessionTitle(s))),
+    h('table', { class: 'print-table tr-head' }, h('tbody', {},
+      h('tr', {}, cell('Niveau / cycle', [lvs.join(', '), model.cycles(lvs).map(c => `cycle ${c}`).join(', ')].filter(Boolean).join(' · ')), cell('Nombre d’élèves', String(nbStudents(cls))),
+        cell('Période', per?.name || ''), cell('Durée', P.sessionDuration(s) ? model.durationLabel(P.sessionDuration(s)) : '')),
+      h('tr', {}, cell('Domaine du socle', s.socle), cell('Champ / domaine', [s.subject, s.subdomain].filter(Boolean).join(' — ')), cell('Attendus de fin de cycle', s.attendus, 2)),
+      h('tr', {}, cell('Compétence(s) visée(s)', comps, 2), cell('Interdisciplinarité', s.interdisciplinarite, 2)),
+      h('tr', {}, cell('Objectif de la séance', s.objective, 4)),
+      h('tr', {}, cell('Matériel / supports', lines(s.avant, pre('À projeter', s.projeter), pre('À imprimer', s.imprimer), pre('À distribuer', s.distribuer), (s.fileIds || []).map(f => store.get(f)?.name).filter(Boolean).join(', '), manualRefsText(s.manualRefs)), 4)))),
+    t ? h('p', { class: 'tr-vigil' }, h('b', {}, 'Points de vigilance : '), t.vigilance) : null,
+    h('table', { class: 'print-table deroule tr-deroule' },
+      h('thead', {}, h('tr', {}, [['Situation / phase et durée', 19], ['Organisation spatiale / modalités', 17], ['Consignes / activité', 26], ['Critères de réussite', 18], ['Remédiations / différenciation', 20]].map(([x, w]) => h('th', { style: { width: `${w}%` } }, x)))),
+      h('tbody', {}, phases.map(ph => h('tr', {},
+        h('td', {}, h('strong', {}, `${ph.title || P.PHASE_KINDS[ph.kind]?.label || 'Phase'} — ${ph.duration ? `${ph.duration} min` : '… min'}`)),
+        h('td', { class: 'pre' }, blank ? '' : lines(ph.modalite, ph.organisation)),
+        h('td', { class: 'pre' }, blank ? '' : lines(pre('But', ph.but), ph.consigne, pre('Exercices', ph.exercices), pre('Question', ph.question), ph.eleves, pre('Enseignante', ph.enseignant))),
+        h('td', { class: 'pre' }, blank ? '' : lines(ph.criteres, pre('Attendu', ph.reponses), pre('Vérification', ph.verification))),
+        h('td', { class: 'pre' }, blank ? '' : lines(ph.differenciation, pre('Difficultés', ph.difficultes), pre('Autonomie', ph.autonomie))))))),
+    h('table', { class: 'print-table tr-bilan' }, h('tbody', {}, h('tr', {}, h('td', {}, h('span', { class: 'tr-label' }, 'Bilan : acquis, obstacles, ajustements pour la suite'),
+      bilans.length ? h('div', { class: 'pre' }, bilans.map(x => lines(x.after.reussites, pre('Obstacles', x.after.erreurs), pre('À reprendre', x.after.aReprendre), pre('Ajustements', x.after.remediation || x.after.modifReuse))).join('\n')) : h('div', { class: 'tr-blank' }, ' '))))),
+    !blank && hasInk(s.ink) ? h('div', { class: 'keep print-ink' }, h2('Notes à la main'), inkSvg(s.ink)) : null,
+    docFoot(cls, 'Fiches de préparation'));
+}
 
 /** Rubriques à la suite, sans tableau : intitulé en couleur puis le texte. */
 const blocks = (pairs, { blank = false, skipEmpty = false, compact = false } = {}) => {
@@ -61,7 +100,8 @@ const blocks = (pairs, { blank = false, skipEmpty = false, compact = false } = {
 // ───────── Fiche « langues vivantes » (d'après la fiche de préparation d'anglais de l'enseignante)
 // Page 1 : thème, cycle et niveau, objectifs culturels / pragmatiques / linguistiques, prérequis, supports, déroulement en 4 colonnes.
 // Page 2 (au choix) : analyse — qualités de l'enseignante, méthodes et résultats, autre commentaire.
-function printSessionLve(s, cls, { blank = false, analyse = true } = {}) {
+function printSessionLve(s, cls, { blank = false, analyse = true, layout = 'tableau' } = {}) {
+  if (layout === 'blocs') return printSessionLveBlocs(s, cls, { blank, analyse });
   const v = (k) => (blank ? '' : (s[k] ?? ''));
   const box = (label, k, { hint = '' } = {}) => h('div', { class: 'lve-block' }, h('div', { class: 'lve-label' }, label),
     h('div', { class: 'lve-box pre' }, hint ? h('span', { class: 'lve-hint' }, hint) : null, v(k)));
@@ -101,9 +141,36 @@ function printSessionLve(s, cls, { blank = false, analyse = true } = {}) {
   return h('div', { class: 'print-doc fiche fiche-lve' }, page1, ink, page2, docFoot(cls, 'Fiches de préparation'));
 }
 
-export function printSession(id, { blank = false, show = null, layout = 'tableau' } = {}) {
+/** Fiche « langues vivantes » sans tableau : les mêmes rubriques, les unes sous les autres (portrait). */
+function printSessionLveBlocs(s, cls, { blank = false, analyse = true } = {}) {
+  const lvs = s.levels?.length ? s.levels : cls.levels;
+  const supports = lines(s.avant, pre('À projeter', s.projeter), pre('À imprimer', s.imprimer), pre('À distribuer', s.distribuer), (s.fileIds || []).map(f => store.get(f)?.name).filter(Boolean).join(', '), manualRefsText(s.manualRefs));
+  const o = { blank, skipEmpty: !blank };
+  const phases = blank ? Array.from({ length: 5 }, () => ({})) : (s.phases || []);
+  return h('div', { class: 'print-doc fiche fiche-lve fiche-blocs' },
+    h('header', { class: 'print-head print-head-center' }, h('h1', {}, 'Fiche de préparation — langues vivantes'), blank ? null : h('p', { class: 'print-sub' }, P.sessionTitle(s))),
+    blocks([['Thème', s.theme], ['Cycle et niveau', [model.cycles(lvs).map(c => `cycle ${c}`).join(', '), lvs.join(', ')].filter(Boolean).join(' · ')]], { ...o, compact: true }),
+    h2('Objectifs'),
+    blocks([['Culturels', s.objCulturels], ['Pragmatiques (tâche finale)', s.tacheFinale], ['Lexicaux', s.lingLexicaux], ['Grammaticaux / syntaxe', s.lingGrammaticaux], ['Phonologiques', s.lingPhonologiques],
+      ['Prérequis', s.prerequis], ['Supports / matériels utilisés', supports]], o),
+    h2(blank ? 'Déroulement' : `Déroulement${P.sessionDuration(s) ? ' — ' + model.durationLabel(P.sessionDuration(s)) : ''}`),
+    h('div', { class: 'fb-phases' }, phases.map(ph => h('div', { class: 'fb-phase' },
+      h('div', { class: 'fb-phase-head' }, h('strong', {}, blank ? 'Phase' : (ph.title || P.PHASE_KINDS[ph.kind]?.label || 'Phase')), ph.duration ? h('span', { class: 'fb-phase-dur' }, `${ph.duration} min${ph.modalite ? ' · ' + ph.modalite : ''}`) : null),
+      [['Ce que dit la PE', ph.enseignant || ph.consigne], ['Ce que font les élèves', ph.eleves], ['Capacités mises en œuvre', ph.capacites]].filter(([, x]) => blank || (x && String(x).trim()))
+        .map(([l, x]) => h('div', { class: `fb-sub${blank ? ' fb-blank' : ''}` }, h('span', { class: 'fb-sub-label' }, l), h('div', { class: 'pre' }, blank ? '' : x)))))),
+    analyse ? h('div', { class: 'keep' }, h2('Analyse de la séance'),
+      blocks([...P.LVE_ANALYSE.qualites, ...P.LVE_ANALYSE.methodes].map(f => [f.label, s[f.key]]).concat([['Autre commentaire', s.anaCommentaire]]), o)) : null,
+    !blank && hasInk(s.ink) ? h('div', { class: 'keep print-ink' }, h2('Notes à la main'), inkSvg(s.ink)) : null,
+    docFoot(cls, 'Fiches de préparation'));
+}
+
+export function printSession(id, { blank = false, show = null, layout = null } = {}) {
   const s = store.get(id); const cls = store.get(s.classId);
-  if (P.modelOf(s) === 'lve') return printSessionLve(s, cls, { blank, analyse: !show || (show instanceof Set ? show.has('analyse') : show.includes('analyse')) });
+  // Sans choix explicite (dossiers remplaçant, visite…) : la dernière mise en page choisie pour ce modèle de fiche.
+  const st = store.getSettings();
+  layout ||= (P.modelOf(s) === 'lve' ? st.ficheExportLve?.layout : st.ficheExport?.layout) || 'tableau';
+  if (P.modelOf(s) === 'lve') return printSessionLve(s, cls, { blank, layout, analyse: !show || (show instanceof Set ? show.has('analyse') : show.includes('analyse')) });
+  if (layout === 'trame') return printSessionTrame(s, cls, { blank });
   const seq = s.sequenceId ? store.get(s.sequenceId) : null;
   const full = blank || s.mode === 'visite';
   const on = (k) => !show || (show instanceof Set ? show.has(k) : show.includes(k));

@@ -10,7 +10,7 @@ import { pageHeader, subTabs, needClass } from '../components.js';
 import { bound, iconBtn, pickMany } from '../forms.js';
 import { sectionFields, competencyBlock, filesBlock, manualRefsBlock, levelChips } from '../pedago-ui.js';
 import { printDocument, printStyleChooser } from '../print.js';
-import { printSession, FICHE_PARTS, FICHE_LAYOUTS } from '../printdocs.js';
+import { printSession, FICHE_PARTS, FICHE_LAYOUTS, FICHE_LAYOUTS_LVE } from '../printdocs.js';
 import * as G from '../groups.js';
 import { slideshowsOf, createFor } from './diaporamas.js';
 import { gamesOfSession } from '../jeux.js';
@@ -62,17 +62,20 @@ export function sessionLine(s) {
 }
 
 /** Données d'une nouvelle fiche (discipline, déroulé de la discipline, séquence) : partagé avec « Préparer la semaine ». */
-export function sessionData(cls, { sequenceId = null, subject = '', extra = {} } = {}) {
+export function sessionData(cls, { sequenceId = null, subject = '', extra = {}, trameId = null } = {}) {
   const seq = sequenceId ? store.get(sequenceId) : null;
+  const sub = subject || seq?.subject || '';
   return {
-    classId: cls.id, sequenceId, title: '', subject: subject || seq?.subject || '', subdomain: seq?.subdomain || '', levels: seq?.levels || [],
+    classId: cls.id, sequenceId, title: '', subject: sub, subdomain: seq?.subdomain || '', levels: seq?.levels || [],
     order: sequenceId ? (P.sessionsOfSequence(sequenceId).at(-1)?.order ?? 0) + 1 : 0, mode: 'quotidien', teacherMode: 'dirigé',
-    phases: P.phasesFor(subject || seq?.subject || ''), competencyIds: [], fileIds: [], manualRefs: [], copies: [], variants: [], checklist: {},
+    phases: P.phasesFor(sub, trameId), competencyIds: [], fileIds: [], manualRefs: [], copies: [], variants: [], checklist: {},
+    ...(trameId ? { trameId } : {}),
     ...extra,
   };
 }
-/** Avant de créer une fiche : choisir la discipline, qui donne le modèle de fiche et le déroulé par défaut
- *  (tout reste modifiable ensuite sur la fiche). Renvoie la discipline, '' pour « plus tard », null si on ferme. */
+/** Avant de créer une fiche : choisir la discipline (et, si on veut, la trame d'une activité : lecture, chant, danse…).
+ *  La discipline donne le modèle de fiche et les phases par défaut ; tout reste modifiable ensuite sur la fiche.
+ *  Renvoie { subject, trameId }, { subject: '' } pour « plus tard », null si on ferme. */
 export function chooseSubject() {
   return new Promise((resolve) => {
     let done = false; let m;
@@ -83,20 +86,25 @@ export function chooseSubject() {
     };
     m = modal({ title: 'Nouvelle fiche : quelle discipline ?', wide: true, onClose: () => { if (!done) resolve(null); },
       body: h('div', { class: 'stack' },
-        h('p', { class: 'small muted' }, 'La discipline choisit le bon modèle de fiche et le déroulé par défaut. Tout reste modifiable ensuite sur la fiche.'),
-        h('div', { class: 'subj-pick', 'data-testid': 'subject-pick' }, model.subjects().filter(x => x !== 'Autre').map(sub =>
-          h('button', { class: 'subj-tile', type: 'button', 'data-testid': 'subject-tile', 'data-subject': sub, vars: { '--c': model.subjectColor(sub) }, onclick: () => pick(sub) },
-            h('strong', {}, sub), h('span', { class: 'small muted' }, info(sub))))),
-        h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'subject-later', onclick: () => pick('') }, 'Autre / je choisirai sur la fiche')) });
+        h('p', { class: 'small muted' }, 'La discipline choisit le bon modèle de fiche et les phases par défaut. Les petites étiquettes proposent la trame d’une activité précise. Tout reste modifiable ensuite sur la fiche.'),
+        h('div', { class: 'subj-pick', 'data-testid': 'subject-pick' }, model.subjects().filter(x => x !== 'Autre').map(sub => {
+          const tr = P.tramesFor(sub);
+          return h('div', { class: 'subj-tile', vars: { '--c': model.subjectColor(sub) } },
+            h('button', { class: 'subj-main', type: 'button', 'data-testid': 'subject-tile', 'data-subject': sub, onclick: () => pick({ subject: sub, trameId: null }) },
+              h('strong', {}, sub), h('span', { class: 'small muted' }, info(sub))),
+            tr.length ? h('div', { class: 'subj-trames' }, tr.map(t => h('button', { class: 'chip subj-trame', type: 'button', 'data-testid': 'subject-trame', 'data-trame': t.id,
+              title: `Trame « ${t.label} » : ${t.steps.map(x => x[1]).join(' → ')}`, onclick: () => pick({ subject: sub, trameId: t.id }) }, P.trameShort(t)))) : null);
+        })),
+        h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'subject-later', onclick: () => pick({ subject: '', trameId: null }) }, 'Autre / je choisirai sur la fiche')) });
   });
 }
-export async function newSession(cls, { sequenceId = null, subject = '', extra = {}, go = true } = {}) {
+export async function newSession(cls, { sequenceId = null, subject = '', extra = {}, go = true, trameId = null } = {}) {
   const seq = sequenceId ? store.get(sequenceId) : null;
   if (!subject && !seq?.subject && !extra.subject) {
     const v = await chooseSubject(); if (v === null) return null;
-    subject = v;
+    subject = v.subject; trameId = v.trameId;
   }
-  const s = await store.create('session', sessionData(cls, { sequenceId, subject, extra }), seq ? `Nouvelle séance dans ${seq.title}` : 'Nouvelle fiche de séance');
+  const s = await store.create('session', sessionData(cls, { sequenceId, subject, extra, trameId }), seq ? `Nouvelle séance dans ${seq.title}` : 'Nouvelle fiche de séance');
   if (go) location.hash = `#/seance/${s.id}`;
   return s;
 }
@@ -322,8 +330,23 @@ async function flashcardsFromLexique(sid) {
 }
 
 // Déroulé de la discipline : l'appliquer à cette fiche, ou enregistrer les phases de cette fiche comme déroulé de la discipline.
+/** Choisir une autre trame de la bibliothèque pour cette fiche : les phases sont renommées, rien d'écrit n'est perdu. */
+async function applyTrame(s, id) {
+  const t = P.trameById(id); if (!t) return;
+  const cur = store.get(s.id); const steps = P.trameSteps(t);
+  const phases = P.applyDeroule(cur.phases || [], steps).map((ph, i) => (steps[i]?.capacites && !ph.capacites ? { ...ph, capacites: steps[i].capacites } : ph));
+  await store.update(s.id, { phases, trameId: t.id }, `Trame « ${t.label} »`);
+  toast(`Phases selon la trame « ${t.label} » (rien n’est effacé)`, { action: 'Annuler', onAction: () => store.undo() });
+}
 function derouleBar(s) {
   if (!s.subject) return null;
+  const tr = P.tramesFor(s.subject), cur = P.trameOf(s);
+  const trames = h('div', { class: 'row wrap' },
+    h('label', { class: 'inline small' }, 'Trame', h('select', { 'data-testid': 'trame-select', onchange: (e) => e.target.value && applyTrame(s, e.target.value) },
+      h('option', { value: '' }, '— choisir une trame —'),
+      (tr.length ? tr : P.TRAMES).map(t => h('option', { value: t.id, selected: s.trameId === t.id }, t.label)),
+      tr.length ? h('optgroup', { label: 'Autres disciplines' }, P.TRAMES.filter(t => !tr.includes(t)).map(t => h('option', { value: t.id, selected: s.trameId === t.id }, t.label))) : null)),
+    cur ? h('p', { class: 'vigilance', 'data-testid': 'vigilance' }, h('b', {}, 'Points de vigilance : '), cur.vigilance) : null);
   const d = P.derouleOf(s.subject);
   const same = d && d.steps.length === (s.phases || []).length && d.steps.every((x, i) => x.title === (s.phases[i].title || '') && x.kind === s.phases[i].kind);
   return h('div', { class: 'row wrap deroule-bar', 'data-testid': 'deroule-bar' },
@@ -334,7 +357,8 @@ function derouleBar(s) {
     } }, `Appliquer le déroulé ${s.subject}`) : null,
     h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'deroule-save', title: `Enregistrer ces phases comme déroulé ${s.subject} : les prochaines fiches de cette discipline commenceront avec ces phases`, onclick: async () => {
       await P.saveDeroule(s.subject, store.get(s.id).phases || []); toast(`Déroulé ${s.subject} enregistré pour les prochaines fiches`);
-    } }, 'Enregistrer comme déroulé'));
+    } }, 'Enregistrer comme déroulé'),
+    trames);
 }
 
 function phaseCard(s, ph, i, full, lve = false) {
@@ -415,7 +439,7 @@ export function printDialog(s, { blank = false } = {}) {
     colors.el,
     h('p', { class: 'print-opts-label' }, 'Mise en page'),
     h('div', { class: 'seg', role: 'group', 'aria-label': 'Mise en page' }, segBtns),
-    h('p', { class: 'muted small' }, 'Tableau : votre fiche actuelle, en paysage. Sans tableau : les rubriques les unes sous les autres, en portrait.'),
+    h('p', { class: 'muted small' }, 'Tableau : votre fiche actuelle, en paysage. Tableau par discipline : en-tête en cases, points de vigilance et déroulement en 5 colonnes (organisation, consignes, critères, remédiations), en paysage. Sans tableau : les rubriques les unes sous les autres, en portrait. Les cases à cocher ci-dessous s’appliquent au tableau actuel et au « sans tableau ».'),
     h('div', { class: 'row', style: { gap: '8px', alignItems: 'center', marginTop: '10px' } }, h('p', { class: 'print-opts-label', style: { margin: 0, flex: 1 } }, 'À afficher sur la fiche'),
       h('button', { type: 'button', class: 'btn btn-small', onclick: () => setAll(true) }, 'Tout cocher'), h('button', { type: 'button', class: 'btn btn-small', onclick: () => setAll(false) }, 'Tout décocher')),
     FICHE_PARTS.map(g => h('fieldset', { class: 'print-opts-group' }, h('legend', {}, g.group),
@@ -431,20 +455,24 @@ export function printDialog(s, { blank = false } = {}) {
     } }] });
 }
 
-// Fiche « langues vivantes » : toujours le même modèle ; on choisit seulement la version vierge et la page d'analyse.
+// Fiche « langues vivantes » : tableau (modèle d'anglais) ou sans tableau ; version vierge et page d'analyse au choix.
 function printDialogLve(s, { blank = false } = {}) {
   const saved = store.getSettings().ficheExportLve || {};
   const blankBox = h('input', { type: 'checkbox', checked: blank, 'data-testid': 'print-blank-session' });
   const anaBox = h('input', { type: 'checkbox', checked: saved.analyse !== false, 'data-testid': 'part-analyse' });
   const colors = printStyleChooser();
+  let layout = FICHE_LAYOUTS_LVE.some(x => x[0] === saved.layout) ? saved.layout : 'tableau';
+  const segBtns = FICHE_LAYOUTS_LVE.map(([k, l]) => h('button', { type: 'button', class: layout === k ? 'on' : '', 'data-testid': `layout-${k}`, onclick: (ev) => { layout = k; segBtns.forEach(b => b.classList.toggle('on', b === ev.currentTarget)); } }, l));
   modal({ title: 'Imprimer ou exporter la fiche (langues vivantes)', body: h('div', { class: 'print-opts' },
       h('label', { class: 'inline' }, blankBox, 'Version vierge, à remplir à la main'),
       h('label', { class: 'inline' }, anaBox, 'Ajouter la page 2 « Analyse de la séance » (qualités de l’enseignante, méthodes et résultats)'),
+      h('p', { class: 'print-opts-label' }, 'Mise en page'),
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Mise en page' }, segBtns),
       colors.el,
       h('p', { class: 'muted small' }, 'Modèle de votre fiche de préparation d’anglais, en portrait. Pour un PDF, choisissez « Enregistrer au format PDF ».')),
     actions: [{ label: 'Annuler', onClick: () => {} }, { label: 'Imprimer / PDF', primary: true, testid: 'print-session-go', onClick: async () => {
-      await store.setSettings({ ficheExportLve: { analyse: anaBox.checked } }); await colors.save();
-      printDocument(printSession(s.id, { blank: blankBox.checked, show: new Set(anaBox.checked ? ['analyse'] : []) }), { orientation: 'portrait' });
+      await store.setSettings({ ficheExportLve: { analyse: anaBox.checked, layout } }); await colors.save();
+      printDocument(printSession(s.id, { blank: blankBox.checked, layout, show: new Set(anaBox.checked ? ['analyse'] : []) }), { orientation: 'portrait' });
     } }] });
 }
 
