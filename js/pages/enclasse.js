@@ -7,6 +7,7 @@ import * as V from '../vie.js';
 import * as T from '../timer.js';
 import { h, icon, toast, badge } from '../ui.js';
 import { CARNET_CATS } from './familles.js';
+import { boardPhoto } from '../file-links.js';
 
 const nowHM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 /** Activité en cours et suivante, d'après le cahier journal du jour. */
@@ -42,6 +43,7 @@ export function render({ query, rerender }) {
     h('div', { class: 'ec-actions' },
       h('a', { class: `btn ec-big ${att?.validated ? '' : 'btn-primary'}`, href: `#/appel?d=${today}&h=${encodeURIComponent(half)}`, 'data-testid': 'ec-appel' }, `Appel du ${half}${att?.validated ? ' ✓' : ''}`),
       h('button', { class: 'btn ec-big', type: 'button', 'data-testid': 'ec-timer', onclick: () => T.open() }, icon('clock', 20), 'Timer'),
-      h('a', { class: 'btn ec-big', href: '#/projection' }, 'Projeter')),
+      h('a', { class: 'btn ec-big', href: '#/projection' }, 'Projeter'),
+      current ? h('button', { class: 'btn ec-big', type: 'button', 'data-testid': 'ec-photo', title: 'Photographier le tableau : la photo est rangée dans la séance en cours, au cahier journal', onclick: () => boardPhoto(cls, current) }, '📷 Photo du tableau') : null),
     h('section', { class: 'card' }, h('h2', {}, 'Noter (carnet de liaison) : touchez un prénom'), noteGrid));
 }

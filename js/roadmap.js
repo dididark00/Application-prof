@@ -360,6 +360,13 @@ export const ROADMAP = [
   R(5, '§48 Bibliothèque de trames', 'Impression : tableau actuel, tableau par discipline (5 colonnes : organisation, consignes, critères, remédiations) ou sans tableau ; la fiche d’anglais a aussi sa version sans tableau ; choix retenu', 'fait'),
   R(5, '§48 Bibliothèque de trames', 'Séquence type en 6 séances d’après une trame (objectifs des séances, évaluations diagnostique, formative, sommative)', 'fait'),
   R(5, '§48 Bibliothèque de trames', 'Fiches imprimées en « Couleurs de Neko » : une couleur pastel par matière (roses, lilas, bleus, menthe, sans jaune), en teintes claires lisibles aussi imprimées en noir et blanc', 'fait', 'Fonds très clairs, texte foncé, rien ne passe par la couleur seule ; « Coloré (bleu) » et « Noir et blanc » ne changent pas.'),
+  R(5, '§49 Automatismes (2)', 'Fin de journée en 2 minutes : séances faites d’un coup, devoirs, transmission préremplie pour la binôme avec un mot, réflexion PES', 'fait'),
+  R(5, '§49 Automatismes (2)', 'Calcul mental du jour projetable, généré d’après les notions de maths de la période (tables citées, compléments, doubles…), correction, nouvelle série', 'fait', 'Même série toute la journée ; désactivable.'),
+  R(5, '§49 Automatismes (2)', 'Suivi de la fluence : chrono d’une minute, mots correctement lus par minute, courbe par élève, élèves qui stagnent signalés, impression', 'fait'),
+  R(5, '§49 Automatismes (2)', 'Ceintures de compétences : domaines et couleurs modifiables, prêt·e / réussie, diplôme imprimable, passages dans « Préparer la semaine »', 'fait'),
+  R(5, '§49 Automatismes (2)', '« À observer aujourd’hui » : 3 élèves notés le moins récemment, « Vu » en un geste', 'fait', 'Désactivable.'),
+  R(5, '§49 Automatismes (2)', 'Photo du tableau rangée dans le moment du cahier journal (mode en classe ou cahier journal)', 'fait'),
+  R(5, '§49 Automatismes (2)', 'Du jeudi au dimanche, carte « La semaine prochaine » sur Aujourd’hui (créneaux sans fiche, photocopies, ceintures)', 'fait'),
 
   // ── §23 Bibliothèque
   R(3, '§23 Bibliothèque', 'Catalogue (exemplaires distincts) et prêts ; un exemplaire = un prêt actif', 'fait'),
@@ -375,6 +382,7 @@ export const RUBRIQUES = [
   { id: 'aujourdhui', titre: 'Aujourd’hui', icone: 'sun', sous: [
     { id: 'journee', groupe: 'Ma journée', titre: 'Tout voir', route: 'aujourdhui' },
     { id: 'frise', groupe: 'Ma journée', titre: 'Ma journée (frise)', route: 'ma-journee' },
+    { id: 'fin-journee', groupe: 'Ma journée', titre: 'Fin de journée', route: 'fin-journee' },
     { id: 'enclasse', groupe: 'Ma journée', titre: 'Mode en classe', route: 'enclasse' },
     { id: 'appel', groupe: 'Ma journée', titre: 'Appel', route: 'appel' },
     { id: 'registre', groupe: 'Ma journée', titre: 'Registre d’appel', route: 'registre' },
@@ -427,6 +435,8 @@ export const RUBRIQUES = [
     { id: 'trombi', groupe: 'Mes élèves', titre: 'Trombinoscope', route: 'trombi' },
     { id: 'evaluations', groupe: 'Suivi des apprentissages', titre: 'Évaluations', route: 'evaluations' },
     { id: 'radar', groupe: 'Suivi des apprentissages', titre: 'Radar élèves', route: 'radar' },
+    { id: 'fluence', groupe: 'Suivi des apprentissages', titre: 'Fluence', route: 'fluence' },
+    { id: 'ceintures', groupe: 'Suivi des apprentissages', titre: 'Ceintures', route: 'ceintures' },
     { id: 'livrets', groupe: 'Suivi des apprentissages', titre: 'Livrets et bilans', route: 'livrets' },
     { id: 'differenciation', groupe: 'Suivi des apprentissages', titre: 'Différenciation', route: 'differenciation' },
     { id: 'rattrapage', groupe: 'Suivi des apprentissages', titre: 'Rattrapage', route: 'rattrapage' },

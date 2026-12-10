@@ -8,6 +8,7 @@ import * as PL from '../planning.js';
 import { h, toast } from '../ui.js';
 import { pageHeader, subTabs, needClass } from '../components.js';
 import { sessionData } from './seance.js';
+import { readyList } from './ceintures.js';
 
 const NOT_TEACHING = /r[ée]cr|pause|cantine|d[ée]jeuner|accueil|sieste|service/i;
 const norm = (x) => (x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -111,6 +112,8 @@ export function render({ query, rerender }) {
       r.copies.length ? h('ul', { class: 'plain' }, r.copies.map(c => h('li', { class: c.status === 'à faire' ? '' : 'muted' }, `${c.status === 'à faire' ? '☐' : '☑'} ${c.label}${c.count ? ` × ${c.count}` : ''} — ${dayTxt(c.date)}`)))
         : h('p', { class: 'small muted' }, 'Aucune photocopie indiquée dans les fiches de la semaine (rubrique « Photocopies » d’une fiche).'),
       r.others.length ? [h('h3', {}, 'À préparer, imprimer, projeter'), h('ul', { class: 'plain small' }, r.others.map(m => h('li', {}, `${m.label} — ${dayTxt(m.date)}`)))] : null) : null,
+    (() => { const rl = readyList(cls); return rl.length ? h('section', { class: 'card', 'data-testid': 'ws-belts' }, h('h2', {}, `Ceintures à faire passer (${rl.length})`),
+      h('ul', { class: 'plain small' }, rl.map(x => h('li', {}, `${x.s.firstName} — ${x.d.name} : ceinture ${x.level.toLowerCase()}`))), h('a', { class: 'btn btn-small', href: '#/ceintures' }, 'Ceintures')) : null; })(),
     r.notions.length ? h('section', { class: 'card', 'data-testid': 'ws-notions' }, h('h2', {}, 'Notions de la période encore à préparer'),
       h('ul', { class: 'plain small' }, r.notions.slice(0, 12).map(({ n, p }) => h('li', {}, `${p.subject} — ${n.title || 'Notion'}`))),
       r.notions.length > 12 ? h('p', { class: 'small muted' }, `… et ${r.notions.length - 12} autre(s) : Mon année › Programmations.`) : null) : null);

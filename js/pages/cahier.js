@@ -449,6 +449,7 @@ function entryCard(cls, e, inConflict) {
     h('details', { class: 'more' }, h('summary', { class: 'btn btn-small', 'data-testid': 'entry-more' }, 'Plus'), h('div', { class: 'more-menu', onclick: (ev) => { if (ev.target.closest('button')) ev.currentTarget.parentElement.open = false; } },
       e.sessionId ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-live', onclick: async () => (await import('./live.js')).launchSession(e.sessionId) }, '▶ Lancer la séance') : null,
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-ink', onclick: () => inkDialog(cls, e) }, '✍️ Notes à la main…'),
+      h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-photo', onclick: async () => (await import('../file-links.js')).boardPhoto(cls, e) }, '📷 Photo du tableau…'),
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-memo-open', onclick: () => memoDialog(cls, e) }, '🎙️ Mémos vocaux…'),
       model.isPES() ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-reflexion', onclick: () => reflexionDialog(cls, e) }, '🪞 Réflexion PES…') : null,
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'attach-entry-file', onclick: () => FL.attachToEntry(cls, e) }, '📎 Joindre un fichier (à projeter, à imprimer, ressource)…'),

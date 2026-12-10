@@ -14,7 +14,7 @@ import { nowAndNext } from './enclasse.js';
 import { espace } from './espace.js';
 import { radar } from './radar.js';
 import { daySwitch, timeline, place } from './journee.js';
-import { revisionsCard, birthdaysCard } from './rappels.js';
+import { revisionsCard, birthdaysCard, calculCard, forgottenCard, weekPrepCard, fluenceCard } from './rappels.js';
 
 export function render({ rerender } = {}) {
   const s = store.getSettings();
@@ -155,7 +155,7 @@ export function render({ rerender } = {}) {
       const mats = PL.materials(cls, [tm]).filter(r => r.kind !== 'copie' || r.status === 'à faire');
       top.unshift(h('section', { class: 'card', 'data-testid': 'today-tomorrow' }, h('div', { class: 'card-head' }, h('h2', {}, `Pour ${tm === model.addDays(today, 1) ? 'demain' : model.frDate(tm, { weekday: 'long', day: 'numeric' })}`), h('a', { class: 'btn btn-small', href: `#/cahier?d=${tm}` }, 'Cahier journal')),
         h('ul', { class: 'plain small' },
-          undone ? h('li', {}, `${undone} séance(s) d’aujourd’hui sans bilan (faite, partielle, reportée) : `, h('a', { href: `#/cahier?d=${today}` }, 'compléter')) : h('li', {}, '✓ Journée d’aujourd’hui complétée.'),
+          undone ? h('li', {}, `${undone} séance(s) d’aujourd’hui sans bilan (faite, partielle, reportée) : `, h('a', { href: '#/fin-journee', 'data-testid': 'today-fin-journee' }, 'fin de journée en 2 minutes')) : h('li', {}, '✓ Journée d’aujourd’hui complétée.'),
           h('li', {}, `${tp.entries.length} activité(s) prévue(s)${empty ? `, dont ${empty} créneau(x) sans fiche` : ''}.`, empty ? [' ', h('a', { href: '#/preparer-semaine', 'data-testid': 'today-prep-week' }, 'Préparer la semaine')] : null),
           mats.length ? h('li', {}, `À préparer : ${mats.slice(0, 5).map(r => r.label).join(', ')}${mats.length > 5 ? '…' : ''}`) : null)));
     }
@@ -171,6 +171,10 @@ export function render({ rerender } = {}) {
     }
     const bd = birthdaysCard(cls, today); if (bd) top.push(bd);
     const rv = revisionsCard(cls, today, rerender); if (rv) cards.unshift(rv);
+    const cm = calculCard(cls, today); if (cm) cards.unshift(cm);
+    const fg = PL.isSchoolDay(cls, today).ok ? forgottenCard(cls, today, rerender) : null; if (fg) cards.push(fg);
+    const wp = weekPrepCard(cls, today); if (wp) top.push(wp);
+    const fl = fluenceCard(cls, today); if (fl) cards.push(fl);
     const rr = radar(cls).filter(r => r.flag);
     if (rr.length) cards.push(h('section', { class: 'card', 'data-testid': 'today-radar' }, h('div', { class: 'card-head' }, h('h2', {}, 'Radar'), h('a', { class: 'btn btn-small', href: '#/radar' }, 'Voir')),
       h('p', { class: 'small' }, `${rr.length} élève(s) cumulent plusieurs signaux ces 3 dernières semaines : ${rr.slice(0, 4).map(r => r.s.firstName).join(', ')}${rr.length > 4 ? '…' : ''}.`)));

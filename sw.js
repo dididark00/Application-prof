@@ -1,7 +1,7 @@
 // Fichier généré par tools/build-sw.mjs — ne pas modifier à la main.
 // Met en cache l'application pour un fonctionnement hors connexion.
 // Les données ne passent jamais par ce fichier : elles restent dans IndexedDB.
-const CACHE = 'classeur-e51ff6b05ba3';
+const CACHE = 'classeur-1e792d8d7128';
 const OCR_CACHE = 'ocr-tesseract-wasm-1';
 const ASSETS = [
   "./",
@@ -82,6 +82,7 @@ const ASSETS = [
   "js/backup.js",
   "js/bulk.js",
   "js/cahier-plus.js",
+  "js/calculmental.js",
   "js/components.js",
   "js/confidential.js",
   "js/conjugaison.js",
@@ -131,6 +132,7 @@ const ASSETS = [
   "js/pages/bilans.js",
   "js/pages/cahier-activite.js",
   "js/pages/cahier.js",
+  "js/pages/ceintures.js",
   "js/pages/comptines.js",
   "js/pages/contacts.js",
   "js/pages/devoirs.js",
@@ -148,6 +150,8 @@ const ASSETS = [
   "js/pages/exercices.js",
   "js/pages/familles.js",
   "js/pages/files.js",
+  "js/pages/finjournee.js",
+  "js/pages/fluence.js",
   "js/pages/frises.js",
   "js/pages/heures.js",
   "js/pages/importer.js",

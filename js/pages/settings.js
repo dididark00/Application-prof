@@ -97,7 +97,11 @@ function anneeCard() {
       cls ? h('a', { href: '#/reglages/classes' }, 'Changer dans Réglages › Classes') : null),
     h('p', { class: 'small muted' }, 'L’année prochaine : en créant la nouvelle année, la case PES est décochée ; le binôme se règle classe par classe. Les données de cette année restent consultables.'),
     h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: !store.getSettings().revisions?.off, 'data-testid': 'set-revisions', onchange: (e) => store.setSettings({ revisions: { ...(store.getSettings().revisions || {}), off: !e.target.checked } }) }),
-      'Révisions espacées sur « Aujourd’hui » (J+1, J+7, J+30 d’après le cahier journal)'));
+      'Révisions espacées sur « Aujourd’hui » (J+1, J+7, J+30 d’après le cahier journal)'),
+    h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: !store.getSettings().calculMental?.off, 'data-testid': 'set-calcul', onchange: (e) => store.setSettings({ calculMental: { off: !e.target.checked } }) }),
+      'Calcul mental du jour sur « Aujourd’hui »'),
+    h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: !store.getSettings().forgotten?.off, 'data-testid': 'set-forgotten', onchange: (e) => store.setSettings({ forgotten: { off: !e.target.checked } }) }),
+      '« À observer aujourd’hui » : 3 élèves notés le moins récemment'));
 }
 
 // Déroulés par discipline : phases nommées autrement selon la discipline (le modèle de fiche ne change pas)

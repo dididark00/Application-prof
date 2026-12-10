@@ -58,6 +58,9 @@ import * as pEmotions from './pages/emotions.js';
 import * as pPlansTravail from './pages/plantravail.js';
 import * as pComptines from './pages/comptines.js';
 import * as pSemaine from './pages/semaine.js';
+import * as pFinJournee from './pages/finjournee.js';
+import * as pFluence from './pages/fluence.js';
+import * as pCeintures from './pages/ceintures.js';
 import * as pBilanAnnee from './pages/bilanannee.js';
 import * as pAvent from './pages/avent.js';
 import * as pEps from './pages/eps.js';
@@ -144,6 +147,9 @@ const ROUTES = {
   'plans-travail': pPlansTravail,
   comptines: pComptines,
   'preparer-semaine': pSemaine,
+  'fin-journee': pFinJournee,
+  fluence: pFluence,
+  ceintures: pCeintures,
   'bilan-annee': pBilanAnnee,
   avent: pAvent,
   eps: pEps,

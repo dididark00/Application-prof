@@ -2269,3 +2269,37 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 .print-root.theme-classeur .fiche-trame .tr-bilan td { background: var(--s-faint) !important; }
 .print-root.theme-classeur .fiche .lve-label { color: var(--s-ink); }
 .print-root.theme-classeur .fiche .lve-box { border-color: var(--s-line); }
+/* Fin de journée */
+.fj-list { display: grid; gap: 4px; }
+.fj-item { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--line, #eee); }
+.fj-when { font-weight: 700; min-width: 3.5em; }
+.fj-title { flex: 1 1 200px; min-width: 0; border-left: 4px solid; padding-left: 8px; }
+.fj-end { text-align: center; font-size: 1.1rem; margin: 12px 0; }
+.cm-big { align-content: center; gap: 3vh; }
+.cm-num { color: #cbb8f0; font-size: clamp(1rem, 2vw, 1.4rem); margin: 0; }
+.cm-q { font-size: clamp(3rem, 11vw, 9rem); font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; }
+.cm-corr { text-align: left; columns: 2; column-gap: 6vw; font-size: clamp(1.2rem, 2.8vw, 2.2rem); margin: 0 auto; }
+.cm-corr b { color: #9be3b0; }
+/* Fluence */
+.fl-spark { color: var(--accent, #b0186a); display: block; }
+.fl-chrono { align-items: center; gap: 14px; }
+.fl-time { font-size: 2.4rem; font-variant-numeric: tabular-nums; min-width: 3.2em; }
+.fl-result { font-weight: 700; font-size: 1.1rem; min-height: 1.4em; }
+/* Ceintures */
+.belt-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.belt-pill { background: var(--belt); border: 1px solid rgba(0, 0, 0, .15); border-radius: 999px; padding: 3px 10px; font-size: .82rem; font-weight: 600; }
+.belt-wrap { overflow-x: auto; }
+.belt-table td, .belt-table th { text-align: center; white-space: nowrap; }
+.belt-table tbody th { text-align: left; }
+.belt-cell { min-width: 86px; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(0, 0, 0, .15); background: var(--belt); cursor: pointer; font: inherit; font-weight: 600; }
+.belt-cell.ready { outline: 3px dashed var(--accent, #b0186a); outline-offset: 2px; }
+.belt-diploma { display: grid; place-items: center; min-height: 180mm; }
+.belt-frame { border: 6px double color-mix(in srgb, var(--belt) 70%, #6b4f7a); border-radius: 18px; padding: 16mm 20mm; text-align: center; width: 100%; background: color-mix(in srgb, var(--belt) 18%, white); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.belt-top { letter-spacing: .3em; text-transform: uppercase; color: #6b4f7a; margin: 0; }
+.belt-frame h1 { font-size: 2.6em; margin: 4mm 0; color: #3a2850; }
+.belt-dom { font-size: 1.4em; margin: 0; }
+.belt-band { height: 14mm; margin: 8mm auto; width: 60%; border-radius: 8px; background: var(--belt); border: 1px solid rgba(0, 0, 0, .25); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.belt-who { font-size: 1.8em; font-weight: 700; margin: 2mm 0; }
+.belt-date { color: #555; } .belt-sign { margin-top: 12mm; text-align: right; color: #555; }
+
+.fj-pes label { display: grid; gap: 4px; margin-bottom: 8px; }

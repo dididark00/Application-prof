@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (303) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 314 entrées.
+Légende : ✅ Réalisé (310) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 321 entrées.
 
 ## Étape 1 — Socle
 
@@ -342,3 +342,10 @@ Légende : ✅ Réalisé (303) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §48 Bibliothèque de trames | Impression : tableau actuel, tableau par discipline (5 colonnes : organisation, consignes, critères, remédiations) ou sans tableau ; la fiche d’anglais a aussi sa version sans tableau ; choix retenu |  |
 | ✅ | §48 Bibliothèque de trames | Séquence type en 6 séances d’après une trame (objectifs des séances, évaluations diagnostique, formative, sommative) |  |
 | ✅ | §48 Bibliothèque de trames | Fiches imprimées en « Couleurs de Neko » : une couleur pastel par matière (roses, lilas, bleus, menthe, sans jaune), en teintes claires lisibles aussi imprimées en noir et blanc | Fonds très clairs, texte foncé, rien ne passe par la couleur seule ; « Coloré (bleu) » et « Noir et blanc » ne changent pas. |
+| ✅ | §49 Automatismes (2) | Fin de journée en 2 minutes : séances faites d’un coup, devoirs, transmission préremplie pour la binôme avec un mot, réflexion PES |  |
+| ✅ | §49 Automatismes (2) | Calcul mental du jour projetable, généré d’après les notions de maths de la période (tables citées, compléments, doubles…), correction, nouvelle série | Même série toute la journée ; désactivable. |
+| ✅ | §49 Automatismes (2) | Suivi de la fluence : chrono d’une minute, mots correctement lus par minute, courbe par élève, élèves qui stagnent signalés, impression |  |
+| ✅ | §49 Automatismes (2) | Ceintures de compétences : domaines et couleurs modifiables, prêt·e / réussie, diplôme imprimable, passages dans « Préparer la semaine » |  |
+| ✅ | §49 Automatismes (2) | « À observer aujourd’hui » : 3 élèves notés le moins récemment, « Vu » en un geste | Désactivable. |
+| ✅ | §49 Automatismes (2) | Photo du tableau rangée dans le moment du cahier journal (mode en classe ou cahier journal) |  |
+| ✅ | §49 Automatismes (2) | Du jeudi au dimanche, carte « La semaine prochaine » sur Aujourd’hui (créneaux sans fiche, photocopies, ceintures) |  |

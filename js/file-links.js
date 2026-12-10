@@ -157,3 +157,19 @@ export function usesOf(fileId) {
     + store.all('sequence').filter(s => !s.deletedAt && (s.fileIds || []).includes(fileId)).length
     + store.all('occurrence').filter(o => !o.deletedAt && (o.fileIds || []).includes(fileId)).length;
 }
+
+/** Photo du tableau : appareil photo (ou galerie), rangée dans le moment du cahier journal (cette date-là), comme ressource. */
+export function boardPhoto(cls, e) {
+  const input = h('input', { type: 'file', accept: 'image/*', capture: 'environment', style: { display: 'none' } });
+  input.addEventListener('change', async () => {
+    const f = input.files?.[0]; input.remove(); if (!f) return;
+    const ext = (f.name.match(/\.\w+$/) || ['.jpg'])[0];
+    const named = new File([f], `Tableau — ${e.subject || e.title || 'séance'} — ${e.date} ${e.start || ''}${ext}`.replace(/\s+/g, ' ').replace(/[\/:]/g, '-'), { type: f.type || 'image/jpeg' });
+    const [file] = await addFiles([named], null, { subject: e.subject || '', tags: ['tableau'] });
+    if (!file) return;
+    const occId = e.kind === 'occ' ? e.occ.id : (await PL.patchEntry(e, cls, {}, 'Moment du cahier journal'))?.id;
+    if (occId) await attach(occId, [file.id], 'ressource', 'Photo du tableau');
+    toast(`Photo rangée dans « ${e.title || e.subject} » (cahier journal du ${model.frShort(e.date)})`);
+  });
+  document.body.append(input); input.click();
+}
