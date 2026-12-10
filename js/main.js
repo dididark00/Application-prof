@@ -59,6 +59,10 @@ import * as pPlansTravail from './pages/plantravail.js';
 import * as pComptines from './pages/comptines.js';
 import * as pSemaine from './pages/semaine.js';
 import * as pFinJournee from './pages/finjournee.js';
+import * as pMots from './pages/mots.js';
+import * as pLettre from './pages/lettre.js';
+import * as pRamassage from './pages/ramassage.js';
+import * as pDossier from './pages/dossier.js';
 import * as pFluence from './pages/fluence.js';
 import * as pCeintures from './pages/ceintures.js';
 import * as pBilanAnnee from './pages/bilanannee.js';
@@ -148,6 +152,10 @@ const ROUTES = {
   comptines: pComptines,
   'preparer-semaine': pSemaine,
   'fin-journee': pFinJournee,
+  mots: pMots,
+  'mot-familles': pLettre,
+  ramassage: pRamassage,
+  liaison: { render: pDossier.renderLiaison },
   fluence: pFluence,
   ceintures: pCeintures,
   'bilan-annee': pBilanAnnee,

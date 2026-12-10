@@ -353,7 +353,10 @@ function classLifeCard(cls, date, set) {
         h('p', { class: 'muted small' }, 'Automatique : le feu suit le niveau sonore de la classe (seuils du sonomètre). Le son est analysé sur cet appareil, jamais enregistré ni envoyé.')),
       h('div', { class: 'life-block', 'data-testid': 'anglais-block' }, h('h3', {}, 'Rituel d’anglais (Morning routine)'),
         h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: !!ctrl.panels.anglais, 'data-testid': 'panel-anglais', onchange: (e) => set({ panels: { ...ctrl.panels, anglais: e.target.checked } }) }), 'Projeter « Today is… », la météo et « How are you today? » en anglais'),
-        h('p', { class: 'small' }, R.englishRitual(date).today, ' La météo choisie ci-dessous s’affiche aussi en anglais.'),
+        h('p', { class: 'small' }, R.englishRitual(date).today, ' La météo choisie ci-dessous s’affiche aussi en anglais.',
+          ' ', h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'anglais-speak', title: 'Écouter le rituel (voix anglaise de l’appareil)', onclick: async () => {
+            const a = R.englishRitual(date, { meteo: ctrl.meteo, feeling: ctrl.feeling }); (await import('../jeux.js')).speak([a.hello.replace(/[^\w\s!,.’']/gu, ''), a.today, a.weather?.text, a.question].filter(Boolean).join(' '));
+          } }, '🔊 Écouter')),
         h('p', { class: 'small' }, 'How are you today? (humeur choisie avec la classe)'),
         h('div', { class: 'picto-grid meteo' }, R.FEELINGS.map(([k, e, l]) => h('button', { type: 'button', class: `picto-btn ${ctrl.feeling === k ? 'on' : ''}`, 'aria-pressed': String(ctrl.feeling === k), title: l, 'data-testid': `feeling-${k}`,
           onclick: () => set({ feeling: ctrl.feeling === k ? null : k, panels: { ...ctrl.panels, anglais: true } }) }, h('span', { class: 'picto-emoji', 'aria-hidden': 'true' }, e), h('span', { class: 'picto-label', lang: 'en' }, l))))),

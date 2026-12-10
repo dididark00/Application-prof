@@ -2303,3 +2303,24 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 .belt-date { color: #555; } .belt-sign { margin-top: 12mm; text-align: right; color: #555; }
 
 .fj-pes label { display: grid; gap: 4px; margin-bottom: 8px; }
+/* Fiches élève (rendez-vous, liaison) */
+.ds-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.ds-block h3 { margin: 3mm 0 1mm; font-size: 1.02em; }
+.ds-block ul { margin: 0; padding-left: 5mm; }
+.ds-lines { height: 50mm; background: repeating-linear-gradient(transparent 0 7.4mm, #ccc 7.4mm 7.6mm); }
+.ds-lines.short { height: 22mm; }
+.card .ds-sheet { box-shadow: none; padding: 0; }
+@media (max-width: 600px) { .ds-grid { grid-template-columns: 1fr; } }
+.page-break:first-child { break-before: auto; page-break-before: auto; }
+/* Mot du jour, dictée */
+.word-big { align-content: center; gap: 2.4vh; }
+.word-kicker { text-transform: uppercase; letter-spacing: .2em; color: #ffb3e6; margin: 0; font-size: clamp(.9rem, 1.6vw, 1.3rem); }
+.word-main { font-size: clamp(3rem, 10vw, 8rem); margin: 0; }
+.word-def { font-size: clamp(1.4rem, 3.4vw, 2.6rem); margin: 0; max-width: 32ch; }
+.word-phrase { font-size: clamp(1.1rem, 2.4vw, 1.9rem); color: #cbb8f0; font-style: italic; margin: 0; }
+.word-back { color: #9fe3f0; font-size: clamp(1rem, 2vw, 1.5rem); }
+/* Ramassage */
+.col-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.col-st { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line, #ddd); background: var(--surface, #fff); color: inherit; cursor: pointer; font: inherit; }
+.col-st.got { background: #dbf2e6; border-color: #7cc79e; color: #1d4d33; }
+.col-st.exc { background: #eee; color: #777; text-decoration: line-through; }

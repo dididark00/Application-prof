@@ -303,6 +303,7 @@ export function needGroups(ev, students, itemId = 'all') {
 }
 function needGroupsDialog(ev, students) {
   let itemId = 'all';
+  const wpBox = h('input', { type: 'checkbox', checked: true, 'data-testid': 'ev-groups-wp' });
   const preview = h('div', { 'data-testid': 'ev-groups-preview' });
   const draw = () => {
     const { groups, none } = needGroups(store.get(ev.id), students, itemId);
@@ -317,6 +318,7 @@ function needGroupsDialog(ev, students) {
     h('label', {}, 'D’après', h('select', { 'data-testid': 'ev-groups-item', onchange: (e) => { itemId = e.target.value; draw(); } },
       h('option', { value: 'all' }, 'L’ensemble de l’évaluation (niveau moyen)'), ev.items.map(it => h('option', { value: it.id }, it.label || 'Item')))),
     preview,
+    h('label', { class: 'inline' }, wpBox, 'Créer aussi le plan de travail de la semaine (des tâches pour chaque groupe)'),
     h('p', { class: 'small muted' }, 'Une proposition : les groupes sont créés dans Plan de classe et groupes, où l’on peut déplacer un élève, renommer ou supprimer.')),
     actions: [{ label: 'Annuler' }, { label: 'Créer ces groupes', primary: true, testid: 'ev-groups-save', onClick: async () => {
       const { groups } = needGroups(store.get(ev.id), students, itemId);
@@ -325,6 +327,34 @@ function needGroupsDialog(ev, students) {
       const item = itemId === 'all' ? null : ev.items.find(it => it.id === itemId);
       await store.create('groupset', { classId: ev.classId, name: `Besoins — ${ev.title}${item ? ` (${item.label})` : ''}`, kind: 'groupes de besoin', permanent: false, evaluationId: ev.id,
         groups: groups.map((g, i) => ({ ...newGroup(i, g.students.map(s => s.id)), name: `${g.key} — ${g.label}`, activity: g.activity })) }, `Groupes de besoin « ${ev.title} »`);
-      toast('Groupes de besoin créés', { action: 'Voir', onAction: () => { location.hash = '#/plan'; } });
+      if (wpBox.checked) {
+        const plan = await needPlan(ev, groups, item);
+        toast('Groupes de besoin et plan de travail créés', { action: 'Plan de travail', onAction: () => { location.hash = `#/plans-travail/${plan.id}`; } });
+      } else toast('Groupes de besoin créés', { action: 'Voir', onAction: () => { location.hash = '#/plan'; } });
     } }] });
+}
+
+/** Plan de travail de la semaine pour les groupes de besoin : deux tâches par groupe, adaptées au niveau ;
+ *  pour un item de calcul reconnu, quelques calculs d'entraînement générés sont ajoutés à la tâche. */
+const NEED_TASKS = [
+  (x) => [`${x} : je refais avec la maîtresse (petit groupe)`, `${x} : entraînement pas à pas`],
+  (x) => [`${x} : entraînement guidé avec l’aide-mémoire`, `${x} : je me corrige avec le corrigé`],
+  (x) => [`${x} : exercices variés en autonomie`],
+  (x) => [`${x} : défi`, 'J’aide un camarade (tutorat)'],
+];
+export async function needPlan(ev, groups, item = null) {
+  const CM = await import('../calculmental.js'); const { rng } = await import('../exercices.js');
+  const what = item?.label || ev.title || 'Évaluation';
+  const kind = Object.entries(CM.KINDS).find(([, k]) => k.match.test(`${what} ${ev.title || ''}`))?.[0];
+  const n = scale().length;
+  const tasks = groups.flatMap((g, gi) => {
+    const tier = Math.round(gi * 3 / Math.max(1, n - 1));
+    const lines = NEED_TASKS[Math.min(3, tier)](what);
+    const r = rng(Number(model.todayIso().replace(/-/g, '')) + gi);
+    const calc = kind ? ' — ' + Array.from({ length: 5 }, () => CM.KINDS[kind].gen(r, {}).q).join(' · ') : '';
+    return lines.map((l, i) => ({ id: store.uid(), label: i === lines.length - 1 && calc && tier < 3 ? l + calc : l, for: 'eleves', studentIds: g.students.map(s => s.id) }));
+  });
+  const mon = model.mondayOf(model.todayIso());
+  return store.create('workplan', { classId: ev.classId, title: `Plan de travail — ${what} (groupes de besoin)`, from: mon, to: model.addDays(mon, 4),
+    consigne: 'Coche chaque tâche quand tu l’as finie. Montre ton travail à la maîtresse.', tasks, evaluationId: ev.id }, 'Plan de travail des groupes de besoin');
 }

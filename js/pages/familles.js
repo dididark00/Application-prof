@@ -303,6 +303,7 @@ export function renderRdv({ rerender }) {
         h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'rdv-edit', onclick: () => editDialog(r, st) }, 'Modifier'),
         s && r.status === 'réservé' ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'rdv-invite', title: 'Texte de confirmation (date, heure, lien de la visio, motif) à coller dans la messagerie', onclick: () => copy(rdvInvitation(r)) }, icon('copy', 14), 'Invitation') : null,
         !s ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'rdv-book', onclick: () => bookDialog(r, st, rerender) }, 'Réserver') : null,
+        s ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'rdv-prep', title: 'Fiche d’une page : points forts, à travailler, fluence, ceintures, présence, place pour les notes', onclick: async () => (await import('./dossier.js')).printRdv(cls, s, r) }, 'Préparer') : null,
         s && r.status === 'réservé' ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'rdv-done', onclick: () => doneDialog(r, s) }, 'Fait') : null,
         s && r.status === 'réservé' ? h('button', { class: 'btn btn-link small', type: 'button', onclick: async () => { await store.update(r.id, { studentId: null, with: '', status: 'libre' }, 'Créneau libéré'); } }, 'libérer') : null,
         r.status === 'fait' ? badge('fait', 'ok') : null,

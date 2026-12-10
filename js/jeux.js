@@ -58,7 +58,11 @@ export function speak(text, { lang = 'en-GB', rate = 0.85, voiceIndex = 0 } = {}
   if (!canSpeak()) return false;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang; u.rate = rate;
-  const vs = englishVoices(); if (vs.length) u.voice = vs.find(v => v.lang.replace('_', '-') === lang) || vs[voiceIndex % vs.length];
+  const pre = lang.slice(0, 2).toLowerCase();
+  let vs = []; try { vs = (window.speechSynthesis.getVoices() || []).filter(v => v.lang.toLowerCase().startsWith(pre)); } catch { /* pas de voix */ }
+  if (vs.length) u.voice = vs.find(v => v.lang.replace('_', '-') === lang) || vs[voiceIndex % vs.length];
   window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
   return true;
 }
+/** Lire en français (consignes, dictées). */
+export const speakFr = (text, opts = {}) => speak(text, { lang: 'fr-FR', rate: 0.9, ...opts });

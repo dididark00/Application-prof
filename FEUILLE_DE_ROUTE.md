@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (310) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 321 entrées.
+Légende : ✅ Réalisé (317) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 328 entrées.
 
 ## Étape 1 — Socle
 
@@ -349,3 +349,10 @@ Légende : ✅ Réalisé (310) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §49 Automatismes (2) | « À observer aujourd’hui » : 3 élèves notés le moins récemment, « Vu » en un geste | Désactivable. |
 | ✅ | §49 Automatismes (2) | Photo du tableau rangée dans le moment du cahier journal (mode en classe ou cahier journal) |  |
 | ✅ | §49 Automatismes (2) | Du jeudi au dimanche, carte « La semaine prochaine » sur Aujourd’hui (créneaux sans fiche, photocopies, ceintures) |  |
+| ✅ | §50 Automatismes (3) | Rendez-vous parents : « Préparer » imprime une fiche d’une page (points forts, à travailler, fluence, ceintures, présence, dispositifs, place pour les notes) |  |
+| ✅ | §50 Automatismes (3) | Voix de l’appareil : consigne lue dans « Lancer la séance », rituel d’anglais écouté, dictée de mots lue deux fois | Gratuit, sans service ; la qualité dépend de l’appareil. |
+| ✅ | §50 Automatismes (3) | Mot du jour : liste à soi, projeté avec définition et phrase, revient une semaine plus tard ; mots de la semaine pour la dictée |  |
+| ✅ | §50 Automatismes (3) | Groupes de besoin → plan de travail de la semaine : tâches adaptées à chaque groupe, calculs d’entraînement générés pour les items de calcul |  |
+| ✅ | §50 Automatismes (3) | « Cette semaine en classe » : mot aux familles rédigé d’après le cahier journal et l’agenda, à relire et copier ; version gardée | Rien n’est envoyé par l’appli. |
+| ✅ | §50 Automatismes (3) | Cahiers ramassés : liste à cocher, manquants rappelés le lendemain, oublis répétés et mot aux parents prêt |  |
+| ✅ | §50 Automatismes (3) | Fiches de liaison pour l’enseignante suivante : remplies d’après l’année, points d’attention et aides à ajouter, impression |  |

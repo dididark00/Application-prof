@@ -1,7 +1,7 @@
 // Fichier généré par tools/build-sw.mjs — ne pas modifier à la main.
 // Met en cache l'application pour un fonctionnement hors connexion.
 // Les données ne passent jamais par ce fichier : elles restent dans IndexedDB.
-const CACHE = 'classeur-1e792d8d7128';
+const CACHE = 'classeur-1c719d7c4d5f';
 const OCR_CACHE = 'ocr-tesseract-wasm-1';
 const ASSETS = [
   "./",
@@ -138,6 +138,7 @@ const ASSETS = [
   "js/pages/devoirs.js",
   "js/pages/diaporamas.js",
   "js/pages/differenciation.js",
+  "js/pages/dossier.js",
   "js/pages/dossiers.js",
   "js/pages/edt.js",
   "js/pages/emotions.js",
@@ -161,6 +162,7 @@ const ASSETS = [
   "js/pages/jeux.js",
   "js/pages/journee.js",
   "js/pages/lecons.js",
+  "js/pages/lettre.js",
   "js/pages/liens.js",
   "js/pages/listes.js",
   "js/pages/live.js",
@@ -170,6 +172,7 @@ const ASSETS = [
   "js/pages/methodes.js",
   "js/pages/missions.js",
   "js/pages/more.js",
+  "js/pages/mots.js",
   "js/pages/observer.js",
   "js/pages/outils.js",
   "js/pages/passation.js",
@@ -181,6 +184,7 @@ const ASSETS = [
   "js/pages/progressions.js",
   "js/pages/projection.js",
   "js/pages/radar.js",
+  "js/pages/ramassage.js",
   "js/pages/rappels.js",
   "js/pages/rattrapage.js",
   "js/pages/recreation.js",

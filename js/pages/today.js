@@ -15,6 +15,8 @@ import { espace } from './espace.js';
 import { radar } from './radar.js';
 import { daySwitch, timeline, place } from './journee.js';
 import { revisionsCard, birthdaysCard, calculCard, forgottenCard, weekPrepCard, fluenceCard } from './rappels.js';
+import { wordCard } from './mots.js';
+import { collectCard } from './ramassage.js';
 
 export function render({ rerender } = {}) {
   const s = store.getSettings();
@@ -175,6 +177,8 @@ export function render({ rerender } = {}) {
     const fg = PL.isSchoolDay(cls, today).ok ? forgottenCard(cls, today, rerender) : null; if (fg) cards.push(fg);
     const wp = weekPrepCard(cls, today); if (wp) top.push(wp);
     const fl = fluenceCard(cls, today); if (fl) cards.push(fl);
+    const wd = wordCard(cls, today); if (wd) cards.unshift(wd);
+    const co = collectCard(cls, today); if (co) cards.unshift(co);
     const rr = radar(cls).filter(r => r.flag);
     if (rr.length) cards.push(h('section', { class: 'card', 'data-testid': 'today-radar' }, h('div', { class: 'card-head' }, h('h2', {}, 'Radar'), h('a', { class: 'btn btn-small', href: '#/radar' }, 'Voir')),
       h('p', { class: 'small' }, `${rr.length} élève(s) cumulent plusieurs signaux ces 3 dernières semaines : ${rr.slice(0, 4).map(r => r.s.firstName).join(', ')}${rr.length > 4 ? '…' : ''}.`)));

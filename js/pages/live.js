@@ -4,6 +4,7 @@ import * as store from '../store.js';
 import * as P from '../pedago.js';
 import { h, bigOverlay } from '../ui.js';
 import { beep } from '../timer.js';
+import { speakFr, canSpeak } from '../jeux.js';
 
 const NOTES = [['but', 'But'], ['enseignant', 'Ce que je fais / dis'], ['eleves', 'Ce que font les élèves'], ['reponses', 'Réponses attendues'], ['relances', 'Relances'],
   ['difficultes', 'Difficultés anticipées'], ['differenciation', 'Différenciation'], ['tableau', 'Au tableau'], ['correction', 'Correction'], ['autonomie', 'Si terminé']];
@@ -36,6 +37,7 @@ export function launchSession(sessionId) {
       h('div', { class: 'live-dots' }, phases.map((_, k) => h('button', { type: 'button', class: `live-dot${k === i ? ' on' : k < i ? ' done' : ''}`, 'aria-label': `Phase ${k + 1}`, onclick: () => go(k) }))),
       h('h1', { class: 'big-title', 'data-testid': 'live-title' }, title),
       cons ? h('p', { class: 'live-consigne', 'data-testid': 'live-consigne' }, cons) : null,
+      cons && canSpeak() ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'live-speak', title: 'Lire la consigne à voix haute (voix de l’appareil)', onclick: () => speakFr(cons) }, '🔊 Lire la consigne') : null,
       ph.modalite ? h('p', { class: 'live-modalite' }, ph.modalite) : null,
       total ? h('div', { class: `live-timer${endAt ? ' running' : ''}${rang ? ' over' : ''}` },
         h('div', { class: 'live-bar' }, h('span', { style: { width: `${Math.max(0, Math.min(100, (r / total) * 100))}%` } })),

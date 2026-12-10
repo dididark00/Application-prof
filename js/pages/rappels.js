@@ -138,7 +138,8 @@ export function weekPrepCard(cls, today) {
       h('li', {}, r.items.length ? `${r.items.length} créneau(x) sans fiche` : '✓ Tous les créneaux ont une fiche'),
       copies ? h('li', {}, `${copies} photocopie(s) à faire`) : null,
       r.emptyFiches.length ? h('li', {}, `${r.emptyFiches.length} fiche(s) encore vide(s)`) : null,
-      belts ? h('li', {}, `${belts} passage(s) de ceinture prévu(s)`) : null));
+      belts ? h('li', {}, `${belts} passage(s) de ceinture prévu(s)`) : null,
+      h('li', {}, h('a', { href: '#/mot-familles', 'data-testid': 'week-letter-link' }, 'Écrire « Cette semaine en classe » aux familles'))));
 }
 
 export function fluenceCard(cls, date) {
