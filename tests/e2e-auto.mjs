@@ -193,10 +193,11 @@ await test('Impression : tableau par discipline (5 colonnes) ou sans tableau, po
     const s = await store.create('session', { ...S2.sessionData(cls, { subject: 'Mathématiques', trameId: 'maths' }), title: 'Fiche trame test', objective: 'OBJ-TRAME' });
     const ph = s.phases.map((p, i) => i === 1 ? { ...p, modalite: 'binômes', consigne: 'Cherchez', criteres: 'CRIT-1', differenciation: 'REM-1', duration: 15 } : p);
     await store.update(s.id, { phases: ph, socle: 'D1' }); await store.setSettings({ ficheExport: null, ficheExportLve: null }); return s.id;`);
-  await page.evaluate(() => { window.print = () => { window.__p = document.getElementById('print-root').textContent; window.__t = document.querySelectorAll('#print-root table').length; window.__h = [...document.querySelectorAll('#print-root .tr-deroule th')].map(x => x.textContent); }; });
+  await page.evaluate(() => { window.print = () => { window.__p = document.getElementById('print-root').textContent; window.__t = document.querySelectorAll('#print-root table').length; window.__h = [...document.querySelectorAll('#print-root .tr-deroule th')].map(x => x.textContent); window.__ph = document.querySelectorAll('#print-root tr[class^="ph-"]').length; }; });
   await go(`#/seance/${id}`); await page.getByTestId('print-session').click();
   await page.getByTestId('layout-trame').click(); await page.getByTestId('print-session-go').click(); await page.waitForTimeout(250);
-  const r = await page.evaluate(() => ({ t: window.__p, h: window.__h }));
+  const r = await page.evaluate(() => ({ t: window.__p, h: window.__h, ph: window.__ph }));
+  eq(r.ph, 6, 'phases repérées (couleur de la matière)');
   eq(r.h, ['Situation / phase et durée', 'Organisation spatiale / modalités', 'Consignes / activité', 'Critères de réussite', 'Remédiations / différenciation'], 'colonnes');
   for (const x of ['OBJ-TRAME', 'CRIT-1', 'REM-1', 'binômes', 'Recherche — 15 min', 'Points de vigilance', 'Domaine du socle', 'D1', 'Bilan : acquis']) assert(r.t.includes(x), `contient ${x}`);
   eq(await S(`return store.getSettings().ficheExport.layout`), 'trame', 'retenu');

@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (302) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 313 entrées.
+Légende : ✅ Réalisé (303) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 314 entrées.
 
 ## Étape 1 — Socle
 
@@ -341,3 +341,4 @@ Légende : ✅ Réalisé (302) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §48 Bibliothèque de trames | 17 trames de séance par discipline et par activité (lecture, production écrite, oral, chant, écoute, danse, sciences, histoire, géographie…) avec leurs points de vigilance | D’après la bibliothèque de fiches de l’enseignante ; choisies à la création ou changées sur la fiche sans rien perdre. |
 | ✅ | §48 Bibliothèque de trames | Impression : tableau actuel, tableau par discipline (5 colonnes : organisation, consignes, critères, remédiations) ou sans tableau ; la fiche d’anglais a aussi sa version sans tableau ; choix retenu |  |
 | ✅ | §48 Bibliothèque de trames | Séquence type en 6 séances d’après une trame (objectifs des séances, évaluations diagnostique, formative, sommative) |  |
+| ✅ | §48 Bibliothèque de trames | Fiches imprimées en « Couleurs de Neko » : une couleur pastel par matière (roses, lilas, bleus, menthe, sans jaune), en teintes claires lisibles aussi imprimées en noir et blanc | Fonds très clairs, texte foncé, rien ne passe par la couleur seule ; « Coloré (bleu) » et « Noir et blanc » ne changent pas. |

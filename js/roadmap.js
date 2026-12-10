@@ -359,6 +359,7 @@ export const ROADMAP = [
   R(5, '§48 Bibliothèque de trames', '17 trames de séance par discipline et par activité (lecture, production écrite, oral, chant, écoute, danse, sciences, histoire, géographie…) avec leurs points de vigilance', 'fait', 'D’après la bibliothèque de fiches de l’enseignante ; choisies à la création ou changées sur la fiche sans rien perdre.'),
   R(5, '§48 Bibliothèque de trames', 'Impression : tableau actuel, tableau par discipline (5 colonnes : organisation, consignes, critères, remédiations) ou sans tableau ; la fiche d’anglais a aussi sa version sans tableau ; choix retenu', 'fait'),
   R(5, '§48 Bibliothèque de trames', 'Séquence type en 6 séances d’après une trame (objectifs des séances, évaluations diagnostique, formative, sommative)', 'fait'),
+  R(5, '§48 Bibliothèque de trames', 'Fiches imprimées en « Couleurs de Neko » : une couleur pastel par matière (roses, lilas, bleus, menthe, sans jaune), en teintes claires lisibles aussi imprimées en noir et blanc', 'fait', 'Fonds très clairs, texte foncé, rien ne passe par la couleur seule ; « Coloré (bleu) » et « Noir et blanc » ne changent pas.'),
 
   // ── §23 Bibliothèque
   R(3, '§23 Bibliothèque', 'Catalogue (exemplaires distincts) et prêts ; un exemplaire = un prêt actif', 'fait'),

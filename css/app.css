@@ -2244,3 +2244,28 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 .fiche-trame .tr-deroule td { height: 16mm; vertical-align: top; }
 .fiche-trame .tr-bilan td { vertical-align: top; }
 .fiche-trame .tr-blank { min-height: 12mm; }
+/* Fiches en « Couleurs de Neko » : une couleur par matière (celle de l'appli), en teintes claires.
+   Pensé pour le noir et blanc : fonds très clairs, texte foncé, traits nets — imprimée en gris, la fiche reste lisible
+   et économe en encre ; aucune information ne passe par la couleur seule. « Coloré (bleu) » et « Noir et blanc » ne changent pas. */
+.print-root.theme-classeur .fiche { --s: var(--subj, #c39be0); --s-ink: color-mix(in srgb, var(--s) 45%, #1a0f22); --s-head: color-mix(in srgb, var(--s) 35%, white);
+  --s-soft: color-mix(in srgb, var(--s) 18%, white); --s-faint: color-mix(in srgb, var(--s) 7%, white); --s-line: color-mix(in srgb, var(--s) 55%, #bbb); }
+.print-root.theme-classeur .fiche .print-head { border-bottom: 3px solid var(--s); }
+.print-root.theme-classeur .fiche .print-head h1, .print-root.theme-classeur .fiche .print-h2 { color: var(--s-ink); }
+.print-root.theme-classeur .fiche .print-sub { color: #333; }
+.print-root.theme-classeur .fiche .print-table th, .print-root.theme-classeur .fiche .print-table td { border-color: var(--s-line); }
+.print-root.theme-classeur .fiche .print-table thead th { background: var(--s-head) !important; color: #140a1c !important; border-bottom: 2px solid var(--s); }
+.print-root.theme-classeur .fiche .print-table tbody th { background: var(--s-soft) !important; color: var(--s-ink) !important; }
+.print-root.theme-classeur .fiche .print-table tbody tr:nth-child(even) td { background: var(--s-faint) !important; }
+.print-root.theme-classeur .fiche .print-table.kv4 td { background: #fff !important; }
+.print-root.theme-classeur .fiche tr[class^="ph-"] td:first-child { background: var(--s-soft) !important; border-left: 4px solid var(--s); }
+.print-root.theme-classeur .fiche .fb-label, .print-root.theme-classeur .fiche .fb-sub-label, .print-root.theme-classeur .fiche .fb-meta b { color: var(--s-ink); }
+.print-root.theme-classeur .fiche .fb-val { border-left-color: var(--s-line); }
+.print-root.theme-classeur .fiche .fb-phase { border-color: var(--s-line); border-left: 4px solid var(--s); }
+.print-root.theme-classeur .fiche .fb-phase-head { background: var(--s-soft); margin: -6px -9px 4px; padding: 4px 9px; border-radius: 5px 5px 0 0; }
+.print-root.theme-classeur .fiche .fb-phase-head strong { color: var(--s-ink); }
+.print-root.theme-classeur .fiche-trame .tr-head td { background: var(--s-faint) !important; }
+.print-root.theme-classeur .fiche-trame .tr-label { color: var(--s-ink); }
+.print-root.theme-classeur .fiche-trame .tr-vigil { background: var(--s-soft); border-left: 4px solid var(--s); padding: 5px 9px; border-radius: 0 6px 6px 0; }
+.print-root.theme-classeur .fiche-trame .tr-bilan td { background: var(--s-faint) !important; }
+.print-root.theme-classeur .fiche .lve-label { color: var(--s-ink); }
+.print-root.theme-classeur .fiche .lve-box { border-color: var(--s-line); }

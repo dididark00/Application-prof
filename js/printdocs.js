@@ -11,6 +11,15 @@ import { competencyIndex, competencyLabel, competencySource } from './pages/refe
 
 const head = (title, sub) => h('header', { class: 'print-head' }, h('h1', {}, title), sub ? h('p', {}, sub) : null);
 const h2 = (t) => h('h2', { class: 'print-h2' }, t);
+// Couleurs pastel des fiches imprimées (« Couleurs de Neko ») : une par matière, roses, lilas, bleus, menthe — pas de jaune.
+const PASTELS = ['#e98bb5', '#a98be0', '#6cc5a0', '#7fb2e6', '#f29c9c', '#c39be0', '#6cc3cf', '#d97aa6', '#8fa0e8', '#b6a0e6'];
+export function printColor(subject) {
+  if (!subject) return '#c39be0';
+  const i = model.subjects().indexOf(subject);
+  if (i >= 0) return PASTELS[i % PASTELS.length];
+  let x = 0; for (const c of subject) x = (x * 31 + c.charCodeAt(0)) >>> 0;
+  return PASTELS[x % PASTELS.length];
+}
 
 // ───────── Mise en page colorée (d'après les modèles de l'enseignante : fiche de séquence et fiche de préparation « INSPE »)
 /** Tableau à 4 colonnes : intitulé | valeur | intitulé | valeur. */
@@ -64,7 +73,7 @@ function printSessionTrame(s, cls, { blank = false } = {}) {
   const comps = [s.competencesText, ...(s.competencyIds || []).map(c => competencyLabel(c, idx))].filter(Boolean).join('\n');
   const phases = blank ? (t ? P.trameSteps(t) : P.defaultPhases()).map(x => ({ ...x, duration: null })) : (s.phases || []);
   const bilans = blank ? [] : occs.filter(x => x.after && Object.values(x.after).some(Boolean));
-  return h('div', { class: 'print-doc fiche fiche-trame' },
+  return h('div', { class: 'print-doc fiche fiche-trame', vars: { '--subj': printColor(s.subject) } },
     h('header', { class: 'print-head print-head-center' }, h('h1', {}, `Fiche de préparation${s.subject ? ` — ${s.subject}` : ''}${t && s.subject && !P.trameShort(t).toLowerCase().startsWith(s.subject.toLowerCase()) && P.tramesFor(s.subject).length > 1 ? ` – ${P.trameShort(t).toLowerCase()}` : ''}`),
       blank ? null : h('p', { class: 'print-sub' }, P.sessionTitle(s))),
     h('table', { class: 'print-table tr-head' }, h('tbody', {},
@@ -77,7 +86,7 @@ function printSessionTrame(s, cls, { blank = false } = {}) {
     t ? h('p', { class: 'tr-vigil' }, h('b', {}, 'Points de vigilance : '), t.vigilance) : null,
     h('table', { class: 'print-table deroule tr-deroule' },
       h('thead', {}, h('tr', {}, [['Situation / phase et durée', 19], ['Organisation spatiale / modalités', 17], ['Consignes / activité', 26], ['Critères de réussite', 18], ['Remédiations / différenciation', 20]].map(([x, w]) => h('th', { style: { width: `${w}%` } }, x)))),
-      h('tbody', {}, phases.map(ph => h('tr', {},
+      h('tbody', {}, phases.map(ph => h('tr', { class: `ph-${ph.kind || 'libre'}` },
         h('td', {}, h('strong', {}, `${ph.title || P.PHASE_KINDS[ph.kind]?.label || 'Phase'} — ${ph.duration ? `${ph.duration} min` : '… min'}`)),
         h('td', { class: 'pre' }, blank ? '' : lines(ph.modalite, ph.organisation)),
         h('td', { class: 'pre' }, blank ? '' : lines(pre('But', ph.but), ph.consigne, pre('Exercices', ph.exercices), pre('Question', ph.question), ph.eleves, pre('Enseignante', ph.enseignant))),
@@ -124,7 +133,7 @@ function printSessionLve(s, cls, { blank = false, analyse = true, layout = 'tabl
     h2(blank ? 'Déroulement' : `Déroulement${P.sessionDuration(s) ? ' — ' + model.durationLabel(P.sessionDuration(s)) : ''}`),
     h('table', { class: 'print-table deroule lve-deroule' },
       h('thead', {}, h('tr', {}, [['Phases', 22], ['Ce que dit la PE', 28], ['Ce que font les élèves', 26], ['Capacités mises en œuvre — compétences langagières', 24]].map(([t, w]) => h('th', { style: { width: `${w}%` } }, t)))),
-      h('tbody', {}, phases.map(ph => h('tr', {},
+      h('tbody', {}, phases.map(ph => h('tr', { class: `ph-${ph.kind || 'libre'}` },
         h('td', {}, blank ? '' : [h('strong', {}, ph.title || P.PHASE_KINDS[ph.kind]?.label || 'Phase'), ph.duration ? h('div', { class: 'lve-dur' }, `${ph.duration} min${ph.modalite ? ' · ' + ph.modalite : ''}`) : null]),
         h('td', { class: 'pre' }, blank ? '' : (ph.enseignant || ph.consigne || '')), h('td', { class: 'pre' }, blank ? '' : (ph.eleves || '')), h('td', { class: 'pre' }, blank ? '' : (ph.capacites || '')))))),
   ];
@@ -138,7 +147,7 @@ function printSessionLve(s, cls, { blank = false, analyse = true, layout = 'tabl
     h('div', { class: 'lve-label' }, 'Autre commentaire'),
     blank || !s.anaCommentaire ? h('div', { class: 'print-lines' }, Array.from({ length: 6 }, () => h('p', {}, ' '))) : h('div', { class: 'lve-box pre' }, s.anaCommentaire)) : null;
   const ink = !blank && hasInk(s.ink) ? h('div', { class: 'keep print-ink' }, h2('Notes à la main'), inkSvg(s.ink)) : null;
-  return h('div', { class: 'print-doc fiche fiche-lve' }, page1, ink, page2, docFoot(cls, 'Fiches de préparation'));
+  return h('div', { class: 'print-doc fiche fiche-lve', vars: { '--subj': printColor(s.subject) } }, page1, ink, page2, docFoot(cls, 'Fiches de préparation'));
 }
 
 /** Fiche « langues vivantes » sans tableau : les mêmes rubriques, les unes sous les autres (portrait). */
@@ -147,14 +156,14 @@ function printSessionLveBlocs(s, cls, { blank = false, analyse = true } = {}) {
   const supports = lines(s.avant, pre('À projeter', s.projeter), pre('À imprimer', s.imprimer), pre('À distribuer', s.distribuer), (s.fileIds || []).map(f => store.get(f)?.name).filter(Boolean).join(', '), manualRefsText(s.manualRefs));
   const o = { blank, skipEmpty: !blank };
   const phases = blank ? Array.from({ length: 5 }, () => ({})) : (s.phases || []);
-  return h('div', { class: 'print-doc fiche fiche-lve fiche-blocs' },
+  return h('div', { class: 'print-doc fiche fiche-lve fiche-blocs', vars: { '--subj': printColor(s.subject) } },
     h('header', { class: 'print-head print-head-center' }, h('h1', {}, 'Fiche de préparation — langues vivantes'), blank ? null : h('p', { class: 'print-sub' }, P.sessionTitle(s))),
     blocks([['Thème', s.theme], ['Cycle et niveau', [model.cycles(lvs).map(c => `cycle ${c}`).join(', '), lvs.join(', ')].filter(Boolean).join(' · ')]], { ...o, compact: true }),
     h2('Objectifs'),
     blocks([['Culturels', s.objCulturels], ['Pragmatiques (tâche finale)', s.tacheFinale], ['Lexicaux', s.lingLexicaux], ['Grammaticaux / syntaxe', s.lingGrammaticaux], ['Phonologiques', s.lingPhonologiques],
       ['Prérequis', s.prerequis], ['Supports / matériels utilisés', supports]], o),
     h2(blank ? 'Déroulement' : `Déroulement${P.sessionDuration(s) ? ' — ' + model.durationLabel(P.sessionDuration(s)) : ''}`),
-    h('div', { class: 'fb-phases' }, phases.map(ph => h('div', { class: 'fb-phase' },
+    h('div', { class: 'fb-phases' }, phases.map(ph => h('div', { class: `fb-phase ph-${ph.kind || 'libre'}` },
       h('div', { class: 'fb-phase-head' }, h('strong', {}, blank ? 'Phase' : (ph.title || P.PHASE_KINDS[ph.kind]?.label || 'Phase')), ph.duration ? h('span', { class: 'fb-phase-dur' }, `${ph.duration} min${ph.modalite ? ' · ' + ph.modalite : ''}`) : null),
       [['Ce que dit la PE', ph.enseignant || ph.consigne], ['Ce que font les élèves', ph.eleves], ['Capacités mises en œuvre', ph.capacites]].filter(([, x]) => blank || (x && String(x).trim()))
         .map(([l, x]) => h('div', { class: `fb-sub${blank ? ' fb-blank' : ''}` }, h('span', { class: 'fb-sub-label' }, l), h('div', { class: 'pre' }, blank ? '' : x)))))),
@@ -216,14 +225,14 @@ export function printSession(id, { blank = false, show = null, layout = null } =
       sections.push(h('div', { class: 'fb-phases' }, phases.map(ph => {
         const cells = phaseCells(blank ? { kind: ph.kind } : ph);
         const body = keep.slice(2).map(([c, i]) => [c[1], cells[i]]).filter(([, v]) => blank || (v && String(v).trim()));
-        return h('div', { class: 'fb-phase' },
+        return h('div', { class: `fb-phase ph-${ph.kind || 'libre'}` },
           h('div', { class: 'fb-phase-head' }, cells[1], cells[0] ? h('span', { class: 'fb-phase-dur' }, String(cells[0]).replace(/\n/g, ' · ')) : null),
           body.map(([l, v]) => h('div', { class: `fb-sub${blank ? ' fb-blank' : ''}` }, h('span', { class: 'fb-sub-label' }, l), h('div', { class: 'pre' }, blank ? '' : v))));
       })));
     } else {
       sections.push(h('table', { class: 'print-table deroule' },
         h('thead', {}, h('tr', {}, keep.map(([c]) => h('th', { style: { width: `${Math.round(c[2] * 100 / total)}%` } }, c[1])))),
-        h('tbody', {}, phases.map(ph => { const cells = phaseCells(blank ? { kind: ph.kind } : ph); return h('tr', {}, keep.map(([, i]) => h('td', {}, cells[i]))); }))));
+        h('tbody', {}, phases.map(ph => { const cells = phaseCells(blank ? { kind: ph.kind } : ph); return h('tr', { class: `ph-${ph.kind || 'libre'}` }, keep.map(([, i]) => h('td', {}, cells[i]))); }))));
     }
   }
   const instit = on('instit') ? (flat ? blocks : kv4)([['Trace ou synthèse', s.trace], ['Correction attendue', s.correctionAttendue], ['Évaluation', s.evaluation], ['Prolongement', s.prolongement]], { blank, skipEmpty: flat && !full }) : null;
@@ -241,7 +250,7 @@ export function printSession(id, { blank = false, show = null, layout = null } =
   }
   if (!blank && hasInk(s.ink)) sections.push(h('div', { class: 'keep print-ink' }, h2('Notes à la main'), inkSvg(s.ink)));
   sections.push(docFoot(cls, 'Fiches de préparation'));
-  return h('div', { class: `print-doc fiche${flat ? ' fiche-blocs' : ''}` }, sections);
+  return h('div', { class: `print-doc fiche${flat ? ' fiche-blocs' : ''}`, vars: { '--subj': printColor(s.subject) } }, sections);
 }
 
 export function printSequence(id, { blank = false } = {}) {
