@@ -178,6 +178,7 @@ function detail(id, rerender) {
       ev.items.length && students.length ? h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'eval-by-student', onclick: () => byStudent(ev, students, 0) }, 'Saisir élève par élève') : null,
       h('button', { class: 'btn', type: 'button', onclick: () => itemDialog(ev) }, icon('plus', 16), 'Item'),
       h('button', { class: 'btn', type: 'button', onclick: () => versionDialog(ev) }, 'Version adaptée'),
+      ev.items.length && students.length && ev.mode !== 'notes' ? h('button', { class: 'btn', type: 'button', 'data-testid': 'ev-groups', title: 'Former des groupes de besoin d’après les résultats', onclick: () => needGroupsDialog(ev, students) }, 'Groupes de besoin') : null,
       h('button', { class: 'btn', type: 'button', 'data-testid': 'print-eval', onclick: () => printDocument(printDoc(false), { orientation: 'landscape' }) }, icon('print', 16), 'Imprimer'),
       h('button', { class: 'btn', type: 'button', onclick: () => printDocument(printDoc(true), { orientation: 'landscape' }) }, 'Grille vierge'),
       h('button', { class: 'btn', type: 'button', onclick: () => download(`${ev.title.replace(/[^\w-]+/g, '_')}.csv`, toCsv([['Nom', 'Prénom', 'Absent', ...ev.items.flatMap(it => [`${it.label} (maîtrise)`, `${it.label} (points)`]), 'Note', 'Note convertie', 'Observation'],
@@ -280,4 +281,50 @@ export function resultsOf(studentId, classId, from, to) {
     if (r.absent) return [{ ev, absent: true, catchup: r.catchup }];
     return ev.items.map(it => ({ ev, item: it, level: r.items?.[it.id]?.level || '', points: r.items?.[it.id]?.points ?? null })).filter(x => x.level || x.points != null);
   });
+}
+
+// ───────── Groupes de besoin d'après les résultats (proposition à valider, modifiable ensuite dans Plan de classe et groupes)
+const REMEDIATION = ['Reprise en petit groupe avec moi : manipulation, exemples, étayage', 'Entraînement guidé : aide-mémoire, exercices courts, correction immédiate',
+  'Consolidation en autonomie : exercices variés, auto-correction', 'Défi ou tutorat d’un camarade'];
+/** Répartition par niveau d'acquisition : sur un item, ou sur l'ensemble (niveau moyen de l'élève). */
+export function needGroups(ev, students, itemId = 'all') {
+  const keys = scale().map(([k]) => k);
+  const out = keys.map(() => []); const none = [];
+  for (const { student: s } of students) {
+    const r = ev.results?.[s.id];
+    const its = itemId === 'all' ? ev.items : ev.items.filter(it => it.id === itemId);
+    const ranks = r?.absent ? [] : its.map(it => keys.indexOf(r?.items?.[it.id]?.level || '')).filter(i => i >= 0);
+    if (!ranks.length) { none.push(s); continue; }
+    out[Math.min(keys.length - 1, Math.floor(ranks.reduce((a, b) => a + b, 0) / ranks.length + 1e-9))].push(s);
+  }
+  const groups = scale().map(([k, l], i) => ({ key: k, label: l, students: out[i],
+    activity: REMEDIATION[keys.length <= 1 ? 0 : Math.round(i * (REMEDIATION.length - 1) / (keys.length - 1))] })).filter(g => g.students.length);
+  return { groups, none };
+}
+function needGroupsDialog(ev, students) {
+  let itemId = 'all';
+  const preview = h('div', { 'data-testid': 'ev-groups-preview' });
+  const draw = () => {
+    const { groups, none } = needGroups(store.get(ev.id), students, itemId);
+    preview.replaceChildren(
+      groups.length ? h('div', { class: 'stack' }, groups.map(g => h('div', { class: 'card', 'data-testid': 'ev-group' },
+        h('strong', {}, `${g.key} — ${g.label} (${g.students.length})`), h('p', { class: 'small' }, g.students.map(s => s.firstName).join(', ')),
+        h('p', { class: 'small muted' }, g.activity)))) : h('p', { class: 'muted' }, 'Aucun résultat saisi pour l’instant.'),
+      none.length ? h('p', { class: 'small muted' }, `Sans résultat (absents ou pas encore saisis) : ${none.map(s => s.firstName).join(', ')}.`) : null);
+  };
+  draw();
+  modal({ title: `Groupes de besoin — ${ev.title}`, wide: true, body: h('div', { class: 'stack' },
+    h('label', {}, 'D’après', h('select', { 'data-testid': 'ev-groups-item', onchange: (e) => { itemId = e.target.value; draw(); } },
+      h('option', { value: 'all' }, 'L’ensemble de l’évaluation (niveau moyen)'), ev.items.map(it => h('option', { value: it.id }, it.label || 'Item')))),
+    preview,
+    h('p', { class: 'small muted' }, 'Une proposition : les groupes sont créés dans Plan de classe et groupes, où l’on peut déplacer un élève, renommer ou supprimer.')),
+    actions: [{ label: 'Annuler' }, { label: 'Créer ces groupes', primary: true, testid: 'ev-groups-save', onClick: async () => {
+      const { groups } = needGroups(store.get(ev.id), students, itemId);
+      if (!groups.length) { toast('Aucun résultat : rien à répartir.', { kind: 'error' }); return false; }
+      const { newGroup } = await import('../groups.js');
+      const item = itemId === 'all' ? null : ev.items.find(it => it.id === itemId);
+      await store.create('groupset', { classId: ev.classId, name: `Besoins — ${ev.title}${item ? ` (${item.label})` : ''}`, kind: 'groupes de besoin', permanent: false, evaluationId: ev.id,
+        groups: groups.map((g, i) => ({ ...newGroup(i, g.students.map(s => s.id)), name: `${g.key} — ${g.label}`, activity: g.activity })) }, `Groupes de besoin « ${ev.title} »`);
+      toast('Groupes de besoin créés', { action: 'Voir', onAction: () => { location.hash = '#/plan'; } });
+    } }] });
 }

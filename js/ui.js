@@ -219,3 +219,25 @@ export function emptyState(title, text, ...actions) {
 }
 
 export function badge(text, kind = '') { return h('span', { class: `badge ${kind ? 'badge-' + kind : ''}` }, text); }
+
+/** Plein écran pour la classe (Échap, changement de page ou bouton Fermer pour sortir).
+ *  Renvoie { el, close, set(children) } : set() remplace le contenu sans fermer. */
+export function bigOverlay({ testid, label = '', className = '', children = [], fullscreen = true, onClose, onKey } = {}) {
+  let closed = false;
+  const body = h('div', { class: 'big-body' }, children);
+  const close = () => {
+    if (closed) return; closed = true;
+    ov.remove(); document.removeEventListener('keydown', key); removeEventListener('hashchange', close);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    onClose?.();
+  };
+  const key = (e) => { if (e.key === 'Escape') close(); else onKey?.(e); };
+  const ov = h('div', { class: `big-overlay ${className}`, 'data-testid': testid, role: 'dialog', 'aria-label': label },
+    h('button', { class: 'btn big-close', type: 'button', 'data-testid': `${testid}-close`, onclick: close }, 'Fermer'), body);
+  document.body.append(ov); document.addEventListener('keydown', key); addEventListener('hashchange', close);
+  if (fullscreen && !navigator.webdriver) {
+    ov.requestFullscreen?.().catch(() => {});
+    document.addEventListener('fullscreenchange', function f() { if (!document.fullscreenElement && document.body.contains(ov)) { document.removeEventListener('fullscreenchange', f); close(); } });
+  }
+  return { el: ov, close, set: (ch) => body.replaceChildren(...[].concat(ch).filter(Boolean)) };
+}

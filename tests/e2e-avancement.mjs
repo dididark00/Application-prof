@@ -199,11 +199,14 @@ await test('EDT : plusieurs emplois du temps dans une période, lisibles et modi
   await jeudi.getByTestId('edt-slot').first().click();
   await page.locator('.modal input[name=label]').fill('Natation (bassin)'); await modalBtn('Enregistrer').click(); await page.waitForTimeout(250);
   const r = await S(`const t = (await import('./js/planning.js')).timetablesOf(store.getSettings().currentClassId)[0]; return t.versions.map(v => (v.from || '') + ':' + v.slots.map(x => x.label).join('/'));`);
-  eq(JSON.stringify(r), JSON.stringify([':Géométrie/Calcul', '2026-12-08:Natation (bassin)/Géométrie']), 'seule la version du 8 décembre est modifiée');
+  // Si la version du 8 décembre a déjà commencé, le passé est protégé : la modification part d'aujourd'hui (nouvelle version).
+  const today = await S(`return model.todayIso()`);
+  const split = today > '2026-12-08' && today <= '2026-12-18';
+  eq(JSON.stringify(r), JSON.stringify(split ? [':Géométrie/Calcul', '2026-12-08:Natation/Géométrie', `${today}:Natation (bassin)/Géométrie`] : [':Géométrie/Calcul', '2026-12-08:Natation (bassin)/Géométrie']), 'seule la version du 8 décembre est modifiée (à partir d’aujourd’hui si elle a commencé)');
   await page.getByTestId('edt-add-change').click(); await page.getByTestId('edt-change-date').fill('2026-12-14'); await page.getByTestId('edt-change-name').fill('Sortie (exemple)');
   await page.getByTestId('edt-change-create').click(); await page.waitForTimeout(250);
-  eq(await page.getByTestId('edt-version').count(), 3, 'trois EDT en P2 après le changement');
-  assert((await page.getByTestId('edt-version').nth(2).innerText()).includes('Sortie (exemple)'), 'nom du changement');
+  eq(await page.getByTestId('edt-version').count(), split ? 4 : 3, 'un EDT de plus en P2 après le changement');
+  assert((await page.getByTestId('edt-version').last().innerText()).includes('Sortie (exemple)'), 'nom du changement');
 });
 
 await test('Téléphone : rien ne dépasse', async () => {

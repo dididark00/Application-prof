@@ -57,6 +57,8 @@ import * as pJeux from './pages/jeux.js';
 import * as pEmotions from './pages/emotions.js';
 import * as pPlansTravail from './pages/plantravail.js';
 import * as pComptines from './pages/comptines.js';
+import * as pSemaine from './pages/semaine.js';
+import * as pBilanAnnee from './pages/bilanannee.js';
 import * as pAvent from './pages/avent.js';
 import * as pEps from './pages/eps.js';
 import * as pInfos from './pages/infos.js';
@@ -141,6 +143,8 @@ const ROUTES = {
   emotions: pEmotions,
   'plans-travail': pPlansTravail,
   comptines: pComptines,
+  'preparer-semaine': pSemaine,
+  'bilan-annee': pBilanAnnee,
   avent: pAvent,
   eps: pEps,
   infos: pInfos,

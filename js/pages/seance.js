@@ -61,15 +61,20 @@ export function sessionLine(s) {
     occ.length ? badge(`${done}/${occ.length} faite(s)`, done ? 'ok' : 'muted') : null);
 }
 
-export async function newSession(cls, { sequenceId = null, subject = '', extra = {} } = {}) {
+/** Données d'une nouvelle fiche (discipline, déroulé de la discipline, séquence) : partagé avec « Préparer la semaine ». */
+export function sessionData(cls, { sequenceId = null, subject = '', extra = {} } = {}) {
   const seq = sequenceId ? store.get(sequenceId) : null;
-  const s = await store.create('session', {
+  return {
     classId: cls.id, sequenceId, title: '', subject: subject || seq?.subject || '', subdomain: seq?.subdomain || '', levels: seq?.levels || [],
     order: sequenceId ? (P.sessionsOfSequence(sequenceId).at(-1)?.order ?? 0) + 1 : 0, mode: 'quotidien', teacherMode: 'dirigé',
     phases: P.phasesFor(subject || seq?.subject || ''), competencyIds: [], fileIds: [], manualRefs: [], copies: [], variants: [], checklist: {},
     ...extra,
-  }, seq ? `Nouvelle séance dans ${seq.title}` : 'Nouvelle fiche de séance');
-  location.hash = `#/seance/${s.id}`;
+  };
+}
+export async function newSession(cls, { sequenceId = null, subject = '', extra = {}, go = true } = {}) {
+  const seq = sequenceId ? store.get(sequenceId) : null;
+  const s = await store.create('session', sessionData(cls, { sequenceId, subject, extra }), seq ? `Nouvelle séance dans ${seq.title}` : 'Nouvelle fiche de séance');
+  if (go) location.hash = `#/seance/${s.id}`;
   return s;
 }
 
@@ -178,6 +183,7 @@ function detail(id) {
           h('button', { type: 'button', class: (s.mode || 'quotidien') === m ? 'on' : '', 'data-testid': `mode-${m}`, onclick: () => save({ mode: m }, `Mode ${l}`, false) }, l))),
         h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'schedule', onclick: () => scheduleDialog(s, cls) }, icon('calendar', 16), 'Programmer'),
         h('button', { class: 'btn', type: 'button', 'data-testid': 'print-session', onclick: () => printDialog(s) }, icon('print', 16), 'Imprimer ou exporter'),
+        h('button', { class: 'btn', type: 'button', 'data-testid': 'session-live', title: 'Projeter la fiche phase par phase, avec la consigne et un minuteur', onclick: async () => (await import('./live.js')).launchSession(s.id) }, '▶ Lancer la séance'),
         // Les actions moins fréquentes sont rangées dans « Plus » (la barre reste sur une ligne, même sur téléphone).
         h('details', { class: 'more' }, h('summary', { class: 'btn', 'data-testid': 'session-more' }, 'Plus ▾'), h('div', { class: 'more-menu' },
         h('button', { class: 'btn', type: 'button', 'data-testid': 'duplicate-session', title: 'Crée une copie indépendante : la modifier ne change pas cette fiche', onclick: async () => { const c = await P.duplicateSession(s.id); toast('Copie indépendante créée'); location.hash = `#/seance/${c.id}`; } }, icon('copy', 16), 'Dupliquer'),

@@ -95,7 +95,9 @@ function anneeCard() {
     } }), 'Je suis professeure stagiaire (PES) : page « PES et visites », carnet de réflexion après les séances'),
     h('p', { class: 'small' }, cls ? (model.hasBinome(cls) ? `Binôme : oui pour ${cls.name} (transmissions, jours de la binôme). ` : `Binôme : non pour ${cls.name}. `) : '',
       cls ? h('a', { href: '#/reglages/classes' }, 'Changer dans Réglages › Classes') : null),
-    h('p', { class: 'small muted' }, 'L’année prochaine : en créant la nouvelle année, la case PES est décochée ; le binôme se règle classe par classe. Les données de cette année restent consultables.'));
+    h('p', { class: 'small muted' }, 'L’année prochaine : en créant la nouvelle année, la case PES est décochée ; le binôme se règle classe par classe. Les données de cette année restent consultables.'),
+    h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: !store.getSettings().revisions?.off, 'data-testid': 'set-revisions', onchange: (e) => store.setSettings({ revisions: { ...(store.getSettings().revisions || {}), off: !e.target.checked } }) }),
+      'Révisions espacées sur « Aujourd’hui » (J+1, J+7, J+30 d’après le cahier journal)'));
 }
 
 // Déroulés par discipline : phases nommées autrement selon la discipline (le modèle de fiche ne change pas)

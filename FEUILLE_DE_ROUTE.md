@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (291) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 302 entrées.
+Légende : ✅ Réalisé (298) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 309 entrées.
 
 ## Étape 1 — Socle
 
@@ -330,3 +330,10 @@ Légende : ✅ Réalisé (291) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §6 Planifier | Plans de travail : tâches de la semaine pour toute la classe, un niveau ou des élèves choisis ; impression d’une feuille par élève (fait, corrigé, mon avis, signature des parents) |  |
 | ✅ | §19 Atelier | Comptines et chants : paroles affichées en grand (plein écran), enregistrements sur l’appareil ; 4 comptines anglaises du domaine public proposées (Twinkle Twinkle, Row Your Boat, London Bridge, Old MacDonald) | Les paroles de chansons protégées ne sont pas fournies : on tape les siennes. |
 | ✅ | §7 Quotidien | Calendrier de l’Avent de la classe : 24 cases (défis, énigmes, mots d’anglais), modifiables ; contenu en grand à l’ouverture ; en décembre, les cases à venir restent fermées |  |
+| ✅ | §47 Automatismes | Révisions espacées : chaque séance faite revient à J+1, J+7 et J+30 sur « Aujourd’hui », projetable (« On se souvient ? ») | Calculé depuis le cahier journal ; rattrape week-ends et vacances ; désactivable dans Réglages. |
+| ✅ | §47 Automatismes | Anniversaires du jour (et depuis le dernier jour de classe) sur « Aujourd’hui », écran « Joyeux anniversaire / Happy birthday » |  |
+| ✅ | §47 Automatismes | « Lancer la séance » : la fiche projetée phase par phase (consigne, minuteur de la phase, mes notes, flèches du clavier) | Depuis la fiche ou le cahier journal. |
+| ✅ | §47 Automatismes | Groupes de besoin proposés d’après une évaluation (niveau moyen ou un item), avec une remédiation par groupe, à valider |  |
+| ✅ | §47 Automatismes | Ambiance sonore de travail dans le timer (pluie, bruit doux, forêt), fabriquée sur place, qui peut s’arrêter avec le timer | Aucun fichier son ni service. |
+| ✅ | §47 Automatismes | Bilan de l’année imprimable : séances par discipline, séquences, notions, évaluations, PES, notes personnelles ; parties au choix |  |
+| ✅ | §47 Automatismes | Préparer la semaine : créneaux sans fiche, séance suivante de la séquence ou fiche pour la notion prévue, « Tout préparer » (annulable), fiches vides, photocopies |  |

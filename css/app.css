@@ -2186,3 +2186,45 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 .avent-big-num { font-size: clamp(4rem, 14vw, 10rem); font-weight: 800; color: #ffb3e6; line-height: 1; }
 .avent-big-txt { font-size: clamp(1.8rem, 4.6vw, 3.8rem); max-width: 22ch; margin: 3vh auto; }
 @media print { .big-overlay { display: none !important; } }
+/* Révisions espacées et anniversaires */
+.rev-list { display: grid; gap: 6px; }
+.rev-item { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rev-item .rev-txt { flex: 1 1 200px; min-width: 0; }
+.rev-step { font: 700 .75rem/1 inherit; padding: 4px 7px; border-radius: 999px; background: var(--accent-soft, #efe3ff); color: var(--accent, #6b3fa0); }
+.big-body { display: contents; }
+.rev-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 2vw; max-width: 1400px; }
+.rev-card { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .25); border-radius: 22px; padding: 2.4vh 2vw; text-align: left; display: grid; gap: 1vh; }
+.rev-card strong { font-size: clamp(1.4rem, 3vw, 2.6rem); line-height: 1.15; }
+.rev-card p { font-size: clamp(1.1rem, 2.2vw, 1.9rem); margin: 0; color: #e8dcff; }
+.rev-when, .rev-subj { font-size: clamp(.9rem, 1.4vw, 1.2rem); text-transform: uppercase; letter-spacing: .08em; color: #ffb3e6; }
+.rev-subj { color: #9fe3f0; }
+.bday-big { background: radial-gradient(circle at 50% 30%, #4a2a6e, #170d2b); overflow: hidden; }
+.bday-cake { font-size: clamp(4rem, 12vw, 9rem); line-height: 1; margin-bottom: 2vh; }
+.bday-en { font-size: clamp(1.6rem, 4vw, 3.2rem); color: #9fe3f0; margin: 0; }
+.bday-age { font-size: clamp(1.2rem, 2.6vw, 2rem); color: #ffd27f; }
+.bday-confettis { position: absolute; inset: 0; pointer-events: none; }
+.bday-confetti { position: absolute; top: -20px; left: var(--x); width: 10px; height: 16px; border-radius: 3px; background: var(--c); animation: bday-fall 4.5s linear var(--d) infinite; }
+@keyframes bday-fall { to { transform: translateY(110vh) rotate(540deg); } }
+@media (prefers-reduced-motion: reduce) { .bday-confetti { animation: none; top: auto; bottom: 10px; } }
+/* Séance projetée phase par phase */
+.live-big { align-content: center; gap: 2vh; }
+.live-top { display: flex; justify-content: space-between; gap: 12px; font-size: clamp(.9rem, 1.4vw, 1.2rem); color: #cbb8f0; position: absolute; top: 20px; left: 24px; right: 130px; }
+.live-dots { display: flex; gap: 8px; justify-content: center; }
+.live-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #ffb3e6; background: transparent; cursor: pointer; padding: 0; }
+.live-dot.on { background: #ffb3e6; } .live-dot.done { background: rgba(255, 179, 230, .4); }
+.live-consigne { font-size: clamp(1.6rem, 4vw, 3.4rem); line-height: 1.3; max-width: 30ch; margin: 0 auto; white-space: pre-line; }
+.live-modalite { color: #9fe3f0; font-size: clamp(1.1rem, 2vw, 1.6rem); margin: 0; }
+.live-timer { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.live-timer strong { font-size: clamp(2rem, 5vw, 4rem); font-variant-numeric: tabular-nums; min-width: 4ch; }
+.live-timer.over strong { color: #ff8a8a; }
+.live-bar { flex: 1 1 100%; max-width: 640px; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, .15); overflow: hidden; margin: 0 auto; }
+.live-bar span { display: block; height: 100%; background: linear-gradient(90deg, #9be3b0, #ffd27f); transition: width .25s linear; }
+.live-notes { text-align: left; background: rgba(255, 255, 255, .08); border-radius: 16px; padding: 14px 18px; max-width: 900px; margin: 0 auto; display: grid; gap: 6px; font-size: clamp(.95rem, 1.5vw, 1.2rem); white-space: pre-line; }
+.live-nav { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+/* Préparer la semaine */
+.ws-list { display: grid; gap: 6px; }
+.ws-item { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--line, #eee); }
+.ws-when { min-width: 150px; font-weight: 600; }
+.ws-subj { border-left: 4px solid; padding-left: 6px; }
+.ws-sugg { flex: 1 1 220px; min-width: 0; } .ws-sugg.ws-k-blank { color: var(--muted, #777); }
+.ba-preview .print-doc { box-shadow: none; }

@@ -3,6 +3,7 @@
 // Fermer ou réduire le widget n'arrête jamais le compte. Une seule alerte par fin,
 // même si plusieurs vues (projection, fenêtre flottante) sont ouvertes.
 import { h } from './ui.js';
+import * as AMB from './ambiance.js';
 
 const KEY = 'classeur-timer';
 const ALERT_KEY = 'classeur-timer-alerted';
@@ -153,7 +154,17 @@ function controls(compact) {
     compact ? null : h('div', { class: 'row' },
       h('label', { class: 'inline small' }, 'Durée', h('input', { type: 'number', min: 1, max: 360, value: Math.round(state.duration / 60), 'aria-label': 'Durée en minutes', style: { width: '64px' }, onchange: (e) => setDuration((Number(e.target.value) || 1) * 60) }), 'min'),
       h('div', { class: 'swatches', role: 'group', 'aria-label': 'Couleur' }, h('button', { type: 'button', class: `swatch swatch-auto ${state.color === 'auto' ? 'on' : ''}`, 'aria-label': 'Feu tricolore : vert, puis orange à mi-temps, rouge à la fin', title: 'Vert, puis orange à mi-temps, rouge quand il reste peu de temps', 'data-testid': 'timer-auto', onclick: () => set({ color: 'auto' }) }), COLORS.map(c => h('button', { type: 'button', class: `swatch ${state.color === c ? 'on' : ''}`, style: { background: c }, 'aria-label': `Couleur ${c}`, onclick: () => set({ color: c }) }))),
-      h('label', { class: 'inline small' }, h('input', { type: 'checkbox', checked: state.sound, onchange: (e) => set({ sound: e.target.checked }) }), 'Son')));
+      h('label', { class: 'inline small' }, h('input', { type: 'checkbox', checked: state.sound, onchange: (e) => set({ sound: e.target.checked }) }), 'Son')),
+    compact ? null : ambianceRow());
+}
+/** Ambiance sonore de travail (dans cette fenêtre seulement) ; peut s'arrêter avec le timer. */
+function ambianceRow() {
+  const p = AMB.prefs();
+  return h('div', { class: 'row timer-amb' },
+    h('label', { class: 'inline small' }, 'Ambiance', h('select', { 'data-testid': 'timer-ambiance', onchange: (e) => AMB.play(e.target.value) },
+      AMB.KINDS.map(([k, l]) => h('option', { value: k, selected: AMB.current() === k }, l)))),
+    h('input', { type: 'range', min: 0.05, max: 1, step: 0.05, value: p.volume, 'aria-label': 'Volume de l’ambiance', style: { width: '80px' }, oninput: (e) => AMB.setPrefs({ volume: Number(e.target.value) }) }),
+    h('label', { class: 'inline small' }, h('input', { type: 'checkbox', checked: p.stopWithTimer, 'data-testid': 'timer-amb-stop', onchange: (e) => AMB.setPrefs({ stopWithTimer: e.target.checked }) }), 's’arrête avec le timer'));
 }
 
 export function draw() {
@@ -165,7 +176,7 @@ export function draw() {
   if (!state.open) return;
   // Mise à jour légère (disque + temps) tant que la disposition ne change pas :
   // on ne reconstruit pas les champs pendant qu'on les utilise.
-  const key = JSON.stringify([state.big, state.min, state.size, state.running, state.color, state.sound, state.duration, state.label, (state.remaining ?? 0) < state.duration]);
+  const key = JSON.stringify([AMB.current(), state.big, state.min, state.size, state.running, state.color, state.sound, state.duration, state.label, (state.remaining ?? 0) < state.duration]);
   if (key === lastKey && el.firstChild) {
     const r0 = remaining();
     const d = el.querySelector('.timer-disk, .timer-big-disk, .pill-disk');
@@ -234,3 +245,6 @@ export function init() {
   if (state.running) { maybeAlert(); ensureTick(); }
   if (state.open) { mount(); draw(); }
 }
+
+AMB.subscribe(() => { lastKey = ''; draw(); });
+onFinish(() => { if (AMB.current() && AMB.prefs().stopWithTimer) AMB.stop(); });

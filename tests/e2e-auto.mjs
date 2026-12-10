@@ -1,0 +1,154 @@
+// Automatismes du quotidien (v0.28) : révisions espacées, anniversaires, séance projetée phase par phase,
+// groupes de besoin depuis une évaluation, ambiance sonore, bilan de l'année, préparer la semaine. Données fictives uniquement.
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+const BASE = process.env.BASE || 'http://localhost:8080/';
+const OUT = new URL('./out/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+let passed = 0, failed = 0;
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const ctx = await browser.newContext({ locale: 'fr-FR', viewport: { width: 1280, height: 900 }, bypassCSP: true });
+const page = await ctx.newPage();
+const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+async function test(name, fn) { try { await fn(); passed++; console.log(`✔ ${name}`); } catch (e) { failed++; console.log(`✘ ${name}\n   `, e.message); try { await page.screenshot({ path: `${OUT}echec-auto-${failed}.png` }); } catch { /* */ } } }
+const assert = (c, m) => { if (!c) throw new Error(m); };
+const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m} — attendu ${JSON.stringify(b)}, obtenu ${JSON.stringify(a)}`); };
+const go = async (hash) => { await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(450); };
+const S = (body, arg) => page.evaluate(new Function('arg', `return (async () => { const store = await import('./js/store.js'); const model = await import('./js/model.js'); ${body} })()`), arg);
+
+await page.goto(BASE); await page.waitForFunction(() => window.__classeurReady === true);
+await page.evaluate(async () => (await import('./js/demo.js')).loadDemo()); await page.waitForTimeout(400);
+
+await test('Révisions espacées : J+1 et J+7 sur « Aujourd’hui », projetées, puis marquées révisées', async () => {
+  const ids = await S(`const Q = await import('./js/quotidien.js'); const cls = model.currentClass(); const t = model.todayIso();
+    const prev = Q.prevClassDay(cls, t);
+    const a = await store.create('occurrence', { classId: cls.id, date: prev, start: '09:00', end: '09:45', subject: 'Mathématiques', status: 'faite', snapshot: { title: 'Révision test hier', objective: 'x' } });
+    const b = await store.create('occurrence', { classId: cls.id, date: model.addDays(t, -7), start: '10:00', end: '10:45', subject: 'Français', status: 'faite', snapshot: { title: 'Révision test semaine' } });
+    const c = await store.create('occurrence', { classId: cls.id, date: model.addDays(t, -3 - 7), start: '10:00', end: '10:45', subject: 'Français', status: 'faite', snapshot: { title: 'Hors palier' } });
+    return [a.id, b.id, c.id, Q.revisionsDue(cls, t).map(r => r.title)];`);
+  assert(ids[3].includes('Révision test hier') && ids[3].includes('Révision test semaine'), `paliers : ${ids[3]}`);
+  assert(!ids[3].includes('Hors palier') || ids[3].filter(x => x === 'Hors palier').length <= 1, 'pas de doublon');
+  await go('#/');
+  const card = page.getByTestId('today-revisions');
+  await card.waitFor();
+  const n0 = await card.getByTestId('rev-item').count(); assert(n0 >= 2, 'éléments à réviser');
+  await page.getByTestId('rev-project').click(); await page.waitForTimeout(250);
+  assert(await page.getByTestId('rev-overlay').isVisible(), 'écran de révision');
+  assert((await page.getByTestId('rev-overlay').innerText()).includes('Révision test hier'), 'titre projeté');
+  await page.screenshot({ path: `${OUT}auto-revisions.png` });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  eq(await page.getByTestId('rev-overlay').count(), 0, 'Échap ferme');
+  await card.getByTestId('rev-item').filter({ hasText: 'Révision test hier' }).getByTestId('rev-done').click(); await page.waitForTimeout(350);
+  const after = await S(`return store.get(arg).revisions`, ids[0]);
+  assert(after && after[1], 'palier J+1 noté');
+  assert(!(await page.getByTestId('today-revisions').innerText().catch(() => '')).includes('Révision test hier'), 'disparaît après révision');
+  await S(`await store.setSettings({ revisions: { off: true } });`); await go('#/ma-journee'); await go('#/');
+  eq(await page.getByTestId('today-revisions').count(), 0, 'désactivable');
+  await S(`await store.setSettings({ revisions: { off: false } });`);
+});
+
+await test('Anniversaire du jour : carte sur « Aujourd’hui » et écran « Joyeux anniversaire / Happy birthday »', async () => {
+  const name = await S(`const cls = model.currentClass(); const t = model.todayIso(); const s = model.studentsOfClass(cls.id, { date: t })[0].student;
+    await store.update(s.id, { birthDate: '2018-' + t.slice(5) }, 'test'); return s.firstName;`);
+  await go('#/ma-journee'); await go('#/');
+  const card = page.getByTestId('today-birthdays'); await card.waitFor();
+  assert((await card.innerText()).includes(name), 'prénom affiché');
+  await page.getByTestId('bday-project').click(); await page.waitForTimeout(300);
+  const txt = await page.getByTestId('bday-overlay').innerText();
+  assert(txt.includes(`Joyeux anniversaire ${name}`) && txt.includes(`Happy birthday ${name}`), 'français et anglais');
+  await page.screenshot({ path: `${OUT}auto-anniversaire.png` });
+  await page.getByTestId('bday-overlay-close').click(); await page.waitForTimeout(150);
+  eq(await page.getByTestId('bday-overlay').count(), 0, 'Fermer');
+});
+
+await test('Lancer la séance : phases projetées, consigne, minuteur, notes, navigation au clavier', async () => {
+  const id = await S(`const cls = model.currentClass(); const s = await store.create('session', { classId: cls.id, title: 'Séance projetée test', subject: 'Mathématiques', phases: [
+    { id: 'p1', kind: 'rappel', title: 'Calcul mental', duration: 1, consigne: 'Écris le résultat sur ton ardoise.', enseignant: 'Je dicte 10 calculs.' },
+    { id: 'p2', kind: 'recherche', title: 'Le problème', duration: 2, consigne: 'Cherche seul, puis compare avec ton voisin.' },
+    { id: 'p3', kind: 'bilan', title: 'Bilan', duration: null, question: 'Qu’avons-nous appris ?' }] }); return s.id;`);
+  await go(`#/seance/${id}`);
+  await page.getByTestId('session-live').click(); await page.waitForTimeout(300);
+  eq(await page.getByTestId('live-title').innerText(), 'Calcul mental', 'phase 1');
+  assert((await page.getByTestId('live-consigne').innerText()).includes('ardoise'), 'consigne');
+  eq(await page.getByTestId('live-time').innerText(), '1:00', 'minuteur de la phase');
+  await page.getByTestId('live-timer-toggle').click(); await page.waitForTimeout(1300);
+  assert((await page.getByTestId('live-time').innerText()) !== '1:00', 'le minuteur tourne');
+  await page.getByTestId('live-notes-toggle').click(); await page.waitForTimeout(100);
+  assert((await page.getByTestId('live-notes').innerText()).includes('10 calculs'), 'mes notes');
+  await page.screenshot({ path: `${OUT}auto-seance-projetee.png` });
+  await page.getByTestId('live-next').click(); await page.waitForTimeout(100);
+  eq(await page.getByTestId('live-step').innerText(), 'Phase 2 / 3', 'suivante');
+  eq(await page.getByTestId('live-time').innerText(), '2:00', 'minuteur remis à la durée de la phase');
+  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(100);
+  eq(await page.getByTestId('live-title').innerText(), 'Bilan', 'flèche droite');
+  assert((await page.getByTestId('live-consigne').innerText()).includes('appris'), 'question de bilan');
+  await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(100);
+  eq(await page.getByTestId('live-step').innerText(), 'Phase 2 / 3', 'flèche gauche');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  eq(await page.getByTestId('live-overlay').count(), 0, 'Échap ferme');
+});
+
+await test('Évaluation : groupes de besoin proposés puis créés', async () => {
+  const ev = await S(`const cls = model.currentClass(); const t = model.todayIso(); const st = model.studentsOfClass(cls.id, { date: t }).map(x => x.student.id);
+    const lv = ['NA', 'ECA', 'A', 'D']; const results = {}; st.forEach((id, i) => { results[id] = { items: { i1: { level: lv[i % 4] }, i2: { level: lv[(i + 1) % 4] } } }; });
+    const e = await store.create('evaluation', { classId: cls.id, title: 'Éval groupes test', date: t, subject: 'Mathématiques', mode: 'maîtrise', items: [{ id: 'i1', label: 'Additions' }, { id: 'i2', label: 'Soustractions' }], results });
+    return { id: e.id, n: st.length };`);
+  await go(`#/evaluations/${ev.id}`);
+  await page.getByTestId('ev-groups').click(); await page.waitForTimeout(250);
+  const g = await page.getByTestId('ev-group').count(); assert(g >= 2, `groupes proposés : ${g}`);
+  await page.getByTestId('ev-groups-item').selectOption('i1'); await page.waitForTimeout(150);
+  eq(await page.getByTestId('ev-group').count(), Math.min(4, ev.n), 'un groupe par niveau sur l’item');
+  await page.getByTestId('ev-groups-save').click(); await page.waitForTimeout(400);
+  const set = await S(`return store.all('groupset').find(s => s.evaluationId === arg)`, ev.id);
+  assert(set && set.kind === 'groupes de besoin', 'ensemble créé');
+  eq(set.groups.reduce((a, x) => a + x.memberIds.length, 0), ev.n, 'chaque élève dans un groupe');
+  assert(set.groups.every(x => x.activity), 'remédiation proposée');
+});
+
+await test('Ambiance sonore : choisie dans le timer, s’arrête avec le timer', async () => {
+  await page.evaluate(async () => { const T = await import('./js/timer.js'); T.open(); });
+  await page.waitForTimeout(200);
+  await page.getByTestId('timer-ambiance').selectOption('pluie'); await page.waitForTimeout(300);
+  eq(await page.evaluate(async () => (await import('./js/ambiance.js')).current()), 'pluie', 'pluie en cours');
+  await page.getByTestId('timer-ambiance').selectOption('foret'); await page.waitForTimeout(200);
+  eq(await page.evaluate(async () => (await import('./js/ambiance.js')).current()), 'foret', 'changement');
+  await page.evaluate(async () => { const T = await import('./js/timer.js'); T.setDuration(5); T.start(); });
+  await page.waitForTimeout(6500);
+  eq(await page.evaluate(async () => (await import('./js/ambiance.js')).current()), '', 'arrêtée à la fin du timer');
+  await page.evaluate(async () => { const T = await import('./js/timer.js'); T.set({ open: false }); });
+});
+
+await test('Bilan de l’année : parties au choix, notes personnelles, impression', async () => {
+  await go('#/bilan-annee');
+  const pv = page.getByTestId('ba-preview'); await pv.waitFor();
+  for (const k of ['seances', 'sequences', 'notions', 'evaluations']) assert(await pv.getByTestId(`ba-${k}`).count() === 1, `partie ${k}`);
+  await page.getByTestId('ba-part-evaluations').uncheck(); await page.waitForTimeout(300);
+  eq(await page.getByTestId('ba-evaluations').count(), 0, 'partie retirée');
+  await page.getByTestId('ba-notes-input').fill('Une année riche.'); await page.getByTestId('ba-notes-input').blur(); await page.waitForTimeout(300);
+  await go('#/ma-journee'); await go('#/bilan-annee');
+  assert((await page.getByTestId('ba-notes').innerText()).includes('Une année riche.'), 'notes gardées');
+  await page.screenshot({ path: `${OUT}auto-bilan-annee.png` });
+  await page.getByTestId('ba-part-evaluations').check(); await page.waitForTimeout(200);
+  assert(await page.getByTestId('ba-print').isVisible(), 'bouton imprimer');
+});
+
+await test('Préparer la semaine : une proposition par créneau vide, tout préparer d’un coup, Annuler défait', async () => {
+  const w = await page.evaluate(async () => { const M = await import('./js/model.js'); const W = await import('./js/pages/semaine.js'); const cls = M.currentClass();
+    let mon = W.defaultMonday(); for (let i = 0; i < 10; i++) { const r = W.weekPlan(cls, mon); if (r.items.length >= 2) return { mon, n: r.items.length, kinds: r.items.map(x => x.kind) }; mon = M.addDays(mon, 7); } return null; });
+  assert(w, 'une semaine avec des créneaux vides');
+  await go(`#/preparer-semaine?w=${w.mon}`);
+  eq(await page.getByTestId('ws-item').count(), w.n, 'créneaux listés');
+  await page.screenshot({ path: `${OUT}auto-preparer-semaine.png` });
+  await page.getByTestId('ws-item').first().locator('input[type=checkbox]').uncheck(); await page.waitForTimeout(250);
+  const before = await S(`return store.all('session').length`);
+  await page.getByTestId('ws-prepare-all').click(); await page.waitForTimeout(600);
+  eq(await page.getByTestId('ws-item').count(), 1, 'reste le créneau décoché');
+  const created = await S(`return store.all('session').length - arg`, before);
+  eq(created, w.kinds.slice(1).filter(k => k !== 'existing').length, 'fiches créées pour les créneaux sans séance prête');
+  await S(`await store.undo();`); await page.waitForTimeout(300); await go('#/ma-journee'); await go(`#/preparer-semaine?w=${w.mon}`);
+  eq(await page.getByTestId('ws-item').count(), w.n, 'Annuler défait tout');
+});
+
+await test('Pas d’erreur dans la console', async () => { eq(errors.filter(e => !/favicon|Failed to load resource/.test(e)), [], 'erreurs'); });
+console.log(`\n${passed} réussi(s), ${failed} échec(s)`);
+await browser.close();
+process.exit(failed ? 1 : 0);

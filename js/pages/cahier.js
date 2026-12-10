@@ -447,6 +447,7 @@ function entryCard(cls, e, inConflict) {
     active && e.status === 'prévue' && e.session?.sequenceId ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'shift-sequence', title: 'Cette séance prend la place de la suivante de la séquence, et ainsi de suite', onclick: () => shiftDialog(cls, e) }, 'Décaler la séquence…') : null,
     active ? h('button', { class: 'btn btn-small', type: 'button', onclick: () => PL.setStatus(e, cls, e.status === 'annulée' ? 'prévue' : 'annulée') }, e.status === 'annulée' ? 'Rétablir' : 'Annuler') : null,
     h('details', { class: 'more' }, h('summary', { class: 'btn btn-small', 'data-testid': 'entry-more' }, 'Plus'), h('div', { class: 'more-menu', onclick: (ev) => { if (ev.target.closest('button')) ev.currentTarget.parentElement.open = false; } },
+      e.sessionId ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-live', onclick: async () => (await import('./live.js')).launchSession(e.sessionId) }, '▶ Lancer la séance') : null,
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-ink', onclick: () => inkDialog(cls, e) }, '✍️ Notes à la main…'),
       h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-memo-open', onclick: () => memoDialog(cls, e) }, '🎙️ Mémos vocaux…'),
       model.isPES() ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'entry-reflexion', onclick: () => reflexionDialog(cls, e) }, '🪞 Réflexion PES…') : null,

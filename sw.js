@@ -1,7 +1,7 @@
 // Fichier généré par tools/build-sw.mjs — ne pas modifier à la main.
 // Met en cache l'application pour un fonctionnement hors connexion.
 // Les données ne passent jamais par ce fichier : elles restent dans IndexedDB.
-const CACHE = 'classeur-69576d82e7e9';
+const CACHE = 'classeur-5e79043efc89';
 const OCR_CACHE = 'ocr-tesseract-wasm-1';
 const ASSETS = [
   "./",
@@ -74,6 +74,7 @@ const ASSETS = [
   "icons/neko-maskable.svg",
   "icons/neko.svg",
   "index.html",
+  "js/ambiance.js",
   "js/appreciations.js",
   "js/archive.js",
   "js/atelier-tools.js",
@@ -126,6 +127,7 @@ const ASSETS = [
   "js/pages/avancement.js",
   "js/pages/avent.js",
   "js/pages/bibliotheque.js",
+  "js/pages/bilanannee.js",
   "js/pages/bilans.js",
   "js/pages/cahier-activite.js",
   "js/pages/cahier.js",
@@ -157,6 +159,7 @@ const ASSETS = [
   "js/pages/lecons.js",
   "js/pages/liens.js",
   "js/pages/listes.js",
+  "js/pages/live.js",
   "js/pages/livrets.js",
   "js/pages/manuels.js",
   "js/pages/materiel.js",
@@ -174,6 +177,7 @@ const ASSETS = [
   "js/pages/progressions.js",
   "js/pages/projection.js",
   "js/pages/radar.js",
+  "js/pages/rappels.js",
   "js/pages/rattrapage.js",
   "js/pages/recreation.js",
   "js/pages/redaction.js",
@@ -187,6 +191,7 @@ const ASSETS = [
   "js/pages/seance.js",
   "js/pages/search.js",
   "js/pages/securite.js",
+  "js/pages/semaine.js",
   "js/pages/sequences.js",
   "js/pages/services.js",
   "js/pages/settings.js",
@@ -209,6 +214,7 @@ const ASSETS = [
   "js/programmes.js",
   "js/proposer.js",
   "js/quickadd.js",
+  "js/quotidien.js",
   "js/rappels.js",
   "js/rituels.js",
   "js/roadmap.js",
