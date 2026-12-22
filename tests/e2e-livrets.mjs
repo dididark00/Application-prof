@@ -100,7 +100,7 @@ await test('Bibliothèque : modifier puis supprimer un emprunt', async () => {
 });
 
 await test('Livrets : évaluations reliées à la période, exclusion, ajout, livret généré compétence par compétence', async () => {
-  const data = await S(`const cls = store.get(store.getSettings().currentClassId); const year = store.get(cls.yearId); const per = model.periodOfDate(year, model.todayIso()) || model.periodsOf(year)[0];
+  const data = await S(`const cls = store.get(store.getSettings().currentClassId); const year = store.get(cls.yearId); const per = model.periodOfDate(year, model.todayIso()) || [...model.periodsOf(year)].reverse().find(p => p.start <= model.todayIso()) || model.periodsOf(year)[0];
     const st = model.studentsOfClass(cls.id)[0].student;
     const mk = (title, date, lvl) => store.create('evaluation', { classId: cls.id, title, subject: 'Mathématiques', date, items: [{ id: 'i1', label: title + ' item', maxPoints: '' }], results: { [st.id]: { items: { i1: { level: lvl } } } } });
     const a = await mk('Éval A test', per.start, 'A'); const b = await mk('Éval B test', per.start, 'NA'); const c = await mk('Éval C ancienne', '2020-01-10', 'D');
@@ -111,7 +111,7 @@ await test('Livrets : évaluations reliées à la période, exclusion, ajout, li
   await boxB.uncheck(); await page.waitForTimeout(300);
   await page.getByTestId('livret-evals').locator('summary').click().catch(() => {});
   await page.getByTestId('livret-eval-add').selectOption(data.c); await page.waitForTimeout(300);
-  const ids = await page.evaluate(async () => { const st = await import('./js/store.js'); const m = await import('./js/model.js'); const L = await import('./js/pages/livrets.js'); const cls = st.get(st.getSettings().currentClassId); const y = st.get(cls.yearId); const per = m.periodOfDate(y, m.todayIso()) || m.periodsOf(y)[0]; return L.livretEvals(cls, per).map(e => e.title); });
+  const ids = await page.evaluate(async () => { const st = await import('./js/store.js'); const m = await import('./js/model.js'); const L = await import('./js/pages/livrets.js'); const cls = st.get(st.getSettings().currentClassId); const y = st.get(cls.yearId); const per = m.periodOfDate(y, m.todayIso()) || [...m.periodsOf(y)].reverse().find(p => p.start <= m.todayIso()) || m.periodsOf(y)[0]; return L.livretEvals(cls, per).map(e => e.title); });
   assert(ids.includes('Éval A test') && !ids.includes('Éval B test') && ids.includes('Éval C ancienne'), `sélection ${ids.join(', ')}`);
   await page.getByTestId('livrets-generate').click(); await page.waitForTimeout(200); await page.getByTestId('gen-go').click(); await page.waitForTimeout(300);
   const txt = await page.evaluate(() => window.__p || '');
@@ -773,6 +773,8 @@ await test('Attestations : savoir rouler à vélo, cases à faire → en cours �
   await card.getByTestId('att-certs').click(); await page.waitForTimeout(300);
   assert((await page.evaluate(() => window.__p || '')).includes('est délivrée à'), 'attestation individuelle imprimée');
   await go('#/livrets');
+  // Bilan annuel : l'attestation obtenue aujourd'hui y figure quelle que soit la date (même pendant les vacances, hors période).
+  await page.getByTestId('livret-annual').click(); await page.waitForTimeout(300);
   await page.getByTestId('report-card').first().getByRole('button', { name: /Imprimer le bilan/ }).click(); await page.waitForTimeout(150);
   await page.getByTestId('gen-go').click(); await page.waitForTimeout(300);
   assert((await page.evaluate(() => window.__p || '')).includes('Attestations obtenues'), 'dans le livret');
@@ -897,7 +899,7 @@ await test('Bibliothèque de compétences : import d’un fichier Excel (niveau 
 });
 
 await test('Livret : notes et niveaux repris des évaluations, modifiables, livret prêt pour les parents', async () => {
-  await S(`const cls = store.get(store.getSettings().currentClassId); const year = store.get(cls.yearId); const per = model.periodOfDate(year, model.todayIso()) || model.periodsOf(year)[0];
+  await S(`const cls = store.get(store.getSettings().currentClassId); const year = store.get(cls.yearId); const per = model.periodOfDate(year, model.todayIso()) || [...model.periodsOf(year)].reverse().find(p => p.start <= model.todayIso()) || model.periodsOf(year)[0];
     const st = model.studentsOfClass(cls.id)[0].student;
     await store.create('evaluation', { classId: cls.id, title: 'Éval notée test', subject: 'Français', date: per.start, items: [{ id: 'q1', label: 'Dictée notée', maxPoints: '10' }], results: { [st.id]: { items: { q1: { level: 'A', points: 8 } } } } });`);
   await go('#/livrets');

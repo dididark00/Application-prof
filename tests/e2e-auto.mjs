@@ -18,31 +18,44 @@ const S = (body, arg) => page.evaluate(new Function('arg', `return (async () => 
 await page.goto(BASE); await page.waitForFunction(() => window.__classeurReady === true);
 await page.evaluate(async () => (await import('./js/demo.js')).loadDemo()); await page.waitForTimeout(400);
 
-await test('Révisions espacées : J+1 et J+7 sur « Aujourd’hui », projetées, puis marquées révisées', async () => {
-  const ids = await S(`const Q = await import('./js/quotidien.js'); const cls = model.currentClass(); const t = model.todayIso();
-    const prev = Q.prevClassDay(cls, t);
+await test('Révisions espacées : J+1 et J+7 au jour de classe, projetées, puis marquées révisées (rien les jours sans classe)', async () => {
+  // Jour de classe de référence : aujourd'hui s'il y a classe, sinon le prochain (week-end, vacances, jour de la binôme).
+  const ids = await S(`const Q = await import('./js/quotidien.js'); const PL = await import('./js/planning.js'); const cls = model.currentClass(); const t = model.todayIso();
+    let D = t; for (let i = 0; i < 40 && !(PL.isSchoolDay(cls, D).ok && PL.isMyDay(cls, D)); i++) D = model.addDays(D, 1);
+    const prev = Q.prevClassDay(cls, D);
     const a = await store.create('occurrence', { classId: cls.id, date: prev, start: '09:00', end: '09:45', subject: 'Mathématiques', status: 'faite', snapshot: { title: 'Révision test hier', objective: 'x' } });
-    const b = await store.create('occurrence', { classId: cls.id, date: model.addDays(t, -7), start: '10:00', end: '10:45', subject: 'Français', status: 'faite', snapshot: { title: 'Révision test semaine' } });
-    const c = await store.create('occurrence', { classId: cls.id, date: model.addDays(t, -3 - 7), start: '10:00', end: '10:45', subject: 'Français', status: 'faite', snapshot: { title: 'Hors palier' } });
-    return [a.id, b.id, c.id, Q.revisionsDue(cls, t).map(r => r.title)];`);
-  assert(ids[3].includes('Révision test hier') && ids[3].includes('Révision test semaine'), `paliers : ${ids[3]}`);
-  assert(!ids[3].includes('Hors palier') || ids[3].filter(x => x === 'Hors palier').length <= 1, 'pas de doublon');
-  await go('#/');
-  const card = page.getByTestId('today-revisions');
-  await card.waitFor();
-  const n0 = await card.getByTestId('rev-item').count(); assert(n0 >= 2, 'éléments à réviser');
-  await page.getByTestId('rev-project').click(); await page.waitForTimeout(250);
+    const b = await store.create('occurrence', { classId: cls.id, date: model.addDays(D, -7), start: '10:00', end: '10:45', subject: 'Français', status: 'faite', snapshot: { title: 'Révision test semaine' } });
+    const c = await store.create('occurrence', { classId: cls.id, date: model.addDays(D, -75), start: '10:00', end: '10:45', subject: 'Français', status: 'faite', snapshot: { title: 'Hors palier' } });
+    const due = Q.revisionsDue(cls, D); return { a: a.id, D, today: t, due: due.map(r => r.title), k: due.find(r => r.title === 'Révision test hier')?.step.k };`);
+  assert(ids.due.includes('Révision test hier') && ids.due.includes('Révision test semaine') && !ids.due.includes('Hors palier'), `paliers : ${ids.due}`);
+  eq(ids.due.filter(x => x === 'Révision test hier').length, 1, 'une seule fois, au palier le plus avancé');
+  await go('#/ma-journee'); await go('#/');
+  if (ids.today === ids.D) {
+    const card = page.getByTestId('today-revisions'); await card.waitFor();
+    assert(await card.getByTestId('rev-item').count() >= 2, 'éléments à réviser');
+    await page.getByTestId('rev-project').click(); await page.waitForTimeout(250);
+  } else {
+    eq(await page.getByTestId('today-revisions').count(), 0, 'rien un jour sans classe');
+    await page.evaluate(async (D) => { const Q = await import('./js/quotidien.js'); const R = await import('./js/pages/rappels.js'); const M = await import('./js/model.js'); R.showRevisions(Q.revisionsDue(M.currentClass(), D)); }, ids.D);
+    await page.waitForTimeout(250);
+  }
   assert(await page.getByTestId('rev-overlay').isVisible(), 'écran de révision');
   assert((await page.getByTestId('rev-overlay').innerText()).includes('Révision test hier'), 'titre projeté');
   await page.screenshot({ path: `${OUT}auto-revisions.png` });
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
   eq(await page.getByTestId('rev-overlay').count(), 0, 'Échap ferme');
-  await card.getByTestId('rev-item').filter({ hasText: 'Révision test hier' }).getByTestId('rev-done').click(); await page.waitForTimeout(350);
-  const after = await S(`return store.get(arg).revisions`, ids[0]);
-  assert(after && after[1], 'palier J+1 noté');
-  assert(!(await page.getByTestId('today-revisions').innerText().catch(() => '')).includes('Révision test hier'), 'disparaît après révision');
-  await S(`await store.setSettings({ revisions: { off: true } });`); await go('#/ma-journee'); await go('#/');
-  eq(await page.getByTestId('today-revisions').count(), 0, 'désactivable');
+  if (ids.today === ids.D) {
+    await page.getByTestId('today-revisions').getByTestId('rev-item').filter({ hasText: 'Révision test hier' }).getByTestId('rev-done').click(); await page.waitForTimeout(350);
+  } else {
+    await page.evaluate(async (D) => { const Q = await import('./js/quotidien.js'); const M = await import('./js/model.js'); await Q.markRevised(Q.revisionsDue(M.currentClass(), D).filter(r => r.title === 'Révision test hier'), D); }, ids.D);
+    await page.waitForTimeout(300);
+  }
+  const after = await S(`return store.get(arg).revisions`, ids.a);
+  assert(after && after[ids.k], 'palier noté');
+  const left = await page.evaluate(async (D) => { const Q = await import('./js/quotidien.js'); const M = await import('./js/model.js'); return Q.revisionsDue(M.currentClass(), D).map(r => r.title); }, ids.D);
+  assert(!left.includes('Révision test hier'), 'ne revient plus à ce palier');
+  await S(`await store.setSettings({ revisions: { off: true } });`);
+  eq(await page.evaluate(async (D) => { const Q = await import('./js/quotidien.js'); const M = await import('./js/model.js'); return Q.revisionsDue(M.currentClass(), D).length; }, ids.D), 0, 'désactivable');
   await S(`await store.setSettings({ revisions: { off: false } });`);
 });
 

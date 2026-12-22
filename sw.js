@@ -1,7 +1,7 @@
 // Fichier généré par tools/build-sw.mjs — ne pas modifier à la main.
 // Met en cache l'application pour un fonctionnement hors connexion.
 // Les données ne passent jamais par ce fichier : elles restent dans IndexedDB.
-const CACHE = 'classeur-1c719d7c4d5f';
+const CACHE = 'classeur-0194e3b7c8e6';
 const OCR_CACHE = 'ocr-tesseract-wasm-1';
 const ASSETS = [
   "./",
@@ -113,6 +113,7 @@ const ASSETS = [
   "js/journal-detail.js",
   "js/labels.js",
   "js/link-comps.js",
+  "js/lsu.js",
   "js/main.js",
   "js/memo.js",
   "js/model.js",
@@ -167,6 +168,7 @@ const ASSETS = [
   "js/pages/listes.js",
   "js/pages/live.js",
   "js/pages/livrets.js",
+  "js/pages/lsu.js",
   "js/pages/manuels.js",
   "js/pages/materiel.js",
   "js/pages/methodes.js",

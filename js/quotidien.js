@@ -23,16 +23,20 @@ const titleOf = (o) => o.snapshot?.title || o.title || '';
  *  (au premier jour de classe qui suit, pour ne rien perdre pendant les week-ends et les vacances). */
 export function revisionsDue(cls, date = model.todayIso()) {
   if (!cls || !revisionsOn()) return [];
+  // Un jour sans classe (week-end, vacances, jour de la binôme) : rien ; tout revient au prochain jour de classe.
+  if (!(PL.isSchoolDay(cls, date).ok && PL.isMyDay(cls, date))) return [];
   const prev = prevClassDay(cls, date);
   const done = store.all('occurrence').filter(o => !o.deletedAt && o.classId === cls.id && ['faite', 'partielle'].includes(o.status) && o.date < date && titleOf(o));
   const out = [];
   for (const st of STEPS) {
     const hi = model.addDays(date, -st.k), lo = model.addDays(prev, -st.k);
-    for (const o of done) if (o.date <= hi && o.date > lo && !o.revisions?.[st.k]) out.push({ o, step: st, title: titleOf(o), subject: o.subject || '', objective: o.snapshot?.objective || '', date: o.date });
+    for (const o of done) if (o.date <= hi && o.date > lo && !Object.keys(o.revisions || {}).some(x => Number(x) >= st.k) /* révisé à ce palier ou plus loin : c'est fait */) out.push({ o, step: st, title: titleOf(o), subject: o.subject || '', objective: o.snapshot?.objective || '', date: o.date });
   }
-  // une même séance faite deux fois (partielle puis faite) n'apparaît qu'une fois par palier
-  const seen = new Set();
-  return out.filter(r => { const key = `${r.step.k}|${r.o.sessionId || r.o.id}`; if (seen.has(key)) return false; seen.add(key); return true; });
+  // Une séance n'apparaît qu'une fois : au palier le plus avancé (après des vacances, pas de J+1 et J+7 empilés),
+  // même si elle a été faite en deux fois (partielle puis faite).
+  const best = new Map();
+  for (const r of out) { const key = r.o.sessionId || r.o.id; if (!best.has(key) || best.get(key).step.k < r.step.k) best.set(key, r); }
+  return [...best.values()].sort((a, b) => a.step.k - b.step.k || a.date.localeCompare(b.date));
 }
 
 export async function markRevised(items, date = model.todayIso()) {

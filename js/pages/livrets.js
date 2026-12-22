@@ -136,7 +136,8 @@ export function render({ rerender, query = {} }) {
   const mat = (cls.levels || []).every(l => MATERNELLE.includes(l));
   if (query.v === 'cycle' && !mat) return cycleView(cls, rerender);
   const year = store.get(cls.yearId); const periods = model.periodsOf(year);
-  const basePer = periods.find(p => p.id === selPeriod) || model.periodOfDate(year, model.todayIso()) || periods[0];
+  // Pendant les vacances : la période qui vient de se terminer (celle des livrets à faire).
+  const basePer = periods.find(p => p.id === selPeriod) || model.periodOfDate(year, model.todayIso()) || [...periods].reverse().find(p => p.start <= model.todayIso()) || periods[0];
   if (!basePer) return h('div', { class: 'page' }, pageHeader('Livrets et bilans'), subTabs(), emptyState('Aucune période définie'));
   const custom = rangeOf(periods);
   const pi = custom ? -1 : periods.indexOf(basePer);
@@ -179,6 +180,7 @@ export function render({ rerender, query = {} }) {
         download(`bilans-${per.label.replace(/[^\w-]+/g, '_')}-${cls.name.replace(/[^\w-]+/g, '_')}.csv`, toCsv([['Nom', 'Prénom', ...subjects, 'Appréciation générale', 'Statut'], ...rows]), 'text/csv;charset=utf-8');
         toast('Export des appréciations (à reporter dans le LSU)');
       } }, icon('download', 16), 'Exporter les appréciations'),
+      mat ? null : h('a', { class: 'btn', href: '#/lsu', 'data-testid': 'livrets-lsu' }, 'Préparer le LSU'),
       h('button', { class: 'btn', type: 'button', 'data-testid': 'livrets-fill-marks', onclick: () => fillMarks(cls, per, students, sc).then(rerender) }, 'Reprendre les notes des évaluations'),
       h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'livrets-generate', onclick: () => generateDialog(cls, per, pi, students.map(x => x.student), mat) }, icon('print', 16), mat ? 'Générer les carnets de la classe' : 'Générer les livrets de la classe')] }),
     subTabs(),

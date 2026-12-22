@@ -2324,3 +2324,18 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 .col-st { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line, #ddd); background: var(--surface, #fff); color: inherit; cursor: pointer; font: inherit; }
 .col-st.got { background: #dbf2e6; border-color: #7cc79e; color: #1d4d33; }
 .col-st.exc { background: #eee; color: #777; text-decoration: line-through; }
+
+/* Préparer le LSU */
+.lsu-nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 3; }
+.lsu-nav select { flex: 1 1 200px; }
+.lsu-domain { margin: 10px 0; } .lsu-domain > summary { cursor: pointer; padding: 6px 0; font-size: 1.05rem; }
+.lsu-row { border-left: 4px solid var(--accent-soft, #efe3ff); padding: 6px 0 10px 12px; margin: 6px 0 12px; display: grid; gap: 8px; }
+.lsu-row h4 { margin: 0; }
+.lsu-row.lsu-empty { opacity: .75; padding-bottom: 4px; }
+.lsu-row.lsu-empty > summary { cursor: pointer; }
+.lsu-field { display: grid; gap: 4px; }
+.lsu-label { font-size: .82rem; font-weight: 600; color: var(--muted, #6b5b7a); }
+.lsu-field textarea { width: 100%; }
+.lsu-pos button.proposed { outline: 2px dashed var(--accent, #b0186a); background: transparent; color: inherit; }
+.lsu-over { color: #b3261e; font-weight: 700; }
+.lsu-general { margin-top: 12px; }

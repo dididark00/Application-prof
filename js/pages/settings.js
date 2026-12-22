@@ -66,6 +66,8 @@ function general() {
     h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: s.tips !== false, 'data-testid': 'tips-toggle', onchange: (e) => store.setSettings({ tips: e.target.checked, ...(e.target.checked ? { tipsDismissed: [] } : {}) }) }), 'Afficher une astuce en haut de chaque page (pour apprendre à utiliser l’application)'),
     h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', 'data-testid': 'tour-start', onclick: () => import('../tuto.js').then(T => T.startTour()) }, 'Lancer la visite guidée'),
       h('span', { class: 'muted small' }, 'Une page après l’autre, les grandes fonctions en 13 étapes.')),
+    h('p', { class: 'small' }, h('a', { href: 'https://github.com/dididark00/Application-prof/blob/main/GUIDE_AVENIR.md', target: '_blank', rel: 'noopener', 'data-testid': 'guide-avenir' }, 'Guide « Faire vivre Neko »'),
+      ' : sauvegarder, adapter les listes soi-même (LSU, ceintures, déroulés…), et faire modifier l’appli un jour sans dépendre de personne.'),
     h('h2', {}, 'Messagerie académique'),
     h('p', { class: 'muted small' }, 'L’application ne se connecte pas à votre messagerie et ne demande aucun mot de passe : elle prépare le message, le copie et ouvre votre messagerie en ligne, où vous le collez et l’envoyez.'),
     h('div', { class: 'grid-2' },

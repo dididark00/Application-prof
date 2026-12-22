@@ -374,6 +374,11 @@ export const ROADMAP = [
   R(5, '§50 Automatismes (3)', '« Cette semaine en classe » : mot aux familles rédigé d’après le cahier journal et l’agenda, à relire et copier ; version gardée', 'fait', 'Rien n’est envoyé par l’appli.'),
   R(5, '§50 Automatismes (3)', 'Cahiers ramassés : liste à cocher, manquants rappelés le lendemain, oublis répétés et mot aux parents prêt', 'fait'),
   R(5, '§50 Automatismes (3)', 'Fiches de liaison pour l’enseignante suivante : remplies d’après l’année, points d’attention et aides à ajouter, impression', 'fait'),
+  R(5, '§51 LSU et autonomie', 'Préparer le LSU : élève par élève, les 17 cases du bilan périodique de cycle 2 dans l’ordre officiel, préremplies (éléments travaillés, acquisitions, positionnement) d’après les évaluations du livret, la fluence, les ceintures et les notions ; bouton Copier par case', 'fait', 'Rien n’est envoyé au LSU : on relit, on copie, on colle.'),
+  R(5, '§51 LSU et autonomie', 'Appréciation générale proposée (phrases-types accordées, moins de 1 500 caractères), « Préremplir toute la classe » sans rien écraser, suivi « reporté dans le LSU »', 'fait'),
+  R(5, '§51 LSU et autonomie', 'Structure du LSU modifiable dans l’appli (domaines, sous-domaines, mots-clés) : si le livret officiel change, on corrige sans toucher au code', 'fait'),
+  R(5, '§51 LSU et autonomie', 'Guide « Faire vivre Neko » (GUIDE_AVENIR.md, lien dans Réglages) : sauvegardes, listes modifiables, rentrée, règles et étapes pour toute modification future sans dépendre de personne', 'fait'),
+  R(5, '§51 LSU et autonomie', 'Pendant les vacances, Livrets et Préparer le LSU s’ouvrent sur la période qui vient de se terminer ; révisions espacées seulement les jours de classe, une séance une seule fois (au palier le plus avancé) après une coupure', 'fait'),
 
   // ── §23 Bibliothèque
   R(3, '§23 Bibliothèque', 'Catalogue (exemplaires distincts) et prêts ; un exemplaire = un prêt actif', 'fait'),
@@ -447,6 +452,7 @@ export const RUBRIQUES = [
     { id: 'ceintures', groupe: 'Suivi des apprentissages', titre: 'Ceintures', route: 'ceintures' },
     { id: 'liaison', groupe: 'Suivi des apprentissages', titre: 'Fiches de liaison', route: 'liaison' },
     { id: 'livrets', groupe: 'Suivi des apprentissages', titre: 'Livrets et bilans', route: 'livrets' },
+    { id: 'lsu', groupe: 'Suivi des apprentissages', titre: 'Préparer le LSU', route: 'lsu' },
     { id: 'differenciation', groupe: 'Suivi des apprentissages', titre: 'Différenciation', route: 'differenciation' },
     { id: 'rattrapage', groupe: 'Suivi des apprentissages', titre: 'Rattrapage', route: 'rattrapage' },
     { id: 'attestations', groupe: 'Suivi des apprentissages', titre: 'Attestations', route: 'attestations' },
