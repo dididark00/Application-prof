@@ -19,7 +19,7 @@ Ce guide explique comment continuer à utiliser et à adapter Neko dans les ann�
 
 | Ce que tu veux changer | Où |
 |---|---|
-| Les cases du LSU (si le livret officiel change) | Ma classe › Préparer le LSU › « Structure du LSU… » |
+| Les cases du LSU (si le livret officiel change), un modèle par niveau (classe à double niveau) | Ma classe › Préparer le LSU › « Modèles de LSU… » (dupliquer le modèle officiel, puis le modifier) |
 | Les ceintures (domaines, couleurs, noms) | Ma classe › Ceintures › « Domaines et ceintures… » |
 | Les phases d'une fiche pour une matière | Ouvre une fiche, règle les phases, puis « Enregistrer comme déroulé » |
 | Les matières | Réglages › Général › Disciplines |

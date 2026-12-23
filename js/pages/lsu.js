@@ -18,6 +18,8 @@ async function copy(text, what) {
   try { await navigator.clipboard.writeText(text || ''); toast(`${what} copié : collez-le dans le LSU`); }
   catch { toast('Copie impossible ici : sélectionnez le texte et copiez-le', { kind: 'error' }); }
 }
+/** Niveau de l'élève dans la classe (pour choisir le modèle de LSU d'une classe à plusieurs niveaux). */
+export const levelOf = (cls, s) => model.enrollmentsOfClass(cls.id).filter(e => e.studentId === s.id).sort((a, b) => (b.start || '').localeCompare(a.start || ''))[0]?.level || (cls.levels?.length === 1 ? cls.levels[0] : '');
 /** Tout ce qu'il faut pour proposer les cases d'un élève sur une période. */
 export function studentProposals(cls, per, s) {
   const sc = scale(); const keys = sc.map(([k]) => k);
@@ -29,9 +31,10 @@ export function studentProposals(cls, per, s) {
     .map(x => ({ domain: domains.find(d => d.id === x.domainId)?.name || '', level: levels[x.level]?.[0] || '' })).filter(x => x.domain);
   const notions = P.ofClass('programmation', cls.id).filter(p => !p.deletedAt).flatMap(p => P.notionsOf(p.id)
     .filter(n => !n.deletedAt && n.periodId === per.id && P.notionStatus(n) !== 'prévue').map(n => ({ title: n.title || '', subject: p.subject || '' }))).filter(n => n.title);
-  const props = L.proposals({ synth, scaleKeys: keys, fluence, belts, notions });
+  const level = levelOf(cls, s);
+  const props = L.proposals({ synth, scaleKeys: keys, fluence, belts, notions, level });
   const plans = L.accompaniment(s);
-  return { rep, props, fluence, plans };
+  return { rep, props, fluence, plans, level };
 }
 /** Positionnements retenus : ceux choisis, sinon ceux proposés (pour l'appréciation générale). */
 const effective = (props, lsu = {}) => Object.fromEntries(Object.entries(props).map(([k, p]) => [k, { ...p, position: lsu[k]?.position || p.position }]));
@@ -39,9 +42,9 @@ const effective = (props, lsu = {}) => Object.fromEntries(Object.entries(props).
 async function fillAll(cls, per, students) {
   let n = 0;
   for (const s of students) {
-    const { rep, props, fluence, plans } = studentProposals(cls, per, s);
+    const { rep, props, fluence, plans, level } = studentProposals(cls, per, s);
     const cur = { ...(rep?.lsu || {}) }; let changed = false;
-    for (const r of L.structure()) {
+    for (const r of L.structure(level)) {
       const p = props[r.key]; if (!p) continue;
       const c = { ...(cur[r.key] || {}) };
       const next = { elements: c.elements || L.elementsText(p), acq: c.acq || L.acqText(p), position: c.position || p.position || '' };
@@ -53,17 +56,43 @@ async function fillAll(cls, per, students) {
   toast(n ? `Cases vides préremplies pour ${n} élève(s) : à relire` : 'Rien à préremplir (déjà rempli, ou pas de résultats sur la période).');
 }
 
-function structureDialog(rerender) {
-  const ta = h('textarea', { rows: 16, 'data-testid': 'lsu-structure', style: { width: '100%', fontFamily: 'inherit' } }, L.structureText());
-  modal({ title: 'Structure du LSU', wide: true, body: h('div', { class: 'form' },
-    h('p', { class: 'small muted' }, 'Une ligne par case du LSU : Domaine | Sous-domaine | mots-clés (facultatifs, séparés par |) qui servent à reconnaître les évaluations. Si le LSU change, corrigez ici : l’appli suit, sans toucher au code.'),
-    ta),
-  actions: [{ label: 'Annuler' },
-    { label: 'Revenir au modèle officiel', testid: 'lsu-structure-reset', onClick: async () => { await store.setSettings({ lsu: { ...(store.getSettings().lsu || {}), structure: null } }); rerender(); } },
-    { label: 'Enregistrer', primary: true, testid: 'lsu-structure-save', onClick: async () => {
-      const rows = L.parseStructure(ta.value);
-      if (!rows.length) { toast('Au moins une ligne « Domaine | Sous-domaine ».', { kind: 'error' }); return false; }
-      await store.setSettings({ lsu: { ...(store.getSettings().lsu || {}), structure: rows } }); rerender();
+/** Modèles de LSU : le modèle officiel (à dupliquer), et ses propres modèles, chacun pour un ou des niveaux. */
+function modelsDialog(cls, rerender, startId) {
+  let own = L.models().filter(m => !m.builtin).map(m => ({ ...m, structure: m.structure.map(r => [...r]), levels: [...(m.levels || [])] }));
+  let curId = startId || L.OFFICIAL_ID;
+  const levels = model.sortLevels([...new Set([...(cls.levels || []), ...model.enrollmentsOfClass(cls.id).map(e => e.level).filter(Boolean)])]);
+  const body = h('div', { class: 'form' });
+  const all = () => [L.models()[0], ...own];
+  const cur = () => all().find(m => m.id === curId) || all()[0];
+  let ta, nameIn, boxes = [];
+  const keep = () => { const m = cur(); if (m.builtin) return true; const rows = L.parseStructure(ta.value); if (!rows.length) { toast('Au moins une ligne « Domaine | Sous-domaine ».', { kind: 'error' }); return false; } m.structure = rows; m.name = nameIn.value.trim() || 'Mon modèle'; m.levels = boxes.filter(b => b.checked).map(b => b.value); return true; };
+  const draw = () => {
+    const m = cur();
+    ta = h('textarea', { rows: 14, 'data-testid': 'lsu-structure', ...(m.builtin ? { readonly: true } : {}), style: { width: '100%', fontFamily: 'inherit' } }, L.textOf(m.structure));
+    nameIn = h('input', { value: m.name, 'data-testid': 'lsu-model-name', disabled: !!m.builtin, onchange: () => { if (keep()) draw(); } });
+    boxes = levels.map(lv => h('input', { type: 'checkbox', value: lv, checked: (m.levels || []).includes(lv), disabled: !!m.builtin, 'data-testid': `lsu-model-level-${lv}`, onchange: () => { if (keep()) draw(); } }));
+    body.replaceChildren(
+      h('label', {}, 'Modèle', h('select', { 'data-testid': 'lsu-model-select', onchange: (e) => { if (!keep()) { e.target.value = curId; return; } curId = e.target.value; draw(); } },
+        all().map(x => h('option', { value: x.id, selected: x.id === m.id }, `${x.name}${x.builtin ? '' : x.levels?.length ? ` (${x.levels.join(', ')})` : ' (tous les autres niveaux)'}`)))),
+      m.builtin ? h('p', { class: 'small notice' }, 'Le modèle officiel ne se modifie pas : « Dupliquer » en fait une copie à votre nom, que vous pouvez changer et réserver à un niveau.') : h('div', { class: 'form' }, 
+        h('label', {}, 'Nom', nameIn),
+        levels.length ? h('div', {}, h('span', { class: 'lsu-label' }, 'Pour les élèves de'), h('div', { class: 'row wrap' }, boxes.map((b, k) => h('label', { class: 'inline' }, b, levels[k]))),
+          h('p', { class: 'small muted' }, 'Aucun niveau coché : ce modèle sert pour tous les niveaux qui n’ont pas le leur.')) : null),
+      h('p', { class: 'small muted' }, 'Une ligne par case : Domaine | Sous-domaine | mots-clés (facultatifs, séparés par |) pour reconnaître les évaluations.'),
+      ta,
+      h('div', { class: 'row wrap' },
+        h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'lsu-model-dup', onclick: () => {
+          if (!keep()) return; const src = cur();
+          const copy = { id: `m${Date.now()}`, name: src.builtin ? 'Mon modèle' : `Copie de ${src.name}`, structure: src.structure.map(r => [...r]), levels: [] };
+          own.push(copy); curId = copy.id; draw();
+        } }, 'Dupliquer ce modèle'),
+        m.builtin ? null : h('button', { class: 'btn btn-small btn-danger', type: 'button', 'data-testid': 'lsu-model-del', onclick: () => { own = own.filter(x => x.id !== m.id); curId = L.OFFICIAL_ID; draw(); } }, 'Supprimer ce modèle')));
+  };
+  draw();
+  modal({ title: 'Modèles de LSU', wide: true, body,
+    actions: [{ label: 'Annuler' }, { label: 'Enregistrer', primary: true, testid: 'lsu-model-save', onClick: async () => {
+      if (!keep()) return false;
+      await L.saveModels(own); toast('Modèles de LSU enregistrés'); rerender();
     } }] });
 }
 
@@ -80,12 +109,13 @@ export function render({ rerender, query = {} }) {
   const si = Math.max(0, students.findIndex(s => s.id === selStudent));
   const s = students[si];
   if (!s) return h('div', { class: 'page' }, pageHeader('Préparer le LSU'), subTabs(), h('p', { class: 'muted' }, 'Aucun élève.'));
-  const { rep, props, fluence, plans } = studentProposals(cls, per, s);
+  const { rep, props, fluence, plans, level } = studentProposals(cls, per, s);
+  const lsuModel = L.modelFor(level);
   const lsu = rep?.lsu || {};
   const save = (key, patch) => saveReport(cls, per, s, { lsu: { ...(reportOf(cls.id, per.id, s.id)?.lsu || {}), [key]: { ...((reportOf(cls.id, per.id, s.id)?.lsu || {})[key] || {}), ...patch } } }, 'LSU');
   const go = (d) => { selStudent = students[(si + d + students.length) % students.length].id; rerender(); };
   const counter = (n, max) => h('span', { class: `small ${n > max ? 'lsu-over' : 'muted'}` }, `${n} / ${max}`);
-  const rows = L.structure(); const domains = [...new Set(rows.map(r => r.domain))];
+  const rows = L.structure(level); const domains = [...new Set(rows.map(r => r.domain))];
 
   const cell = (r) => {
     const p = props[r.key]; const c = lsu[r.key] || {};
@@ -116,7 +146,7 @@ export function render({ rerender, query = {} }) {
   const done = !!rep?.lsuDone;
   return h('div', { class: 'page' },
     pageHeader('Préparer le LSU', { favKey: 'classe/lsu', subtitle: `${cls.name} · bilan périodique, dans l’ordre du LSU · tout est à relire, puis à copier case par case`,
-      actions: [h('button', { class: 'btn', type: 'button', 'data-testid': 'lsu-structure-open', onclick: () => structureDialog(rerender) }, 'Structure du LSU…'),
+      actions: [h('button', { class: 'btn', type: 'button', 'data-testid': 'lsu-structure-open', onclick: () => modelsDialog(cls, rerender, lsuModel.id) }, 'Modèles de LSU…'),
         h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'lsu-fill-all', onclick: () => fillAll(cls, per, students).then(rerender) }, 'Préremplir toute la classe')] }),
     subTabs(),
     h('div', { class: 'row wrap' },
@@ -131,6 +161,7 @@ export function render({ rerender, query = {} }) {
     h('section', { class: 'card', 'data-testid': 'lsu-student-card' },
       h('div', { class: 'card-head' }, h('h2', {}, avatar(s, 32), ` ${s.firstName} ${s.lastName || ''}`),
         h('label', { class: 'inline' }, h('input', { type: 'checkbox', checked: done, 'data-testid': 'lsu-done', onchange: (e) => saveReport(cls, per, s, { lsuDone: e.target.checked }, e.target.checked ? 'Reporté dans le LSU' : 'À reporter').then(rerender) }), 'Reporté dans le LSU')),
+      h('p', { class: 'small muted', 'data-testid': 'lsu-model-used' }, `${level ? `${level} · ` : ''}modèle : ${lsuModel.name}`),
       plans.length ? h('p', { class: 'small' }, h('b', {}, 'Modalités spécifiques d’accompagnement : '), plans.join(', '), h('span', { class: 'muted' }, ' (à cocher dans le LSU)')) : null,
       domains.map(d => h('details', { class: 'lsu-domain', open: true }, h('summary', {}, h('strong', {}, d)), rows.filter(r => r.domain === d).map(cell))),
       h('div', { class: 'lsu-field lsu-general' }, h('span', { class: 'lsu-label' }, 'Appréciation générale sur la progression de l’élève'), general,

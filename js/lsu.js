@@ -44,13 +44,29 @@ const DOMAIN_OF = [
 ];
 export const domainOf = (subject) => DOMAIN_OF.find(([re]) => re.test(subject || ''))?.[1] || '';
 
-/** Structure en usage : celle des réglages, sinon celle par défaut. */
-export function structure() {
-  const own = store.getSettings().lsu?.structure;
-  const rows = own?.length ? own : DEFAULT_STRUCTURE;
-  return rows.map(([domain, sub, kw], i) => ({ key: `${domain}|${sub}`, domain, sub, kw: kw || '', i }));
+// ───────── Modèles de LSU : le modèle officiel (fixe) et les modèles de l'enseignante (copies modifiables),
+// chacun pour un ou plusieurs niveaux (ex. un modèle pour les CE1 et un pour les CE2 d'une classe double niveau).
+export const OFFICIAL_ID = 'officiel';
+export function models() {
+  const st = store.getSettings().lsu || {};
+  const own = (st.models || []).filter(m => m && m.id && m.structure?.length);
+  // Ancienne structure personnalisée unique (avant les modèles) : devient « Mon modèle », pour tous les niveaux.
+  if (!own.length && st.structure?.length) own.push({ id: 'perso', name: 'Mon modèle', structure: st.structure, levels: [] });
+  return [{ id: OFFICIAL_ID, name: 'Cycle 2 — modèle officiel', structure: DEFAULT_STRUCTURE, levels: [], builtin: true }, ...own];
 }
-export const structureText = () => structure().map(x => `${x.domain} | ${x.sub}${x.kw ? ` | ${x.kw}` : ''}`).join('\n');
+/** Modèle d'un niveau : celui qui le nomme, sinon le modèle perso « tous niveaux », sinon l'officiel. */
+export function modelFor(level = '') {
+  const ms = models(), own = ms.filter(m => !m.builtin);
+  return (level && own.find(m => (m.levels || []).includes(level))) || own.find(m => !(m.levels || []).length) || ms[0];
+}
+export async function saveModels(own) {
+  await store.setSettings({ lsu: { ...(store.getSettings().lsu || {}), models: own.map(({ id, name, structure, levels }) => ({ id, name, structure, levels: levels || [] })), structure: null } });
+}
+const rowsOf = (rows) => rows.map(([domain, sub, kw], i) => ({ key: `${domain}|${sub}`, domain, sub, kw: kw || '', i }));
+/** Cases en usage pour un niveau (ou le modèle par défaut). */
+export function structure(level = '') { return rowsOf(modelFor(level).structure); }
+export const textOf = (rows) => rows.map(([d, s, k]) => `${d} | ${s}${k ? ` | ${k}` : ''}`).join('\n');
+export const structureText = (level = '') => textOf(modelFor(level).structure);
 export function parseStructure(text) {
   return text.split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => p[0] && p[1]).map(([d, s, k = '']) => [d, s, k]);
 }
@@ -78,8 +94,8 @@ export function toPosition(level, scaleKeys) {
  * rows : lignes de compétences déjà synthétisées par discipline (compSynth du livret) ; extras : fluence, ceintures, notions.
  * Renvoie { [clé de sous-domaine]: { elements: [...], ok: [...], todo: [...], position } }.
  */
-export function proposals({ synth, scaleKeys, fluence = [], belts = [], notions = [] }) {
-  const rows = structure(); const out = {};
+export function proposals({ synth, scaleKeys, fluence = [], belts = [], notions = [], level = '' }) {
+  const rows = structure(level); const out = {};
   const slot = (r) => (out[r.key] ||= { elements: [], ok: [], todo: [], ranks: [] });
   for (const [subject, list] of Object.entries(synth || {})) for (const c of list) {
     const r = subdomainOf(subject, `${c.label} ${c.domain || ''}`, rows); if (!r) continue;

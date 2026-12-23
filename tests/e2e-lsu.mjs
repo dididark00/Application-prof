@@ -77,14 +77,29 @@ await test('Préremplir toute la classe : seulement les cases vides, rien d’é
   eq(r.lsu['Mathématiques|Nombres et calcul'].position, 'NA', 'positionnement prérempli');
 });
 
-await test('Structure du LSU modifiable dans l’appli (ajout d’une case), puis retour au modèle officiel', async () => {
+await test('Modèles de LSU : l’officiel est gardé, une copie modifiée pour les CE1 d’une classe double niveau', async () => {
+  const st = await S(`const cls = model.currentClass(); await store.update(cls.id, { levels: ['CE1', 'CE2'] });
+    const list = model.studentsOfClass(cls.id); const e = list[1].enrollment; await store.update(e.id, { level: 'CE1' });
+    return { ce1: list[1].student.id, ce2: list[0].student.id };`);
+  await go(`#/lsu?s=${st.ce1}`); await go('#/ma-journee'); await go(`#/lsu?s=${st.ce1}`);
+  assert((await page.getByTestId('lsu-model-used').innerText()).includes('modèle officiel'), 'officiel par défaut');
   await page.getByTestId('lsu-structure-open').click(); await page.waitForTimeout(200);
-  const ta = page.getByTestId('lsu-structure');
-  await ta.fill((await ta.inputValue()) + '\nFrançais | Poésie | poésie|réciter');
-  await page.getByTestId('lsu-structure-save').click(); await page.waitForTimeout(400);
-  eq(await page.getByTestId('lsu-row').count(), 18, 'case ajoutée');
-  await page.getByTestId('lsu-structure-open').click(); await page.getByTestId('lsu-structure-reset').click(); await page.waitForTimeout(400);
-  eq(await page.getByTestId('lsu-row').count(), 17, 'modèle officiel');
+  assert(await page.getByTestId('lsu-structure').evaluate(t => t.readOnly), 'l’officiel ne se modifie pas');
+  await page.getByTestId('lsu-model-dup').click(); await page.waitForTimeout(150);
+  await page.getByTestId('lsu-model-name').fill('CE1 (double niveau)');
+  await page.getByTestId('lsu-model-level-CE1').check();
+  const ta = page.getByTestId('lsu-structure'); await ta.fill((await ta.inputValue()) + '\nFrançais | Poésie | poésie|réciter');
+  await page.getByTestId('lsu-model-save').click(); await page.waitForTimeout(400);
+  eq(await page.getByTestId('lsu-row').count(), 18, 'élève de CE1 : modèle CE1 (case ajoutée)');
+  assert((await page.getByTestId('lsu-model-used').innerText()).includes('CE1 · modèle : CE1 (double niveau)'), 'modèle indiqué');
+  await page.getByTestId('lsu-student').selectOption(st.ce2); await page.waitForTimeout(300);
+  eq(await page.getByTestId('lsu-row').count(), 17, 'élève de CE2 : modèle officiel gardé');
+  // le modèle est retrouvé après rechargement, puis supprimé
+  await page.reload(); await page.waitForFunction(() => window.__classeurReady === true); await go(`#/lsu`);
+  await page.getByTestId('lsu-structure-open').click(); await page.waitForTimeout(200);
+  await page.getByTestId('lsu-model-select').selectOption({ label: 'CE1 (double niveau) (CE1)' });
+  await page.getByTestId('lsu-model-del').click(); await page.getByTestId('lsu-model-save').click(); await page.waitForTimeout(400);
+  eq(await S(`return (store.getSettings().lsu.models || []).length`), 0, 'modèle supprimé');
 });
 
 await test('Accès depuis Livrets et bilans, guide « Faire vivre Neko » dans les réglages', async () => {

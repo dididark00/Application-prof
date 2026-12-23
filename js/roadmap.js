@@ -379,6 +379,7 @@ export const ROADMAP = [
   R(5, '§51 LSU et autonomie', 'Structure du LSU modifiable dans l’appli (domaines, sous-domaines, mots-clés) : si le livret officiel change, on corrige sans toucher au code', 'fait'),
   R(5, '§51 LSU et autonomie', 'Guide « Faire vivre Neko » (GUIDE_AVENIR.md, lien dans Réglages) : sauvegardes, listes modifiables, rentrée, règles et étapes pour toute modification future sans dépendre de personne', 'fait'),
   R(5, '§51 LSU et autonomie', 'Pendant les vacances, Livrets et Préparer le LSU s’ouvrent sur la période qui vient de se terminer ; révisions espacées seulement les jours de classe, une séance une seule fois (au palier le plus avancé) après une coupure', 'fait'),
+  R(5, '§51 LSU et autonomie', 'Modèles de LSU : le modèle officiel est gardé tel quel ; on le duplique, on modifie la copie et on la réserve à un ou des niveaux (ex. CE1 et CE2 d’une classe double niveau) ; chaque élève prend le modèle de son niveau', 'fait', 'L’ancienne structure personnalisée devient « Mon modèle », sans perte.'),
 
   // ── §23 Bibliothèque
   R(3, '§23 Bibliothèque', 'Catalogue (exemplaires distincts) et prêts ; un exemplaire = un prêt actif', 'fait'),
