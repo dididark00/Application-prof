@@ -116,8 +116,9 @@ export function toast(message, { action, onAction, kind = 'info', timeout = 6000
   }
   t.append(h('button', { class: 'icon-btn', 'aria-label': 'Fermer', onclick: () => t.remove() }, icon('x', 16)));
   host.append(t);
-  // Trois messages au plus : les plus anciens laissent la place.
-  while (host.children.length > 3) host.firstElementChild.remove();
+  if (action === 'Annuler') t.dataset.undo = '1';
+  // Trois messages au plus : les plus anciens laissent la place, mais un « Annuler » récent reste (un rappel ne le chasse pas).
+  while (host.children.length > 3) ([...host.children].find(x => x !== t && !x.dataset.undo) || host.firstElementChild).remove();
   if (timeout) setTimeout(() => t.remove(), timeout);
   return t;
 }

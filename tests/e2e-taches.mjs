@@ -1,0 +1,90 @@
+// Mes tâches (v0.32.2) : saisie rapide dans « À faire » ou « À imprimer », glisser une tâche d'une liste à l'autre,
+// et d'un jour à l'autre dans le calendrier de la semaine (Annuler défait). Données fictives uniquement.
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+const BASE = process.env.BASE || 'http://localhost:8080/';
+const OUT = new URL('./out/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+let passed = 0, failed = 0;
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ locale: 'fr-FR', viewport: { width: 1280, height: 2200 }, bypassCSP: true });
+const page = await ctx.newPage();
+const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+async function test(name, fn) { try { await fn(); passed++; console.log(`✔ ${name}`); } catch (e) { failed++; console.log(`✘ ${name}\n   `, e.message); try { await page.screenshot({ path: `${OUT}echec-taches-${failed}.png` }); } catch { /* */ } } }
+const assert = (c, m) => { if (!c) throw new Error(m); };
+const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m} — attendu ${JSON.stringify(b)}, obtenu ${JSON.stringify(a)}`); };
+const go = async (hash) => { await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(450); };
+const S = (body, arg) => page.evaluate(new Function('arg', `return (async () => { const store = await import('./js/store.js'); const model = await import('./js/model.js'); ${body} })()`), arg);
+const task = (title) => S(`return store.all('task').find(t => t.title === arg)`, title);
+async function drag(from, to) {
+  const a = await from.boundingBox(), b = await to.boundingBox();
+  await page.mouse.move(a.x + 20, a.y + 12); await page.mouse.down();
+  await page.mouse.move(a.x + 30, a.y + 20, { steps: 3 });
+  await page.mouse.move(b.x + b.width / 2, b.y + Math.min(b.height / 2, 60), { steps: 12 });
+  await page.mouse.up(); await page.waitForTimeout(450);
+}
+
+await page.goto(BASE); await page.waitForFunction(() => window.__classeurReady === true);
+await page.evaluate(async () => (await import('./js/demo.js')).loadDemo()); await page.waitForTimeout(400);
+
+await test('Saisie rapide : choisir « À imprimer » ou « À faire » dès le début (choix gardé)', async () => {
+  await go('#/taches');
+  await page.getByTestId('quick-list-imprimer').click(); await page.waitForTimeout(200);
+  await page.getByTestId('quick-task').fill('Fiches lecture × 24'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  eq((await task('Fiches lecture × 24')).list, 'imprimer', 'dans À imprimer');
+  assert(await page.getByTestId('quick-list-imprimer').evaluate(b => b.classList.contains('on')), 'choix gardé');
+  await page.getByTestId('quick-task').fill('Appeler la mairie'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  eq((await task('Appeler la mairie')).list, 'imprimer', 'toujours À imprimer');
+  await page.getByTestId('quick-list-faire').click(); await page.waitForTimeout(200);
+  await page.getByTestId('quick-task').fill('Ranger le coin lecture'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  eq((await task('Ranger le coin lecture')).list, 'faire', 'dans À faire');
+  assert((await page.getByTestId('tasks-imprimer').innerText()).includes('Fiches lecture'), 'affichée dans À imprimer');
+});
+
+await test('Glisser une tâche de « À imprimer » vers « À faire » (la date ne change pas), puis Annuler', async () => {
+  const before = await task('Appeler la mairie');
+  const card = page.getByTestId('tasks-imprimer').getByTestId('task-card').filter({ hasText: 'Appeler la mairie' });
+  await drag(card, page.getByTestId('tasks-faire').locator('h2'));
+  const t = await task('Appeler la mairie');
+  eq([t.list, t.due], ['faire', before.due], 'liste changée, date gardée');
+  assert((await page.getByTestId('tasks-faire').innerText()).includes('Appeler la mairie'), 'affichée dans À faire');
+  await page.locator('.toast', { hasText: 'déplacée' }).locator('button', { hasText: 'Annuler' }).click(); await page.waitForTimeout(400);
+  eq((await task('Appeler la mairie')).list, 'imprimer', 'Annuler la remet');
+});
+
+await test('Calendrier : glisser une tâche sur un autre jour (et dans l’autre liste en même temps)', async () => {
+  const days = page.getByTestId('week-cal-faire').getByTestId('wk-day');
+  const t0 = await task('Ranger le coin lecture');
+  const target = await S(`const t = model.todayIso(); const mon = model.mondayOf(t); for (let i = 0; i < 7; i++) { const d = model.addDays(mon, i); if (d !== t) return { d, i }; }`);
+  await drag(page.getByTestId('week-cal-faire').getByTestId('task-card').filter({ hasText: 'Ranger le coin lecture' }), days.nth(target.i));
+  eq((await task('Ranger le coin lecture')).due, target.d, `nouvelle date (avant : ${t0.due})`);
+  assert((await days.nth(target.i).innerText()).includes('Ranger le coin lecture'), 'affichée le bon jour');
+  await page.screenshot({ path: `${OUT}taches-glisser.png` });
+  // une tâche « À imprimer » posée sur un jour du calendrier « À faire » : nouvelle date et nouvelle liste
+  await drag(page.getByTestId('week-cal-imprimer').getByTestId('task-card').filter({ hasText: 'Fiches lecture' }), days.nth(target.i));
+  const f = await task('Fiches lecture × 24');
+  eq([f.list, f.due], ['faire', target.d], 'liste et date');
+});
+
+await test('Un simple clic ouvre toujours la tâche ; la case à cocher marche toujours', async () => {
+  await page.getByTestId('task-card').filter({ hasText: 'Ranger le coin lecture' }).first().locator('.task-title').click(); await page.waitForTimeout(250);
+  assert(await page.getByTestId('task-title').isVisible(), 'fenêtre de la tâche');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  await page.getByTestId('task-card').filter({ hasText: 'Ranger le coin lecture' }).first().locator('input[type=checkbox]').check(); await page.waitForTimeout(350);
+  eq((await task('Ranger le coin lecture')).done, true, 'faite');
+});
+
+await test('Téléphone : la légende des informations élèves ne passe plus par-dessus les fiches', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go('#/infos'); await page.waitForTimeout(300);
+  const r = await page.evaluate(() => { const w = document.querySelector('.info-wrap'); const p = w.nextElementSibling; const last = [...w.querySelectorAll('tr[data-testid=info-row]')].at(-1);
+    return { wrapBottom: w.getBoundingClientRect().bottom, lastBottom: last.getBoundingClientRect().bottom, legendTop: p.getBoundingClientRect().top }; });
+  assert(r.legendTop >= r.lastBottom - 1 && r.legendTop >= r.wrapBottom - 1, `légende après la dernière fiche : ${JSON.stringify(r)}`);
+  await page.evaluate(() => document.querySelector('.info-wrap').nextElementSibling.scrollIntoView({ block: 'end' })); await page.waitForTimeout(200);
+  await page.screenshot({ path: `${OUT}infos-telephone.png` });
+  await page.setViewportSize({ width: 1280, height: 2200 });
+});
+
+await test('Pas d’erreur dans la console', async () => { eq(errors.filter(e => !/favicon|Failed to load resource/.test(e)), [], 'erreurs'); });
+console.log(`\n${passed} réussi(s), ${failed} échec(s)`);
+await browser.close();
+process.exit(failed ? 1 : 0);

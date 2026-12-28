@@ -6,6 +6,7 @@ import { h, icon, toast, modal, field, formData, confirmDialog, badge, emptyStat
 import { pageHeader, subTabs } from '../components.js';
 import { levelChips } from '../pedago-ui.js';
 import * as O from '../orga.js';
+import { draggable } from '../dragmove.js';
 
 const CATS = ['préparation', 'administratif', 'familles', 'formation', 'personnel', 'autre'];
 
@@ -96,13 +97,25 @@ export function eventDialog(e = {}) {
 export const EFFORTS = ['moins de 5 min', '5 à 30 min', 'plus de 30 min'];
 export const TASK_LISTS = [['faire', 'À faire'], ['imprimer', 'À imprimer']];
 const toggleDone = (t) => store.update(t.id, { done: !t.done, doneAt: t.done ? null : new Date().toISOString() }, t.done ? 'Tâche rouverte' : 'Tâche faite');
-/** Petite carte de tâche (case à cocher, durée estimée, priorité, importante). */
-export function taskCard(t, { compact = false } = {}) {
-  return h('div', { class: `task-card ${t.done ? 'done' : ''} ${t.important ? 'important' : ''}`, 'data-testid': 'task-card' },
+/** Déposer une tâche : zone « liste|jour » (liste vide = inchangée, jour vide = échéance inchangée). */
+export async function moveTask(t, value = '') {
+  const [list, day] = String(value).split('|');
+  const patch = {};
+  if (list && list !== (t.list || 'faire')) patch.list = list;
+  if (day && day !== t.due) patch.due = day;
+  if (!Object.keys(patch).length) return;
+  const what = [patch.list ? (patch.list === 'imprimer' ? 'dans « À imprimer »' : 'dans « À faire »') : '', patch.due ? `au ${model.frDate(patch.due, { weekday: 'long', day: 'numeric', month: 'short' })}` : ''].filter(Boolean).join(', ');
+  await store.update(t.id, patch, `Tâche déplacée ${what}`);
+  toast(`« ${t.title} » déplacée ${what}`, { action: 'Annuler', onAction: () => store.undo() });
+}
+/** Petite carte de tâche (case à cocher, durée estimée, priorité, importante). drag : on peut l'attraper pour la déposer ailleurs. */
+export function taskCard(t, { compact = false, drag = false } = {}) {
+  const card = h('div', { class: `task-card ${t.done ? 'done' : ''} ${t.important ? 'important' : ''}`, 'data-testid': 'task-card' },
     h('div', { class: 'task-card-head' }, h('input', { type: 'checkbox', checked: !!t.done, 'aria-label': `Tâche faite : ${t.title}`, onchange: () => toggleDone(t) }),
       h('button', { class: 'linklike task-title', type: 'button', onclick: () => taskDialog(t) }, t.title)),
     compact ? null : h('div', { class: 'row task-tags' }, t.effort ? h('span', { class: 'tag' }, t.effort) : null, t.priority ? h('span', { class: `tag prio prio-${t.priority}`, title: 'Priorité' }, String(t.priority)) : null,
       t.important ? badge('important', 'warn') : null, t.list === 'imprimer' ? badge('à imprimer', 'info') : null));
+  return drag ? draggable(card, { onDrop: (v) => moveTask(t, v), label: 'Glisser pour changer de jour ou de liste' }) : card;
 }
 export function taskDialog(t = {}) {
   const editing = !!t.id;
@@ -130,8 +143,9 @@ export function taskDialog(t = {}) {
 
 // ───────── Mes tâches : calendrier de la semaine, liste, archives ; « À faire » et « À imprimer »
 let taskView = 'calendrier';
+let quickList = 'faire';
 let taskWeek = 0;
-export function weekTasksCalendar({ offset, onNav, withTasks = true, withEvents = true, days = [1, 2, 3, 4, 5, 6, 7], list = null, testid = 'week-cal', compact = false }) {
+export function weekTasksCalendar({ offset, onNav, withTasks = true, withEvents = true, days = [1, 2, 3, 4, 5, 6, 7], list = null, testid = 'week-cal', compact = false, drag = false }) {
   const today = model.todayIso();
   const monday = model.addDays(model.mondayOf(today), offset * 7);
   const tasks = store.all('task').filter(t => !t.done && (!list || (t.list || 'faire') === list));
@@ -139,11 +153,11 @@ export function weekTasksCalendar({ offset, onNav, withTasks = true, withEvents 
     const iso = model.addDays(monday, d - 1);
     const evs = withEvents ? PL.eventsOn(iso).filter(e => !e.personal || true) : [];
     const ts = withTasks ? tasks.filter(t => t.due === iso).sort((a, b) => (a.priority || 9) - (b.priority || 9)) : [];
-    return h('div', { class: `wk-day ${iso === today ? 'today' : ''}` },
+    return h('div', { class: `wk-day ${iso === today ? 'today' : ''}`, ...(drag ? { 'data-drop': `${list || ''}|${iso}`, 'data-testid': 'wk-day' } : {}) },
       h('div', { class: 'wk-head' }, h('span', { class: 'muted small' }, model.JOURS[d].slice(0, 3)), h('strong', {}, String(Number(iso.slice(8)))),
         h('button', { class: 'icon-btn wk-add', type: 'button', 'aria-label': `Ajouter une tâche le ${model.frShort(iso)}`, onclick: () => taskDialog({ due: iso, list: list || 'faire' }) }, icon('plus', 14))),
       evs.map(e => h('button', { class: 'wk-event', type: 'button', onclick: () => eventDialog(e) }, e.start ? h('span', { class: 'muted small' }, e.start + ' ') : null, e.title)),
-      ts.map(t => taskCard(t, { compact })));
+      ts.map(t => taskCard(t, { compact, drag })));
   };
   return h('div', { class: `wk-cal ${compact ? 'wk-compact' : ''}`, 'data-testid': testid },
     h('div', { class: 'row wk-nav' }, h('strong', {}, `Semaine du ${model.frDate(monday, { day: 'numeric', month: 'long' })}`),
@@ -157,24 +171,28 @@ export function renderTasks({ rerender }) {
   const tasks = store.all('task');
   const open = tasks.filter(t => !t.done);
   const quick = h('input', { placeholder: 'Nouvelle tâche… (Entrée pour ajouter, pour aujourd’hui)', 'aria-label': 'Nouvelle tâche', 'data-testid': 'quick-task' });
-  quick.addEventListener('keydown', async (e) => { if (e.key === 'Enter' && quick.value.trim()) { await store.create('task', { title: quick.value.trim(), due: today, category: 'autre', list: 'faire', done: false }, 'Tâche ajoutée'); } });
+  quick.addEventListener('keydown', async (e) => { if (e.key === 'Enter' && quick.value.trim()) { await store.create('task', { title: quick.value.trim(), due: today, category: 'autre', list: quickList, done: false }, quickList === 'imprimer' ? 'Ajouté à « À imprimer »' : 'Tâche ajoutée'); } });
+  // Choisir la liste dès la saisie (gardé pour les tâches suivantes).
+  const quickSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Ajouter dans' }, TASK_LISTS.map(([v, l]) => h('button', { type: 'button', class: quickList === v ? 'on' : '', 'data-testid': `quick-list-${v}`, onclick: () => { quickList = v; rerender(); setTimeout(() => document.querySelector('[data-testid=quick-task]')?.focus(), 0); } }, l)));
   const section = (key, label) => {
     const mine = open.filter(t => (t.list || 'faire') === key);
     const monday = model.addDays(model.mondayOf(today), taskWeek * 7), sunday = model.addDays(monday, 6);
     const elsewhere = mine.filter(t => !t.due || t.due < monday || t.due > sunday).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
     const groups = [['En retard', mine.filter(t => t.due && t.due < today), 'warn'], ['Aujourd’hui', mine.filter(t => t.due === today), 'info'],
       ['À venir', mine.filter(t => t.due && t.due > today).sort((a, b) => a.due.localeCompare(b.due)), ''], ['Sans échéance', mine.filter(t => !t.due), 'muted']];
-    return h('section', { class: 'card stack', 'data-testid': `tasks-${key}` }, h('h2', { class: 'section-band' }, label.toUpperCase()),
-      taskView === 'calendrier' ? [weekTasksCalendar({ offset: taskWeek, onNav: (o) => { taskWeek = o; rerender(); }, list: key, withEvents: key === 'faire', testid: `week-cal-${key}` }),
-        elsewhere.length ? h('details', { open: true }, h('summary', {}, `Autres dates et sans date (${elsewhere.length})`), h('div', { class: 'task-grid' }, elsewhere.map(t => h('div', {}, h('span', { class: 'muted small' }, t.due ? model.frShort(t.due) : 'sans date'), taskCard(t))))) : null]
-      : taskView === 'liste' ? [groups.map(([t, list, k]) => list.length ? h('div', {}, h('h3', {}, t, ' ', badge(String(list.length), k)), h('div', { class: 'task-grid', 'data-testid': 'task-list' }, list.map(x => taskCard(x)))) : null), mine.length ? null : h('p', { class: 'muted' }, 'Rien en cours.')]
+    // Toute la carte est une zone de dépôt : une tâche lâchée ici change de liste (et garde sa date).
+    return h('section', { class: 'card stack', 'data-testid': `tasks-${key}`, ...(taskView === 'archives' ? {} : { 'data-drop': `${key}|` }) }, h('h2', { class: 'section-band' }, label.toUpperCase()),
+      taskView === 'calendrier' ? [weekTasksCalendar({ offset: taskWeek, onNav: (o) => { taskWeek = o; rerender(); }, list: key, withEvents: key === 'faire', testid: `week-cal-${key}`, drag: true }),
+        elsewhere.length ? h('details', { open: true }, h('summary', {}, `Autres dates et sans date (${elsewhere.length})`), h('div', { class: 'task-grid' }, elsewhere.map(t => h('div', {}, h('span', { class: 'muted small' }, t.due ? model.frShort(t.due) : 'sans date'), taskCard(t, { drag: true }))))) : null]
+      : taskView === 'liste' ? [groups.map(([t, list, k]) => list.length ? h('div', {}, h('h3', {}, t, ' ', badge(String(list.length), k)), h('div', { class: 'task-grid', 'data-testid': 'task-list' }, list.map(x => taskCard(x, { drag: true })))) : null), mine.length ? null : h('p', { class: 'muted' }, 'Rien en cours.')]
       : (() => { const done = tasks.filter(t => t.done && (t.list || 'faire') === key).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || '')).slice(0, 60); return done.length ? h('div', { class: 'task-grid' }, done.map(x => taskCard(x))) : h('p', { class: 'muted' }, 'Aucune tâche faite.'); })());
   };
   const upcoming = []; for (let k = 0; k < 14; k++) { const d = model.addDays(today, k); for (const e of PL.eventsOn(d)) if (e.date === d || k === 0) upcoming.push({ d, e }); }
   return h('div', { class: 'page' },
     pageHeader('Mes tâches et rendez-vous', { favKey: 'aujourdhui/taches', actions: [h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'task-new', onclick: () => taskDialog({}) }, icon('plus', 16), 'Tâche'), h('button', { class: 'btn', type: 'button', onclick: () => eventDialog({}) }, 'Rendez-vous')] }),
     subTabs(),
-    h('div', { class: 'row wrap' }, h('div', { class: 'seg', role: 'group', 'aria-label': 'Vue' }, [['calendrier', 'Calendrier'], ['liste', 'Liste'], ['archives', 'Archives']].map(([v, l]) => h('button', { type: 'button', class: taskView === v ? 'on' : '', 'data-testid': `tasks-view-${v}`, onclick: () => { taskView = v; rerender(); } }, l))), quick),
+    h('div', { class: 'row wrap' }, h('div', { class: 'seg', role: 'group', 'aria-label': 'Vue' }, [['calendrier', 'Calendrier'], ['liste', 'Liste'], ['archives', 'Archives']].map(([v, l]) => h('button', { type: 'button', class: taskView === v ? 'on' : '', 'data-testid': `tasks-view-${v}`, onclick: () => { taskView = v; rerender(); } }, l))), h('div', { class: 'row quick-task-row' }, quick, quickSeg)),
+    open.length && taskView !== 'archives' ? h('p', { class: 'muted small' }, 'Astuce : attrapez une tâche pour la glisser sur un autre jour ou dans l’autre liste (sur téléphone : appui long, puis glisser).') : null,
     section('faire', 'À faire'), section('imprimer', 'À imprimer'),
     h('section', { class: 'card' }, h('h2', {}, 'Rendez-vous et événements (14 jours)'),
       upcoming.length ? h('ul', { class: 'plain' }, upcoming.map(({ d, e }) => h('li', {}, h('strong', {}, model.frDate(d, { weekday: 'short', day: 'numeric', month: 'short' })), ` ${e.start || ''} `, h('button', { class: 'linklike', type: 'button', onclick: () => eventDialog(e) }, e.title), e.personal ? badge('perso', 'muted') : null)))

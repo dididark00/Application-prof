@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (323) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 334 entrées.
+Légende : ✅ Réalisé (325) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 336 entrées.
 
 ## Étape 1 — Socle
 
@@ -362,3 +362,5 @@ Légende : ✅ Réalisé (323) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §51 LSU et autonomie | Guide « Faire vivre Neko » (GUIDE_AVENIR.md, lien dans Réglages) : sauvegardes, listes modifiables, rentrée, règles et étapes pour toute modification future sans dépendre de personne |  |
 | ✅ | §51 LSU et autonomie | Pendant les vacances, Livrets et Préparer le LSU s’ouvrent sur la période qui vient de se terminer ; révisions espacées seulement les jours de classe, une séance une seule fois (au palier le plus avancé) après une coupure |  |
 | ✅ | §51 LSU et autonomie | Modèles de LSU : le modèle officiel est gardé tel quel ; on le duplique, on modifie la copie et on la réserve à un ou des niveaux (ex. CE1 et CE2 d’une classe double niveau) ; chaque élève prend le modèle de son niveau | L’ancienne structure personnalisée devient « Mon modèle », sans perte. |
+| ✅ | §52 Tâches | Mes tâches : la saisie rapide choisit « À faire » ou « À imprimer » (choix gardé) ; attraper une tâche pour la glisser dans l’autre liste ou sur un autre jour du calendrier (aussi sur Aujourd’hui), avec Annuler | Souris : appuyer et bouger ; téléphone : appui long puis glisser. |
+| ✅ | §52 Tâches | Un message « Annuler » récent n’est plus chassé par un rappel ; sur téléphone, la légende des informations élèves ne passe plus par-dessus les dernières fiches |  |

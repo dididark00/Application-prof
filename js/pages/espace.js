@@ -123,7 +123,7 @@ export function espace({ cls, planCard, rerender, top = null }) {
       h('button', { class: 'btn btn-small', type: 'button', onclick: () => taskDialog({ list: 'imprimer', due: today }) }, '+ À imprimer'), 'espace-materiel'),
     card('Notes', 'file', bound({ value: s.dashNotes || '', placeholder: 'Projet sortie de fin d’année, idées, choses à ne pas oublier…', compact: true, testid: 'espace-notes', onSave: (v) => store.setSettings({ dashNotes: v }) }), null, 'espace-notes-card'));
   const right = h('div', { class: 'stack' },
-    h('section', { class: 'card espace-card' }, weekTasksCalendar({ offset: weekOffset, onNav: (o) => { weekOffset = o; rerender(); }, days: [1, 2, 3, 4, 5], testid: 'espace-week', compact: true })),
+    h('section', { class: 'card espace-card' }, weekTasksCalendar({ drag: true, offset: weekOffset, onNav: (o) => { weekOffset = o; rerender(); }, days: [1, 2, 3, 4, 5], testid: 'espace-week', compact: true })),
     planCard);
   return h('div', { class: 'espace' },
     h('div', { class: 'dash-banner', 'data-testid': 'espace-banner' }, h('span', {}, (s.dashTitle || 'Mon espace enseignante').toUpperCase())),

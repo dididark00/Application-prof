@@ -1381,7 +1381,8 @@ button.nav-grp-head:hover { background: var(--surface-2); color: var(--ink); }
   table.svc-grid[data-cards] td:last-child { flex-direction: row; margin-left: auto; }
   table.svc-grid[data-cards] .svc-allrow { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
   table.svc-grid[data-cards] .svc-allrow th:first-child { flex: 1 1 100%; font-weight: 700; }
-  .table-wrap:has(> table[data-cards]) { overflow: visible; }
+  /* En cartes, le tableau prend toute sa hauteur : sinon la suite de la page (légende…) passe par-dessus les dernières cartes. */
+  .table-wrap:has(> table[data-cards]) { overflow: visible; max-height: none; }
 }
 @media (max-width: 640px) { table[data-cards] td:first-child:has(> .avatar:only-child) { flex: 0 0 auto; } }
 .nav-grp-n { flex: none; white-space: nowrap; } .nav-grp-head > span:first-child { min-width: 0; }
@@ -2339,3 +2340,10 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 .lsu-pos button.proposed { outline: 2px dashed var(--accent, #b0186a); background: transparent; color: inherit; }
 .lsu-over { color: #b3261e; font-weight: 700; }
 .lsu-general { margin-top: 12px; }
+
+/* Tâches : saisie rapide avec le choix de la liste ; cartes à attraper */
+.quick-task-row { flex: 1 1 320px; gap: 8px; align-items: center; flex-wrap: wrap; }
+.quick-task-row input { flex: 1 1 200px; min-width: 0; }
+.task-card.is-draggable { touch-action: pan-y; cursor: grab; }
+.wk-day.drop-ok, section[data-drop].drop-ok { outline: 2px dashed color-mix(in srgb, var(--accent, #b0186a) 45%, transparent); outline-offset: -3px; }
+.wk-day.drop-over, section[data-drop].drop-over { outline: 3px solid var(--accent, #b0186a); background: color-mix(in srgb, var(--accent, #b0186a) 8%, transparent); }
