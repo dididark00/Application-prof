@@ -382,6 +382,7 @@ export const ROADMAP = [
   R(5, '§51 LSU et autonomie', 'Modèles de LSU : le modèle officiel est gardé tel quel ; on le duplique, on modifie la copie et on la réserve à un ou des niveaux (ex. CE1 et CE2 d’une classe double niveau) ; chaque élève prend le modèle de son niveau', 'fait', 'L’ancienne structure personnalisée devient « Mon modèle », sans perte.'),
   R(5, '§52 Tâches', 'Mes tâches : la saisie rapide choisit « À faire » ou « À imprimer » (choix gardé) ; attraper une tâche pour la glisser dans l’autre liste ou sur un autre jour du calendrier (aussi sur Aujourd’hui), avec Annuler', 'fait', 'Souris : appuyer et bouger ; téléphone : appui long puis glisser.'),
   R(5, '§52 Tâches', 'Un message « Annuler » récent n’est plus chassé par un rappel ; sur téléphone, la légende des informations élèves ne passe plus par-dessus les dernières fiches', 'fait'),
+  R(5, '§53 EDT', 'Emploi du temps : vraie grille de la semaine (hauteur proportionnelle à la durée, heures à gauche, récréations et pause méridienne visibles, pastel de chaque matière, texte allégé) ; réglages de l’EDT repliés dans « Paramètres de cet EDT » ; sur téléphone, un jour à la fois avec onglets (aujourd’hui par défaut). Données et impression inchangées', 'fait'),
 
   // ── §23 Bibliothèque
   R(3, '§23 Bibliothèque', 'Catalogue (exemplaires distincts) et prêts ; un exemplaire = un prêt actif', 'fait'),

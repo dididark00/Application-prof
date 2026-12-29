@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (325) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 336 entrées.
+Légende : ✅ Réalisé (326) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 337 entrées.
 
 ## Étape 1 — Socle
 
@@ -364,3 +364,4 @@ Légende : ✅ Réalisé (325) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §51 LSU et autonomie | Modèles de LSU : le modèle officiel est gardé tel quel ; on le duplique, on modifie la copie et on la réserve à un ou des niveaux (ex. CE1 et CE2 d’une classe double niveau) ; chaque élève prend le modèle de son niveau | L’ancienne structure personnalisée devient « Mon modèle », sans perte. |
 | ✅ | §52 Tâches | Mes tâches : la saisie rapide choisit « À faire » ou « À imprimer » (choix gardé) ; attraper une tâche pour la glisser dans l’autre liste ou sur un autre jour du calendrier (aussi sur Aujourd’hui), avec Annuler | Souris : appuyer et bouger ; téléphone : appui long puis glisser. |
 | ✅ | §52 Tâches | Un message « Annuler » récent n’est plus chassé par un rappel ; sur téléphone, la légende des informations élèves ne passe plus par-dessus les dernières fiches |  |
+| ✅ | §53 EDT | Emploi du temps : vraie grille de la semaine (hauteur proportionnelle à la durée, heures à gauche, récréations et pause méridienne visibles, pastel de chaque matière, texte allégé) ; réglages de l’EDT repliés dans « Paramètres de cet EDT » ; sur téléphone, un jour à la fois avec onglets (aujourd’hui par défaut). Données et impression inchangées |  |

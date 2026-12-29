@@ -68,8 +68,8 @@ await test('Calendrier : glisser une tâche sur un autre jour (et dans l’autre
 await test('Un simple clic ouvre toujours la tâche ; la case à cocher marche toujours', async () => {
   await page.getByTestId('task-card').filter({ hasText: 'Ranger le coin lecture' }).first().locator('.task-title').click(); await page.waitForTimeout(250);
   assert(await page.getByTestId('task-title').isVisible(), 'fenêtre de la tâche');
-  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
-  await page.getByTestId('task-card').filter({ hasText: 'Ranger le coin lecture' }).first().locator('input[type=checkbox]').check(); await page.waitForTimeout(350);
+  await page.keyboard.press('Escape'); await page.locator('.modal').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {}); await page.waitForTimeout(300);
+  await page.getByTestId('task-card').filter({ hasText: 'Ranger le coin lecture' }).first().locator('input[type=checkbox]').check({ timeout: 10000 }); await page.waitForTimeout(350);
   eq((await task('Ranger le coin lecture')).done, true, 'faite');
 });
 
@@ -81,6 +81,28 @@ await test('Téléphone : la légende des informations élèves ne passe plus pa
   assert(r.legendTop >= r.lastBottom - 1 && r.legendTop >= r.wrapBottom - 1, `légende après la dernière fiche : ${JSON.stringify(r)}`);
   await page.evaluate(() => document.querySelector('.info-wrap').nextElementSibling.scrollIntoView({ block: 'end' })); await page.waitForTimeout(200);
   await page.screenshot({ path: `${OUT}infos-telephone.png` });
+  await page.setViewportSize({ width: 1280, height: 2200 });
+});
+
+await test('EDT : grille de la semaine (hauteur = durée, pauses visibles, réglages repliés)', async () => {
+  await go('#/edt'); await page.getByTestId('edt-period-1').click(); await page.waitForTimeout(250);
+  const slots = page.locator('[data-testid=edt-grid] .edt-day').first().getByTestId('edt-slot');
+  const hs = []; for (const i of [0, 1]) hs.push((await slots.nth(i).boundingBox()).height);
+  assert(hs[1] > hs[0] * 3, `1 h bien plus haute qu’un quart d’heure (${hs})`);
+  assert(await page.locator('.edt-day').first().locator('.edt-lunch').count() === 1, 'pause méridienne affichée');
+  assert(!(await page.getByTestId('edt-settings').getAttribute('open')), 'paramètres repliés');
+  assert(await page.getByTestId('edt-add-change').isVisible(), 'changement daté accessible');
+  const bg = await slots.nth(0).evaluate(el => getComputedStyle(el).backgroundColor);
+  assert(bg !== 'rgba(0, 0, 0, 0)' && bg !== 'rgb(255, 255, 255)', `pastel de la matière (${bg})`);
+});
+
+await test('EDT sur téléphone : un jour à la fois, onglets des jours', async () => {
+  await page.setViewportSize({ width: 390, height: 844 }); await go('#/edt');
+  eq(await page.locator('.edt-day:visible').count(), 1, 'un seul jour visible');
+  await page.getByTestId('edt-daytab-4').click(); await page.waitForTimeout(250);
+  assert((await page.locator('.edt-day:visible').innerText()).includes('Jeudi'), 'jeudi affiché');
+  const over = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+  eq(over, false, 'rien ne dépasse');
   await page.setViewportSize({ width: 1280, height: 2200 });
 });
 

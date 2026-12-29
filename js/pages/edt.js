@@ -14,6 +14,7 @@ let selTt = null;      // EDT choisi (sinon celui de la période choisie)
 let selPer = null;     // période affichée
 let selFrom = null;    // version affichée (clé « from », '' = version de départ)
 let effective = null;  // date d'effet d'une modification sur une version déjà en usage
+let selDay = null;     // jour affiché sur téléphone
 let rerender = () => {};
 
 const sortedVersions = (tt) => (tt.versions || []).slice().sort((a, b) => (a.from || '').localeCompare(b.from || ''));
@@ -79,7 +80,17 @@ export function render({ rerender: rr }) {
         h('strong', {}, r.v.name || (i === 0 ? 'EDT de départ' : `Changement n° ${i}`)), h('span', {}, rangeLabel(r)),
         today >= r.start && today <= r.end ? badge('en cours', 'ok') : r.start > today ? badge('à venir', 'muted') : badge('passé', 'muted')))),
       h('p', { class: 'muted small' }, 'Le cahier journal utilise automatiquement le bon emploi du temps selon la date. Les créneaux marqués « changé » diffèrent de l’emploi du temps précédent.')) : null,
-    h('section', { class: 'card' },
+    h('section', { class: 'card edt-bar', 'data-testid': 'edt-bar' },
+      h('div', { class: 'row wrap edt-bar-row' },
+        h('span', { class: 'edt-bar-title' }, h('strong', {}, tt.name || 'EDT'),
+          h('span', { class: 'muted' }, ` · ${(tt.periodIds || []).map(id => `P${periods.findIndex(p => p.id === id) + 1}`).filter(x => x !== 'P0').join(', ') || 'sans période'}`)),
+        h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'edt-add-change', onclick: () => changeDialog(tt, per) }, '+ Changement à partir d’une date')),
+      inUse ? h('div', { class: 'effective', 'data-testid': 'effective' },
+        h('label', { class: 'inline' }, h('strong', {}, 'Les modifications s’appliquent à partir du '),
+          h('input', { type: 'date', value: effective || (today > chosen.start ? today : chosen.start), min: chosen.start, 'data-testid': 'effective-date', onchange: (e) => { effective = e.target.value || null; rerender(); } })),
+        h('span', { class: 'muted small' }, ' Les journées antérieures gardent l’emploi du temps qui était en vigueur.')) : null,
+      h('details', { class: 'edt-settings', 'data-testid': 'edt-settings' },
+        h('summary', {}, icon('settings', 14), 'Paramètres de cet EDT', h('span', { class: 'muted small' }, ' — nom, périodes, dupliquer, nommer la version')),
       h('div', { class: 'grid-3' },
         bound({ label: 'Nom de l’EDT', type: 'text', value: tt.name, onSave: (v) => store.update(tt.id, { name: v }, 'Nom de l’EDT', { quiet: true }) }),
         h('div', { class: 'field' }, h('label', {}, 'Périodes concernées'), h('div', { class: 'chips' }, periods.map((p, i) => {
@@ -91,7 +102,6 @@ export function render({ rerender: rr }) {
         }))),
         h('div', { class: 'field' }, h('label', {}, ' '), h('div', { class: 'row' },
           h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'dup-edt', onclick: () => duplicateDialog(tt, cls, periods, covered) }, icon('copy', 14), 'Dupliquer vers d’autres périodes'),
-          h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'edt-add-change', onclick: () => changeDialog(tt, per) }, '+ Changement à partir d’une date'),
           iconBtn('trash', 'Mettre l’EDT à la corbeille', async () => {
             if (!await confirmDialog('Mettre l’EDT à la corbeille ?', 'Les séances datées déjà saisies au cahier journal sont conservées ; les créneaux non préparés disparaîtront des journées concernées.', { confirmLabel: 'Mettre à la corbeille', danger: true })) return;
             await store.remove(tt.id, 'EDT mis à la corbeille'); selTt = null; selFrom = null;
@@ -101,19 +111,71 @@ export function render({ rerender: rr }) {
         idx > 0 ? h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'edt-remove-change', onclick: async () => {
           if (!await confirmDialog('Supprimer ce changement ?', `L’emploi du temps précédent s’appliquera aussi à partir du ${short(chosen.start)}. Les séances déjà notées au cahier journal sont conservées.`, { confirmLabel: 'Supprimer', danger: true })) return;
           await store.update(tt.id, { versions: (store.get(tt.id).versions || []).filter(x => (x.from || '') !== (version.from || '')) }, 'Changement d’EDT supprimé'); selFrom = null;
-        } }, 'Supprimer ce changement') : null) : null,
-      inUse ? h('div', { class: 'effective', 'data-testid': 'effective' },
-        h('label', { class: 'inline' }, h('strong', {}, 'Les modifications s’appliquent à partir du '),
-          h('input', { type: 'date', value: effective || (today > chosen.start ? today : chosen.start), min: chosen.start, 'data-testid': 'effective-date', onchange: (e) => { effective = e.target.value || null; rerender(); } })),
-        h('span', { class: 'muted small' }, ' Les journées antérieures gardent l’emploi du temps qui était en vigueur.')) : null),
-    h('div', { class: 'edt-grid', style: { gridTemplateColumns: `repeat(${days.length}, minmax(150px, 1fr))` }, 'data-testid': 'edt-grid' }, days.map(d => h('div', { class: 'edt-day' },
-      h('h3', {}, model.JOURS[d]),
-      slots.filter(s => s.day === d).sort((a, b) => a.start.localeCompare(b.start)).map(s => { const changed = prev && !prevKeys.has(slotKey(s));
-        return h('button', { class: `edt-slot ${changed ? 'edt-changed' : ''}`, type: 'button', style: { borderLeftColor: model.subjectColor(s.subject) }, 'data-testid': 'edt-slot', onclick: () => slotDialog(tt, cls, s) },
-          h('span', { class: 'edt-time' }, `${s.start}–${s.end}`, changed ? badge('changé', 'warn') : null), h('strong', {}, s.subject || '—'), s.label ? h('span', {}, s.label) : null,
-          h('span', { class: 'muted small' }, [(s.levels || []).join(', '), s.mode !== 'dirigé' ? s.mode : ''].filter(Boolean).join(' · '))); }),
-      h('button', { class: 'btn btn-small btn-dashed', type: 'button', 'data-testid': `add-slot-${d}`, onclick: () => slotDialog(tt, cls, null, d) }, '+ créneau')))),
+        } }, 'Supprimer ce changement') : null) : null)),
+    weekGrid(cls, days, slots, prev, prevKeys, tt, today),
     timeTable(cls, slots));
+}
+
+/** Grille de la semaine : hauteur proportionnelle à la durée, pastel de la matière, pauses visibles. */
+const PX = 1.5; // pixels par minute
+function lanesOf(list) {
+  // Créneaux qui se chevauchent (double niveau…) : côte à côte.
+  const out = new Map(); let group = []; let groupEnd = -1;
+  const flush = () => { const lanes = []; for (const s of group) { let i = lanes.findIndex(end => end <= model.minutes(s.start)); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = model.minutes(s.end); out.set(s, { lane: i }); } group.forEach(s => { out.get(s).n = lanes.length; }); group = []; };
+  for (const s of list) { if (group.length && model.minutes(s.start) >= groupEnd) flush(); group.push(s); groupEnd = Math.max(groupEnd, model.minutes(s.end)); }
+  if (group.length) flush();
+  return out;
+}
+function weekGrid(cls, days, slots, prev, prevKeys, tt, today) {
+  const mins = slots.flatMap(s => [model.minutes(s.start), model.minutes(s.end)]).filter(m => m > 0);
+  const t0 = Math.floor((mins.length ? Math.min(...mins) : 510) / 30) * 30;
+  const t1 = Math.max(t0 + 60, Math.ceil((mins.length ? Math.max(...mins) : 990) / 30) * 30);
+  const height = (t1 - t0) * PX;
+  const y = (hhmm) => (model.minutes(hhmm) - t0) * PX;
+  const fr = (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
+  const multi = (cls.levels || []).length > 1;
+  const todayDay = model.weekday(today);
+  const shown = days.includes(selDay) ? selDay : days.includes(todayDay) ? todayDay : days[0];
+  const hours = []; for (let m = Math.ceil(t0 / 60) * 60; m <= t1; m += 60) hours.push(m);
+  const lines = { '--edt-hour': `${60 * PX}px`, '--edt-offset': `${((Math.ceil(t0 / 60) * 60 - t0) * PX)}px` };
+
+  const slotEl = (s, lane) => {
+    const changed = prev && !prevKeys.has(slotKey(s));
+    const dur = model.minutes(s.end) - model.minutes(s.start);
+    const label = s.label && s.label.trim().toLowerCase() !== (s.subject || '').toLowerCase() ? s.label : '';
+    const mode = s.mode && s.mode !== 'dirigé' && !(label && label.toLowerCase().startsWith(s.mode.toLowerCase().slice(0, 5))) ? s.mode : '';
+    const meta = [multi ? (s.levels || []).join(', ') : '', mode].filter(Boolean).join(' · ');
+    const size = dur < 30 ? 'xs' : dur <= 40 ? 'sm' : '';
+    return h('button', { class: `edt-slot ${size ? `edt-${size}` : ''} ${changed ? 'edt-changed' : ''}`, type: 'button', 'data-testid': 'edt-slot',
+      title: [`${s.start}–${s.end}`, s.subject, s.label, meta].filter(Boolean).join(' · '),
+      vars: { '--c': model.subjectColor(s.subject) },
+      style: { top: `${y(s.start) + 1}px`, height: `${Math.max(dur * PX - 2, 18)}px`, left: `calc(${(lane.lane / lane.n) * 100}% + 3px)`, width: `calc(${100 / lane.n}% - 6px)` },
+      onclick: () => slotDialog(tt, cls, s) },
+      h('span', { class: 'edt-time' }, `${s.start.replace(/^0/, '')}–${s.end.replace(/^0/, '')}`, changed ? badge('changé', 'warn') : null),
+      h('strong', { class: 'edt-subj' }, s.subject || '—', size && label ? h('span', { class: 'edt-lbl' }, ` · ${label}`) : null),
+      !size && label ? h('span', { class: 'edt-lbl' }, label) : null,
+      !size && meta ? h('span', { class: 'edt-meta' }, meta) : null);
+  };
+  const pauses = (list) => {
+    const out = []; let end = null;
+    for (const s of list) { const a = model.minutes(s.start); if (end != null && a - end >= 10) {
+      const lunch = a - end >= 45 && end <= 14 * 60 && a >= 11 * 60;
+      out.push(h('div', { class: `edt-pause ${lunch ? 'edt-lunch' : ''}`, 'aria-hidden': 'true', style: { top: `${(end - t0) * PX}px`, height: `${(a - end) * PX}px` } }, h('span', {}, lunch ? 'Pause méridienne' : 'Récréation')));
+    } end = Math.max(end ?? 0, model.minutes(s.end)); }
+    return out;
+  };
+
+  return h('section', { class: 'card edt-week' },
+    h('div', { class: 'seg edt-daytabs', role: 'group', 'aria-label': 'Jour affiché' }, days.map(d => h('button', { type: 'button', class: d === shown ? 'on' : '', 'data-testid': `edt-daytab-${d}`, onclick: () => { selDay = d; rerender(); } }, model.JOURS[d].slice(0, 3), d === todayDay ? ' •' : ''))),
+    h('div', { class: 'edt-grid', style: { gridTemplateColumns: `44px repeat(${days.length}, minmax(130px, 1fr))` }, 'data-testid': 'edt-grid', vars: lines },
+      h('div', { class: 'edt-axis' }, h('div', { class: 'edt-dayhead' }, ' '),
+        h('div', { class: 'edt-col', style: { height: `${height}px` } }, hours.map(m => h('span', { style: { top: `${(m - t0) * PX}px` } }, `${m / 60} h`)))),
+      days.map(d => { const list = slots.filter(s => s.day === d).sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end)); const lanes = lanesOf(list);
+        return h('div', { class: `edt-day ${d === shown ? 'edt-shown' : ''} ${d === todayDay ? 'edt-today' : ''}` },
+          h('h3', { class: 'edt-dayhead' }, model.JOURS[d]),
+          h('div', { class: 'edt-col', style: { height: `${height}px` } }, pauses(list), list.map(s => slotEl(s, lanes.get(s)))),
+          h('button', { class: 'btn btn-small btn-dashed', type: 'button', 'data-testid': `add-slot-${d}`, onclick: () => slotDialog(tt, cls, null, d) }, '+ créneau')); })),
+    h('p', { class: 'muted small edt-hint' }, `De ${fr(t0)} à ${fr(t1)} · cliquez sur un créneau pour le modifier.`));
 }
 
 function shownVersion(tt) {
