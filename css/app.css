@@ -2375,7 +2375,6 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 .edt-pause { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
   background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--line) 60%, transparent) 6px 7px); border-radius: 6px; }
 .edt-pause span { font-size: .68rem; color: var(--ink-2); letter-spacing: .03em; text-transform: uppercase; }
-.edt-pause:not(.edt-lunch) span { display: none; }
 .edt-pause.edt-lunch { background: color-mix(in srgb, var(--surface-2, #f6f2fa) 85%, transparent); border: 1px dashed var(--line); }
 .edt-day > .btn-dashed { margin-top: 2px; }
 .edt-daytabs { display: none; margin-bottom: 10px; }
@@ -2388,3 +2387,16 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
   .edt-day:not(.edt-shown) { display: none; }
 }
 @media print { .edt-daytabs { display: none; } }
+.edt-hours-sum { margin: 0; }
+.edt-pause.edt-recre span { display: none; }
+.edt-pause.edt-off { background: repeating-linear-gradient(135deg, transparent 0 8px, color-mix(in srgb, var(--line) 45%, transparent) 8px 9px); opacity: .7; }
+.edt-pause.edt-apc { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent) 0 6px, color-mix(in srgb, var(--accent) 22%, transparent) 6px 8px); border: 1px dashed color-mix(in srgb, var(--accent) 50%, transparent); }
+.edt-pause.edt-apc span { display: inline; color: var(--accent); font-weight: 700; }
+.edt-slot.edt-overlap { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--warn, #c77700) 70%, transparent); }
+.edt-warn { color: var(--warn, #b86b00); font-weight: 700; }
+.hours-form input[type=time] { max-width: 9.5em; }
+.hours-days td, .hours-days th { padding: 4px 6px; }
+.hours-check { display: flex; align-items: flex-start; gap: 8px; font-weight: 600; }
+.hours-check input { margin-top: 3px; flex: none; width: auto !important; min-width: 0; }
+.hours-check span { flex: 1; }
+.hours-apc .row select { width: auto; flex: none; }

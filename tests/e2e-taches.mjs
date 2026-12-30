@@ -106,6 +106,31 @@ await test('EDT sur téléphone : un jour à la fois, onglets des jours', async 
   await page.setViewportSize({ width: 1280, height: 2200 });
 });
 
+await test('EDT : horaires de l’école (pré-remplis, récréations, jour particulier, APC hors heures de classe)', async () => {
+  await go('#/edt'); await page.getByTestId('edt-period-1').click(); await page.waitForTimeout(250);
+  assert((await page.getByTestId('edt-hours-sum').innerText()).includes('non renseignés'), 'rien de saisi au départ');
+  await page.getByTestId('edt-hours').click(); await page.waitForTimeout(250);
+  eq(await page.getByTestId('hours-start').inputValue(), '08:30', 'entrée déduite de l’EDT');
+  eq(await page.getByTestId('hours-lunch-start').inputValue(), '12:00', 'pause déduite');
+  assert(await page.getByTestId('hours-recess').count() >= 1, 'récréation déduite');
+  await page.locator('.modal summary', { hasText: 'Jours particuliers' }).click();
+  await page.getByTestId('hours-morning-5').check();
+  await page.getByTestId('hours-apc-on').check(); await page.waitForTimeout(100);
+  await page.getByTestId('hours-save').click(); await page.waitForTimeout(400);
+  const sh = await S(`return store.get(store.getSettings().currentClassId).schoolHours`);
+  eq(sh.days['5'], { morningOnly: true }, 'vendredi matin seulement'); eq(sh.apcOn, true, 'APC activées');
+  assert((await page.getByTestId('edt-hours-sum').innerText()).includes('8 h 30 – 16 h 30'), await page.getByTestId('edt-hours-sum').innerText());
+  eq(await page.getByTestId('edt-apc').count(), 1, 'APC dessinée');
+  assert((await page.locator('.edt-day').nth(3).textContent()).includes('Pas de classe l’après-midi'), 'vendredi après-midi barré');
+  assert(await page.getByTestId('edt-overlap').count() >= 1, 'créneaux du vendredi après-midi signalés');
+  const total = await page.locator('table').filter({ hasText: 'TOTAL' }).innerText().catch(() => '');
+  assert(/24 h/.test(total) || total === '', 'les APC ne comptent pas dans les heures');
+  await page.getByTestId('add-slot-1').click(); await page.waitForTimeout(250);
+  eq(await page.locator('.modal input[name=start]').inputValue(), '16:30', 'heure proposée après le dernier créneau');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  await S(`await store.update(store.getSettings().currentClassId, { schoolHours: null }, 'test')`);
+});
+
 await test('Pas d’erreur dans la console', async () => { eq(errors.filter(e => !/favicon|Failed to load resource/.test(e)), [], 'erreurs'); });
 console.log(`\n${passed} réussi(s), ${failed} échec(s)`);
 await browser.close();

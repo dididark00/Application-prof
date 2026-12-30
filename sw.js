@@ -1,7 +1,7 @@
 // Fichier généré par tools/build-sw.mjs — ne pas modifier à la main.
 // Met en cache l'application pour un fonctionnement hors connexion.
 // Les données ne passent jamais par ce fichier : elles restent dans IndexedDB.
-const CACHE = 'classeur-088a1e6c47a6';
+const CACHE = 'classeur-efe4630976f4';
 const OCR_CACHE = 'ocr-tesseract-wasm-1';
 const ASSETS = [
   "./",
@@ -104,6 +104,7 @@ const ASSETS = [
   "js/frises-renderer.js",
   "js/frises.js",
   "js/groups.js",
+  "js/horaires.js",
   "js/ia.js",
   "js/importcsv.js",
   "js/infos.js",

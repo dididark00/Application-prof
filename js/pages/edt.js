@@ -9,6 +9,7 @@ import { bound, iconBtn } from '../forms.js';
 import { levelChips } from '../pedago-ui.js';
 import { printDocument } from '../print.js';
 import { printTimetable } from '../printdocs.js';
+import * as HR from '../horaires.js';
 
 let selTt = null;      // EDT choisi (sinon celui de la période choisie)
 let selPer = null;     // période affichée
@@ -84,7 +85,10 @@ export function render({ rerender: rr }) {
       h('div', { class: 'row wrap edt-bar-row' },
         h('span', { class: 'edt-bar-title' }, h('strong', {}, tt.name || 'EDT'),
           h('span', { class: 'muted' }, ` · ${(tt.periodIds || []).map(id => `P${periods.findIndex(p => p.id === id) + 1}`).filter(x => x !== 'P0').join(', ') || 'sans période'}`)),
-        h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'edt-add-change', onclick: () => changeDialog(tt, per) }, '+ Changement à partir d’une date')),
+        h('div', { class: 'row wrap' },
+          h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'edt-hours', onclick: () => hoursDialog(cls, slots) }, icon('clock', 14), 'Horaires de l’école'),
+          h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'edt-add-change', onclick: () => changeDialog(tt, per) }, '+ Changement à partir d’une date'))),
+      h('p', { class: 'muted small edt-hours-sum', 'data-testid': 'edt-hours-sum' }, HR.summary(cls) ? `Horaires de l’école : ${HR.summary(cls)}` : 'Horaires de l’école non renseignés : récréations et pause méridienne sont déduites des trous entre les créneaux.'),
       inUse ? h('div', { class: 'effective', 'data-testid': 'effective' },
         h('label', { class: 'inline' }, h('strong', {}, 'Les modifications s’appliquent à partir du '),
           h('input', { type: 'date', value: effective || (today > chosen.start ? today : chosen.start), min: chosen.start, 'data-testid': 'effective-date', onchange: (e) => { effective = e.target.value || null; rerender(); } })),
@@ -127,12 +131,15 @@ function lanesOf(list) {
   return out;
 }
 function weekGrid(cls, days, slots, prev, prevKeys, tt, today) {
-  const mins = slots.flatMap(s => [model.minutes(s.start), model.minutes(s.end)]).filter(m => m > 0);
+  const hasHours = !!HR.hoursOf(cls);
+  const bandsByDay = Object.fromEntries(days.map(d => [d, HR.bandsOf(cls, d)]));
+  const mins = [...slots.flatMap(s => [model.minutes(s.start), model.minutes(s.end)]),
+    ...days.flatMap(d => { const dh = HR.dayHours(cls, d); return dh ? [model.minutes(dh.start), model.minutes(dh.end), ...bandsByDay[d].map(b => model.minutes(b.end))] : []; })].filter(m => m > 0);
   const t0 = Math.floor((mins.length ? Math.min(...mins) : 510) / 30) * 30;
   const t1 = Math.max(t0 + 60, Math.ceil((mins.length ? Math.max(...mins) : 990) / 30) * 30);
   const height = (t1 - t0) * PX;
   const y = (hhmm) => (model.minutes(hhmm) - t0) * PX;
-  const fr = (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
+  const fr = HR.fr;
   const multi = (cls.levels || []).length > 1;
   const todayDay = model.weekday(today);
   const shown = days.includes(selDay) ? selDay : days.includes(todayDay) ? todayDay : days[0];
@@ -146,21 +153,28 @@ function weekGrid(cls, days, slots, prev, prevKeys, tt, today) {
     const mode = s.mode && s.mode !== 'dirigé' && !(label && label.toLowerCase().startsWith(s.mode.toLowerCase().slice(0, 5))) ? s.mode : '';
     const meta = [multi ? (s.levels || []).join(', ') : '', mode].filter(Boolean).join(' · ');
     const size = dur < 30 ? 'xs' : dur <= 40 ? 'sm' : '';
-    return h('button', { class: `edt-slot ${size ? `edt-${size}` : ''} ${changed ? 'edt-changed' : ''}`, type: 'button', 'data-testid': 'edt-slot',
-      title: [`${s.start}–${s.end}`, s.subject, s.label, meta].filter(Boolean).join(' · '),
+    const over = hasHours ? HR.overlaps(cls, s) : [];
+    return h('button', { class: `edt-slot ${size ? `edt-${size}` : ''} ${changed ? 'edt-changed' : ''} ${over.length ? 'edt-overlap' : ''}`, type: 'button', 'data-testid': 'edt-slot',
+      title: [`${s.start}–${s.end}`, s.subject, s.label, meta, over.length ? `empiète sur : ${over.map(b => b.label.toLowerCase()).join(', ')}` : ''].filter(Boolean).join(' · '),
       vars: { '--c': model.subjectColor(s.subject) },
       style: { top: `${y(s.start) + 1}px`, height: `${Math.max(dur * PX - 2, 18)}px`, left: `calc(${(lane.lane / lane.n) * 100}% + 3px)`, width: `calc(${100 / lane.n}% - 6px)` },
       onclick: () => slotDialog(tt, cls, s) },
-      h('span', { class: 'edt-time' }, `${s.start.replace(/^0/, '')}–${s.end.replace(/^0/, '')}`, changed ? badge('changé', 'warn') : null),
+      h('span', { class: 'edt-time' }, `${s.start.replace(/^0/, '')}–${s.end.replace(/^0/, '')}`, changed ? badge('changé', 'warn') : null, over.length ? h('span', { class: 'edt-warn', 'data-testid': 'edt-overlap' }, `⚠ ${over[0].kind === 'lunch' ? 'pause' : over[0].kind === 'off' ? 'hors horaires' : 'récré'}`) : null),
       h('strong', { class: 'edt-subj' }, s.subject || '—', size && label ? h('span', { class: 'edt-lbl' }, ` · ${label}`) : null),
       !size && label ? h('span', { class: 'edt-lbl' }, label) : null,
       !size && meta ? h('span', { class: 'edt-meta' }, meta) : null);
   };
-  const pauses = (list) => {
+  const band = (a, b, cls2, text) => h('div', { class: `edt-pause ${cls2}`, 'aria-hidden': cls2 === 'edt-apc' ? null : 'true', 'data-testid': cls2 === 'edt-apc' ? 'edt-apc' : null, style: { top: `${(a - t0) * PX}px`, height: `${(b - a) * PX}px` } }, h('span', {}, text));
+  const pauses = (list, d) => {
+    if (hasHours) { const dh = HR.dayHours(cls, d); const out = [];
+      if (model.minutes(dh.start) > t0) out.push(band(t0, model.minutes(dh.start), 'edt-off', ''));
+      if (model.minutes(dh.end) < t1) out.push(band(model.minutes(dh.end), t1, 'edt-off', dh.morningOnly ? 'Pas de classe l’après-midi' : ''));
+      for (const b of bandsByDay[d]) out.push(band(model.minutes(b.start), model.minutes(b.end), b.kind === 'lunch' ? 'edt-lunch' : b.kind === 'apc' ? 'edt-apc' : 'edt-recre', b.label));
+      return out; }
     const out = []; let end = null;
     for (const s of list) { const a = model.minutes(s.start); if (end != null && a - end >= 10) {
       const lunch = a - end >= 45 && end <= 14 * 60 && a >= 11 * 60;
-      out.push(h('div', { class: `edt-pause ${lunch ? 'edt-lunch' : ''}`, 'aria-hidden': 'true', style: { top: `${(end - t0) * PX}px`, height: `${(a - end) * PX}px` } }, h('span', {}, lunch ? 'Pause méridienne' : 'Récréation')));
+      out.push(h('div', { class: `edt-pause ${lunch ? 'edt-lunch' : 'edt-recre'}`, 'aria-hidden': 'true', style: { top: `${(end - t0) * PX}px`, height: `${(a - end) * PX}px` } }, h('span', {}, lunch ? 'Pause méridienne' : 'Récréation')));
     } end = Math.max(end ?? 0, model.minutes(s.end)); }
     return out;
   };
@@ -173,9 +187,80 @@ function weekGrid(cls, days, slots, prev, prevKeys, tt, today) {
       days.map(d => { const list = slots.filter(s => s.day === d).sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end)); const lanes = lanesOf(list);
         return h('div', { class: `edt-day ${d === shown ? 'edt-shown' : ''} ${d === todayDay ? 'edt-today' : ''}` },
           h('h3', { class: 'edt-dayhead' }, model.JOURS[d]),
-          h('div', { class: 'edt-col', style: { height: `${height}px` } }, pauses(list), list.map(s => slotEl(s, lanes.get(s)))),
+          h('div', { class: 'edt-col', style: { height: `${height}px` } }, pauses(list, d), list.map(s => slotEl(s, lanes.get(s)))),
           h('button', { class: 'btn btn-small btn-dashed', type: 'button', 'data-testid': `add-slot-${d}`, onclick: () => slotDialog(tt, cls, null, d) }, '+ créneau')); })),
     h('p', { class: 'muted small edt-hint' }, `De ${fr(t0)} à ${fr(t1)} · cliquez sur un créneau pour le modifier.`));
+}
+
+/** Horaires déduits de l'EDT (proposition quand rien n'est encore saisi). */
+function guessHours(slots) {
+  if (!slots.length) return { start: '08:30', end: '16:30', lunch: { start: '12:00', end: '13:30' }, recess: [] };
+  const M = model.minutes;
+  const start = slots.map(x => x.start).sort()[0]; const end = slots.map(x => x.end).sort().at(-1);
+  const gaps = new Map();
+  for (const d of new Set(slots.map(x => x.day))) {
+    const l = slots.filter(x => x.day === d).sort((a, b) => a.start.localeCompare(b.start)); let e = null;
+    for (const x of l) { if (e && M(x.start) - M(e) >= 10) { const k = `${e}|${x.start}`; gaps.set(k, (gaps.get(k) || 0) + 1); } if (!e || x.end > e) e = x.end; }
+  }
+  const list = [...gaps.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k.split('|'));
+  const lunchG = list.find(([a, b]) => M(b) - M(a) >= 45 && M(a) <= 14 * 60 && M(b) >= 11 * 60);
+  const recess = [];
+  for (const [a, b] of list) if (M(b) - M(a) < 45 && !recess.some(r => M(a) < M(r.end) && M(b) > M(r.start))) recess.push({ start: a, end: b });
+  return { start, end, lunch: lunchG ? { start: lunchG[0], end: lunchG[1] } : null, recess: recess.sort((a, b) => a.start.localeCompare(b.start)) };
+}
+
+/** Horaires de l'école (propres à la classe) : entrée, sortie, pause méridienne, récréations, jours particuliers, APC. */
+function hoursDialog(cls, slots) {
+  const saved = cls.schoolHours;
+  const guessed = !saved?.start;
+  const st = structuredClone(saved?.start ? saved : { ...guessHours(slots), days: {}, apcOn: false, apc: [] });
+  st.recess ||= []; st.days ||= {}; st.apc ||= []; st.lunch ||= { start: '', end: '' };
+  const days = model.classDays(cls);
+  const time = (value, onInput, label, testid) => h('input', { type: 'time', value: value || '', 'aria-label': label, 'data-testid': testid, oninput: (e) => onInput(e.target.value) });
+  const box = h('div', { class: 'stack hours-form' });
+  const draw = () => box.replaceChildren(...[
+    guessed ? h('p', { class: 'muted small' }, 'Pré-rempli d’après votre emploi du temps : vérifiez et corrigez selon votre école.') : null,
+    h('div', { class: 'grid-2' },
+      field('Entrée du matin', time(st.start, v => { st.start = v; }, 'Entrée du matin', 'hours-start')),
+      field('Sortie du soir', time(st.end, v => { st.end = v; }, 'Sortie du soir', 'hours-end'))),
+    h('div', { class: 'field' }, h('label', {}, 'Pause méridienne'), h('div', { class: 'row' },
+      time(st.lunch.start, v => { st.lunch.start = v; }, 'Début de la pause méridienne', 'hours-lunch-start'), '→',
+      time(st.lunch.end, v => { st.lunch.end = v; }, 'Fin de la pause méridienne', 'hours-lunch-end'))),
+    h('div', { class: 'field' }, h('label', {}, 'Récréations'),
+      h('div', { class: 'stack' }, st.recess.map((r, i) => h('div', { class: 'row', 'data-testid': 'hours-recess' },
+        time(r.start, v => { r.start = v; }, `Début de la récréation ${i + 1}`), '→', time(r.end, v => { r.end = v; }, `Fin de la récréation ${i + 1}`),
+        h('button', { class: 'btn btn-small', type: 'button', onclick: () => { st.recess.splice(i, 1); draw(); } }, 'Retirer'))),
+        h('button', { class: 'btn btn-small btn-dashed', type: 'button', 'data-testid': 'hours-add-recess', onclick: () => { st.recess.push({ start: '15:00', end: '15:15' }); draw(); } }, '+ récréation'))),
+    h('details', { class: 'field', open: Object.keys(st.days).length ? true : null }, h('summary', {}, 'Jours particuliers (ex. mercredi matin, sortie plus tôt le vendredi)'),
+      h('table', { class: 'table hours-days' }, h('thead', {}, h('tr', {}, h('th', {}, 'Jour'), h('th', {}, 'Entrée'), h('th', {}, 'Sortie'), h('th', {}, 'Matin seulement'))),
+        h('tbody', {}, days.map(d => { const o = st.days[d] ||= {};
+          return h('tr', {}, h('th', {}, model.JOURS[d]),
+            h('td', {}, time(o.start, v => { o.start = v; }, `Entrée le ${model.JOURS[d]}`)),
+            h('td', {}, time(o.end, v => { o.end = v; }, `Sortie le ${model.JOURS[d]}`)),
+            h('td', {}, h('input', { type: 'checkbox', checked: !!o.morningOnly, 'aria-label': `${model.JOURS[d]} matin seulement`, 'data-testid': `hours-morning-${d}`, onchange: (e) => { o.morningOnly = e.target.checked; } }))); }))),
+      h('p', { class: 'muted small' }, 'Laissez vide pour garder les horaires habituels.')),
+    h('div', { class: 'field' },
+      h('label', { class: 'hours-check' }, h('input', { type: 'checkbox', checked: st.apcOn, 'data-testid': 'hours-apc-on', onchange: (e) => { st.apcOn = e.target.checked; if (st.apcOn && !st.apc.length) st.apc.push({ day: days[0], start: st.end || '16:30', end: HR.hhmm(model.minutes(st.end || '16:30') + 30) }); draw(); } }), h('span', {}, 'J’ai des APC cette année (affichées dans l’EDT, jamais comptées dans les heures de classe ni imprimées)')),
+      st.apcOn ? h('div', { class: 'stack hours-apc' }, st.apc.map((a, i) => h('div', { class: 'row', 'data-testid': 'hours-apc' },
+        h('select', { 'aria-label': `Jour de l’APC ${i + 1}`, onchange: (e) => { a.day = Number(e.target.value); } }, days.map(d => h('option', { value: d, selected: Number(a.day) === d }, model.JOURS[d]))),
+        time(a.start, v => { a.start = v; }, `Début de l’APC ${i + 1}`), '→', time(a.end, v => { a.end = v; }, `Fin de l’APC ${i + 1}`),
+        h('button', { class: 'btn btn-small', type: 'button', onclick: () => { st.apc.splice(i, 1); draw(); } }, 'Retirer'))),
+        h('button', { class: 'btn btn-small btn-dashed', type: 'button', 'data-testid': 'hours-add-apc', onclick: () => { st.apc.push({ day: days[0], start: st.end || '16:30', end: HR.hhmm(model.minutes(st.end || '16:30') + 30) }); draw(); } }, '+ séance d’APC')) : null),
+    h('p', { class: 'muted small' }, 'Ces horaires sont propres à cette classe (donc à son école). Ils servent à dessiner l’EDT et à proposer les heures des nouveaux créneaux ; vos créneaux et l’impression ne changent pas.')].filter(Boolean));
+  draw();
+  const errors = h('div', { class: 'form-errors', role: 'alert' });
+  const actions = [{ label: 'Annuler' }];
+  if (saved?.start) actions.unshift({ label: 'Effacer les horaires', danger: true, onClick: async () => { await store.update(cls.id, { schoolHours: null }, 'Horaires de l’école effacés'); } });
+  actions.push({ label: 'Enregistrer', primary: true, testid: 'hours-save', onClick: async () => {
+    const bad = (a, b) => a && b && b <= a;
+    if (!st.start || !st.end || bad(st.start, st.end)) { errors.textContent = 'Indiquez l’entrée et la sortie (la sortie après l’entrée).'; return false; }
+    if (bad(st.lunch.start, st.lunch.end) || st.recess.some(r => bad(r.start, r.end)) || st.apc.some(a => bad(a.start, a.end))) { errors.textContent = 'Chaque fin doit suivre son début.'; return false; }
+    const daysOut = {}; for (const [d, o] of Object.entries(st.days)) if (o.start || o.end || o.morningOnly) daysOut[d] = { ...(o.start ? { start: o.start } : {}), ...(o.end ? { end: o.end } : {}), ...(o.morningOnly ? { morningOnly: true } : {}) };
+    const out = { start: st.start, end: st.end, lunch: st.lunch.start && st.lunch.end ? { start: st.lunch.start, end: st.lunch.end } : null,
+      recess: st.recess.filter(r => r.start && r.end).sort((a, b) => a.start.localeCompare(b.start)), days: daysOut, apcOn: st.apcOn, apc: st.apc.filter(a => a.start && a.end) };
+    await store.update(cls.id, { schoolHours: out }, 'Horaires de l’école');
+  } });
+  modal({ title: 'Horaires de l’école', wide: true, body: h('div', {}, box, errors), actions });
 }
 
 function shownVersion(tt) {
@@ -224,12 +309,14 @@ async function editSlots(tt, fn, label) {
 
 function slotDialog(tt, cls, slot, day) {
   let levels = slot?.levels || [];
+  const defStart = slot ? slot.start : HR.nextStart(cls, shownVersion(tt)?.slots || [], day ?? model.classDays(cls)[0]);
+  const defEnd = HR.hhmm(Math.min(model.minutes(defStart) + 45, 23 * 60 + 59));
   const multi = (cls.levels || []).length > 1;
   const form = h('form', { class: 'form', onsubmit: (e) => e.preventDefault() },
     h('div', { class: 'grid-3' },
       field('Jour', h('select', { name: 'day' }, model.classDays(cls).map(d => h('option', { value: d, selected: d === (slot?.day ?? day) }, model.JOURS[d])))),
-      field('Début', h('input', { name: 'start', type: 'time', value: slot?.start || '08:30', required: true })),
-      field('Fin', h('input', { name: 'end', type: 'time', value: slot?.end || '09:15', required: true }))),
+      field('Début', h('input', { name: 'start', type: 'time', value: slot?.start || defStart, required: true })),
+      field('Fin', h('input', { name: 'end', type: 'time', value: slot?.end || defEnd, required: true }))),
     h('div', { class: 'grid-2' },
       field('Discipline', h('select', { name: 'subject' }, h('option', { value: '' }, '—'), model.subjects().map(s => h('option', { value: s, selected: slot?.subject === s }, s)))),
       field('Intitulé (facultatif)', h('input', { name: 'label', value: slot?.label || '', placeholder: 'ex. Rituels, Maths 1, Calcul mental' }))),
