@@ -573,7 +573,8 @@ body.projection-screen { background: #fff; }
 .screen-disk { width: min(28vw, 45vh); height: min(28vw, 45vh); }
 .screen.preview .screen-disk { width: 60px; height: 60px; }
 .screen-time { font-size: 1.8em; font-weight: 800; font-variant-numeric: tabular-nums; }
-.screen-exit { position: fixed; right: 10px; bottom: 10px; opacity: .25; border: 1px solid #ccc; background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.screen-corner { position: fixed; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 50; }
+.screen-exit { opacity: .25; border: 1px solid #ccc; background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
 .screen-exit:hover { opacity: 1; }
 @media (max-width: 900px) { .screen-grid { grid-template-columns: 1fr; } }
 @media print { .timer-widget { display: none !important; } }
@@ -2400,3 +2401,17 @@ img.brand-neko { width: 34px; height: 34px; border-radius: 50%; object-fit: cove
 .hours-check input { margin-top: 3px; flex: none; width: auto !important; min-width: 0; }
 .hours-check span { flex: 1; }
 .hours-apc .row select { width: auto; flex: none; }
+/* Écran projeté : options (touche O), déplacement direct des éléments */
+.screen-exit { display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: .85rem; color: #333; }
+.screen-opts { position: fixed; right: 12px; bottom: 52px; z-index: 60; width: min(340px, calc(100vw - 24px)); display: grid; gap: 8px; padding: 14px;
+  background: #fff; color: #222; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.25); border: 1px solid #e5dbe9; font-size: 1rem; }
+.screen-opts[hidden] { display: none; }
+.screen-opts-head { justify-content: space-between; align-items: center; }
+.screen-opts > .btn { justify-content: space-between; width: 100%; }
+.screen-opts .row { gap: 6px; align-items: center; }
+.screen-opts kbd { font: inherit; font-size: .75rem; padding: 1px 6px; border-radius: 5px; border: 1px solid currentColor; opacity: .7; margin-left: 8px; }
+.screen-opts p { margin: 0; }
+.screen.free.moving .widget { outline: 2px dashed #a64862; outline-offset: -2px; cursor: move; touch-action: none; user-select: none; }
+.screen.free.moving .widget.sel { outline: 3px solid #a64862; }
+.screen.free.moving .widget-in { pointer-events: none; }
+.widget-grip { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, #a64862 50%); border-bottom-right-radius: 6px; }

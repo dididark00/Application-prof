@@ -25,8 +25,8 @@ export const TEMPLATES = [
 
 export const layouts = () => (store.getSettings().screenLayouts || []).filter(l => l && Array.isArray(l.items));
 export const layoutOf = (id) => layouts().find(l => l.id === id) || null;
-export async function saveLayouts(list) { await store.setSettings({ screenLayouts: list }); }
-export async function upsertLayout(l) { const list = layouts(); const i = list.findIndex(x => x.id === l.id); if (i >= 0) list[i] = l; else list.push(l); await saveLayouts(list); return l; }
+export async function saveLayouts(list, opts) { await store.setSettings({ screenLayouts: list }, opts); }
+export async function upsertLayout(l, opts) { const list = layouts(); const i = list.findIndex(x => x.id === l.id); if (i >= 0) list[i] = l; else list.push(l); await saveLayouts(list, opts); return l; }
 export function newLayout(name, templateKey = 'vide') {
   const t = TEMPLATES.find(x => x[0] === templateKey) || TEMPLATES[0];
   return { id: store.uid(), name: name || t[1], items: t[2].map(x => ({ ...x })) };

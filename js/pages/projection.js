@@ -60,7 +60,7 @@ export function buildPayload(cls, date, c = ctrl) {
   const qr = (c.panels.qr || has('qr')) && c.qr?.text ? { text: c.qr.text, label: c.qr.label || '' } : null;
   const vote = (c.panels.vote || has('vote')) && c.vote?.options?.length ? { question: c.vote.question || '', options: c.vote.options } : null;
   const des = (c.panels.des || has('des')) && c.dice ? c.dice : null;
-  return { anglais, qr, vote, des, tableau: !!(c.panels.tableau || has('tableau')), layout: layout ? { name: layout.name, items: layout.items } : null, chrono: c.chrono || W.CHRONO0, clock: { ...DEF.clock, ...(c.clock || {}) }, picto: R.pictoOf(c.picto), feu: c.feu || null, tirage, rituel, diapo, groupes, date, dateLabel: model.frDate(date, { weekday: 'long', day: 'numeric', month: 'long' }), panels: c.panels, programme, consigne, devoirs, message: c.message || '', support, blank: !!c.blank };
+  return { anglais, qr, vote, des, tableau: !!(c.panels.tableau || has('tableau')), layout: layout ? { id: layout.id, name: layout.name, items: layout.items } : null, chrono: c.chrono || W.CHRONO0, clock: { ...DEF.clock, ...(c.clock || {}) }, picto: R.pictoOf(c.picto), feu: c.feu || null, tirage, rituel, diapo, groupes, date, dateLabel: model.frDate(date, { weekday: 'long', day: 'numeric', month: 'long' }), panels: c.panels, programme, consigne, devoirs, message: c.message || '', support, blank: !!c.blank };
 }
 
 /** Envoie une diapositive à l'écran de projection (sans les notes présentateur). */
@@ -69,11 +69,23 @@ export function projectSlide(cls, slideshowId, index) {
   publish(cls, model.todayIso());
 }
 
+let lastPub = null;
 function publish(cls, date) {
+  lastPub = { cls, date };
   ctrl.pubDate = date;
   try { localStorage.setItem(KEY, JSON.stringify(ctrl)); localStorage.setItem(`${KEY}-payload`, JSON.stringify(buildPayload(cls, date))); } catch { /* */ }
   if (channel) channel.postMessage({ type: 'payload', payload: buildPayload(cls, date) });
 }
+
+// L'écran projeté (fenêtre séparée) demande d'enregistrer une disposition déplacée sur l'écran :
+// c'est le pupitre qui écrit, pour ne jamais écraser ses réglages avec ceux, plus anciens, de la fenêtre écran.
+channel?.addEventListener('message', async (e) => {
+  if (document.body.classList.contains('projection-screen')) return;
+  const m = e.data || {};
+  if (m.type === 'layout-items' && m.id && W.layoutOf(m.id)) await W.upsertLayout({ ...W.layoutOf(m.id), items: (m.items || []).map(W.clampItem) });
+  if (m.type === 'use-layout' && m.layout?.id) { await W.upsertLayout({ ...m.layout, items: (m.layout.items || []).map(W.clampItem) }); ctrl = { ...ctrl, layoutId: m.layout.id }; }
+  if ((m.type === 'layout-items' || m.type === 'use-layout') && lastPub) publish(lastPub.cls, lastPub.date);
+});
 
 // ───────── Pupitre
 export function render({ query, rerender }) {
@@ -95,7 +107,7 @@ export function render({ query, rerender }) {
     pageHeader('Projection', { favKey: 'aujourdhui/projection', subtitle: `${cls.name} · ${model.frDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}`,
       actions: [
         h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'open-screen', onclick: () => { const w = window.open(`${location.pathname}#/ecran`, 'classeur-ecran', 'popup,width=1280,height=760'); if (!w) toast('Le navigateur a bloqué la fenêtre : autorisez les fenêtres pour ce site, ou utilisez « Projeter ici ».', { kind: 'error' }); } }, icon('link', 16), 'Ouvrir l’écran de projection'),
-        h('a', { class: 'btn', href: '#/ecran' }, 'Projeter ici (plein écran)')] }),
+        h('a', { class: 'btn', href: '#/ecran', 'data-testid': 'project-here', onclick: () => { document.documentElement.requestFullscreen?.().catch(() => {}); } }, 'Projeter ici (plein écran)')] }),
     subTabs(),
     h('div', { class: 'card notice' }, h('p', {}, 'L’écran de projection n’affiche que ce qui est coché ci-dessous : jamais de bilans, notes, coordonnées ni informations personnelles. Glissez la fenêtre « écran » sur le vidéoprojecteur ou le TNI et mettez-la en plein écran (F11).')),
     h('div', { class: 'grid-2' },
@@ -507,7 +519,85 @@ export function renderScreen() {
   const host = h('div', { class: 'screen-host' });
   let lastSeq = payload?.tirage?.seq ?? null;
   let lastDice = payload?.des?.seq ?? null;
-  const draw = () => { host.replaceChildren(screenView(payload)); drawDisk(); spin(); roll(); };
+  // Sur l'écran : touche O (ou bouton discret) = options ; D = déplacer ; F = plein écran ; N = écran noir ; Échap = fermer.
+  const ui = { opts: false, move: false, sel: null, black: false, dragging: false, pending: false };
+  const inPopup = () => window.name === 'classeur-ecran' && window.opener && !window.opener.closed;
+  const items = () => payload?.layout?.items || [];
+  const storeLocal = () => { try { localStorage.setItem(`${KEY}-payload`, JSON.stringify(payload)); } catch { /* */ } };
+  const saveItems = async (list) => {
+    payload = { ...payload, layout: { ...payload.layout, items: list.map(W.clampItem) } }; storeLocal();
+    if (inPopup()) channel?.postMessage({ type: 'layout-items', id: payload.layout.id, items: payload.layout.items });
+    else if (payload.layout.id && W.layoutOf(payload.layout.id)) await W.upsertLayout({ ...W.layoutOf(payload.layout.id), items: payload.layout.items }, { quiet: true });
+  };
+  // Écran « classique » : on crée une disposition libre qui reprend ce qui est affiché, pour pouvoir le déplacer.
+  const toFree = async () => {
+    const keys = ['date', ...(payload.message ? ['message'] : []), ...['programme', 'consigne', 'timer', 'devoirs', 'support', 'groupes', 'rituel', 'anglais', 'chrono', 'horloge', 'qr', 'des', 'vote', 'tableau']
+      .filter(k => payload.panels?.[k === 'rituel' ? 'rituels' : k])];
+    const list = [];
+    for (const k of keys) list.push(W.clampItem(k === 'date' ? { key: k, x: 2, y: 2, w: 60, h: 12, scale: 1.5 } : k === 'programme' ? { key: k, x: 2, y: 16, w: 30, h: 81, scale: 1.3 } : { key: k, ...W.freeSpot(list, 32, 40), scale: 1 }));
+    const layout = { id: store.uid(), name: `Écran du ${model.frDate(model.todayIso(), { day: 'numeric', month: 'short' })}`, items: list };
+    payload = { ...payload, layout }; storeLocal();
+    if (inPopup()) channel?.postMessage({ type: 'use-layout', layout });
+    else { await W.upsertLayout(layout, { quiet: true }); ctrl = { ...ctrl, layoutId: layout.id }; try { localStorage.setItem(KEY, JSON.stringify(ctrl)); } catch { /* */ } }
+    ui.move = true; redraw();
+  };
+  const isFull = () => !!document.fullscreenElement;
+  const toggleFull = () => { if (isFull()) document.exitFullscreen?.().catch(() => {}); else document.documentElement.requestFullscreen?.().catch(() => toast('Le navigateur refuse le plein écran : utilisez la touche F11.')); };
+  const exit = () => { if (isFull()) document.exitFullscreen?.().catch(() => {}); document.body.classList.remove('projection-screen'); if (window.name === 'classeur-ecran') window.close(); else location.hash = '#/projection'; };
+  const panel = h('div', { class: 'screen-opts', 'data-testid': 'screen-opts', role: 'dialog', 'aria-label': 'Options de l’écran', hidden: true });
+  const drawPanel = () => {
+    panel.hidden = !ui.opts; if (!ui.opts) return;
+    const free = !!payload?.layout; const sel = ui.sel != null ? items()[ui.sel] : null;
+    const scale = (d) => { const l = items().slice(); l[ui.sel] = { ...sel, scale: Math.max(.5, Math.min(3, Math.round(((sel.scale || 1) + d) * 10) / 10)) }; saveItems(l).then(draw); };
+    const b = (label, key, onclick, testid, on) => h('button', { class: `btn ${on ? 'btn-primary' : ''}`, type: 'button', 'data-testid': testid, onclick }, label, key ? h('kbd', {}, key) : null);
+    panel.replaceChildren(...[
+      h('div', { class: 'row screen-opts-head' }, h('strong', {}, 'Options de l’écran'), h('button', { class: 'btn btn-small', type: 'button', 'aria-label': 'Fermer les options', onclick: () => { ui.opts = false; drawPanel(); } }, '×')),
+      b(isFull() ? 'Quitter le plein écran' : 'Plein écran', 'F', () => toggleFull(), 'screen-full'),
+      free ? b(ui.move ? 'Terminer le déplacement' : 'Déplacer les éléments', 'D', () => { ui.move = !ui.move; ui.sel = null; redraw(); }, 'screen-move', ui.move)
+        : b('Déplacer les éléments', 'D', () => toFree(), 'screen-move'),
+      !free ? h('p', { class: 'small muted' }, 'L’écran passe en disposition libre (enregistrée, réutilisable depuis le pupitre).') : null,
+      ui.move && sel ? h('div', { class: 'row' }, h('span', { class: 'small' }, W.widgetLabel(sel.key)),
+        h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'screen-smaller', onclick: () => scale(-.1) }, 'A−'),
+        h('button', { class: 'btn btn-small', type: 'button', 'data-testid': 'screen-bigger', onclick: () => scale(.1) }, 'A+')) : null,
+      b(ui.black ? 'Rallumer l’écran' : 'Écran noir', 'N', () => { ui.black = !ui.black; redraw(); }, 'screen-black', ui.black),
+      b(inPopup() || window.name === 'classeur-ecran' ? 'Fermer l’écran' : 'Revenir au pupitre', '', () => exit(), 'screen-quit'),
+      h('p', { class: 'small muted' }, ui.move ? 'Glissez un élément pour le déplacer, tirez son coin pour l’agrandir. Flèches : déplacer l’élément choisi (Maj + flèches : taille).' : 'O : options · Échap : fermer')].filter(Boolean));
+  };
+  const wireMove = () => {
+    const screen = host.querySelector('.screen.free'); if (!screen || !ui.move) return;
+    screen.classList.add('moving');
+    host.querySelectorAll('.widget').forEach((el, idx) => {
+      const it = items()[idx]; if (!it) return;
+      if (idx === ui.sel) el.classList.add('sel');
+      const grip = h('span', { class: 'widget-grip', 'aria-hidden': 'true' }); el.append(grip);
+      el.addEventListener('pointerdown', (ev) => {
+        if (ev.button !== 0) return; ev.preventDefault(); el.setPointerCapture?.(ev.pointerId); ui.dragging = true;
+        const r = screen.getBoundingClientRect(); const sx = ev.clientX, sy = ev.clientY; const resize = ev.target === grip; let n = it, moved = false;
+        const move = (e) => { const dx = (e.clientX - sx) / r.width * 100, dy = (e.clientY - sy) / r.height * 100; if (Math.abs(dx) + Math.abs(dy) > .5) moved = true;
+          n = W.clampItem(resize ? { ...it, w: it.w + dx, h: it.h + dy } : { ...it, x: it.x + dx, y: it.y + dy });
+          Object.assign(el.style, { left: `${n.x}%`, top: `${n.y}%`, width: `${n.w}%`, height: `${n.h}%` }); };
+        const up = async () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); ui.dragging = false; ui.sel = idx;
+          if (moved) { const l = items().slice(); l[idx] = n; await saveItems(l); } redraw(); };
+        el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      });
+    });
+  };
+  const onKey = (e) => {
+    if (!document.body.contains(host)) { document.removeEventListener('keydown', onKey); return; }
+    if (e.target.closest?.('input, textarea, select, [contenteditable=true]') || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (ui.move && ui.sel != null && e.key.startsWith('Arrow')) { e.preventDefault(); const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; const it = items()[ui.sel];
+      const l = items().slice(); l[ui.sel] = e.shiftKey ? { ...it, w: it.w + d[0] * 2, h: it.h + d[1] * 2 } : { ...it, x: it.x + d[0] * 2, y: it.y + d[1] * 2 }; saveItems(l).then(draw); return; }
+    if (k === 'o') { ui.opts = !ui.opts; drawPanel(); }
+    else if (k === 'f') toggleFull();
+    else if (k === 'd') { if (payload?.layout) { ui.move = !ui.move; ui.sel = null; ui.opts = true; redraw(); } else if (payload) { ui.opts = true; toFree(); } }
+    else if (k === 'n') { ui.black = !ui.black; redraw(); }
+    else if (e.key === 'Escape') { if (ui.move) { ui.move = false; ui.sel = null; redraw(); } else if (ui.opts) { ui.opts = false; drawPanel(); } }
+  };
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('fullscreenchange', () => drawPanel());
+  const draw = () => { if (ui.dragging) return; host.replaceChildren(ui.black ? h('div', { class: 'screen blank', 'data-testid': 'screen-blank' }) : screenView(payload)); drawDisk(); spin(); roll(); wireMove(); };
+  const redraw = () => { draw(); drawPanel(); };
   const roll = () => {
     const el = host.querySelector('.dice'); const seq = payload?.des?.seq ?? null;
     if (!el || seq === lastDice) return; lastDice = seq;
@@ -541,5 +631,7 @@ export function renderScreen() {
   T.subscribe(() => draw());
   const iv = setInterval(() => { if (!document.body.contains(host)) { clearInterval(iv); document.body.classList.remove('projection-screen'); return; } drawDisk(); }, 250);
   draw();
-  return h('div', {}, host, h('button', { class: 'screen-exit', type: 'button', onclick: () => { document.body.classList.remove('projection-screen'); if (window.name === 'classeur-ecran') window.close(); else location.hash = '#/projection'; } }, 'Quitter'));
+  return h('div', {}, host, panel, h('div', { class: 'screen-corner' },
+    h('button', { class: 'screen-exit', type: 'button', 'data-testid': 'screen-opts-btn', title: 'Options (touche O)', onclick: () => { ui.opts = !ui.opts; drawPanel(); } }, icon('settings', 14), ' Options'),
+    h('button', { class: 'screen-exit', type: 'button', 'data-testid': 'screen-exit', onclick: () => exit() }, 'Quitter')));
 }

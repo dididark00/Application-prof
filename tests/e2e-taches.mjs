@@ -131,6 +131,47 @@ await test('EDT : horaires de l’école (pré-remplis, récréations, jour part
   await S(`await store.update(store.getSettings().currentClassId, { schoolHours: null }, 'test')`);
 });
 
+await test('Projection : touche O = options, D = déplacer directement sur l’écran, N = écran noir, Quitter', async () => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await go('#/projection'); await page.waitForTimeout(300);
+  const before = (await S(`return store.getSettings().screenLayouts || []`)).length;
+  await go('#/ecran'); await page.waitForTimeout(600);
+  assert(await page.getByTestId('screen-opts').isHidden(), 'options cachées au départ');
+  await page.keyboard.press('o'); await page.waitForTimeout(150);
+  assert(await page.getByTestId('screen-opts').isVisible(), 'O ouvre les options');
+  assert(await page.getByTestId('screen-full').isVisible(), 'bouton plein écran');
+  await page.getByTestId('screen-move').click(); await page.waitForTimeout(400);
+  const lays = await S(`return store.getSettings().screenLayouts || []`);
+  eq(lays.length, before + 1, 'disposition libre créée depuis l’écran');
+  const w = page.locator('.screen.free.moving .widget').first();
+  const b0 = await w.boundingBox();
+  await page.mouse.move(b0.x + 30, b0.y + 15); await page.mouse.down(); await page.mouse.move(b0.x + 130, b0.y + 115, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(400);
+  const b1 = await page.locator('.screen.free.moving .widget').first().boundingBox();
+  assert(b1.x > b0.x + 50 && b1.y > b0.y + 50, `déplacé (${b0.x},${b0.y} → ${b1.x},${b1.y})`);
+  const saved = (await S(`return store.getSettings().screenLayouts.at(-1).items[0]`));
+  assert(saved.x > 5, `position enregistrée (${saved.x})`);
+  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(250);
+  assert((await S(`return store.getSettings().screenLayouts.at(-1).items[0].x`)) > saved.x, 'flèche : déplacer l’élément choisi');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  eq(await page.locator('.screen.moving').count(), 0, 'Échap termine le déplacement');
+  await page.keyboard.press('n'); await page.waitForTimeout(150);
+  eq(await page.getByTestId('screen-blank').count(), 1, 'écran noir');
+  await page.keyboard.press('n'); await page.waitForTimeout(150);
+  await page.getByTestId('screen-quit').click(); await page.waitForTimeout(500);
+  assert((await page.evaluate(() => location.hash)).startsWith('#/projection'), 'retour au pupitre');
+  eq(await page.getByTestId('layout-select').inputValue(), lays.at(-1).id, 'le pupitre garde la disposition');
+  await page.setViewportSize({ width: 1280, height: 2200 });
+});
+
+await test('Projection : la fenêtre écran séparée fait enregistrer ses déplacements par le pupitre', async () => {
+  const lay = await S(`return store.getSettings().screenLayouts.at(-1)`);
+  const other = await ctx.newPage(); await other.goto(BASE + '#/ecran'); await other.waitForTimeout(500);
+  await other.evaluate((l) => new BroadcastChannel('classeur-projection').postMessage({ type: 'layout-items', id: l.id, items: l.items.map(i => ({ ...i, x: 40, y: 40 })) }), lay);
+  await page.waitForTimeout(600);
+  eq((await S(`return store.getSettings().screenLayouts.find(l => l.id === arg).items[0].x`, lay.id)), 40, 'le pupitre a enregistré');
+  await other.close();
+});
+
 await test('Pas d’erreur dans la console', async () => { eq(errors.filter(e => !/favicon|Failed to load resource/.test(e)), [], 'erreurs'); });
 console.log(`\n${passed} réussi(s), ${failed} échec(s)`);
 await browser.close();
