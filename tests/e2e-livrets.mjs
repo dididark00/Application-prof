@@ -1104,7 +1104,7 @@ await test('Cahier journal imprimé : date sur la même page, objectif complet, 
     const long = 'Trouver le nombre caché à partir d’indices successifs et justifier sa réponse avec le tableau de numération, sans rien couper.';
     await store.update(e.session.id, { objective: long, phases: [{ id: 'p1', kind: 'recherche', title: 'Mise en route', duration: 2, consigne: 'Installation. ; Élèves : s’installent. ; Enseignante : distribue.' }] });
     const host = document.createElement('div'); document.body.append(host);
-    host.append(D.printDay(cls, date)); document.body.classList.add('print-test');
+    host.append(D.printDay(cls, date, { model: 'fiches' })); document.body.classList.add('print-test');
     const card = [...host.querySelectorAll('.cjp-card')].find(c => c.textContent.includes(long));
     const obj = card.querySelector('.cjp-obj'); const cs = getComputedStyle(card); const os = getComputedStyle(obj);
     const out = { flex: cs.display, breakInside: cs.breakInside, clamp: os.webkitLineClamp, overflow: os.overflow, text: card.textContent, cell: card.querySelector('.cjp-phases td.pre').textContent, oldClass: host.querySelectorAll('[class^="cj-"]').length, seq: P.sequenceTitle(store.get(e.session.sequenceId)), subject: e.subject };

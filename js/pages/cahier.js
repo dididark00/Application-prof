@@ -341,12 +341,17 @@ function sideBySide(cls, plan, inConflict) {
 function printDayAsk(cls, date, plan) {
   const groups = PL.otherGroups(cls, plan.entries);
   const colors = printStyleChooser();
+  let tpl = store.getSettings().cjPrintModel || 'tableau';
+  const tplBtns = [['tableau', 'Tableau Heure | Séance | Bilan'], ['fiches', 'Fiches (ancien modèle)']].map(([k, label]) => h('button', { type: 'button', class: tpl === k ? 'on' : '', 'data-testid': `print-model-${k}`, 'aria-pressed': tpl === k ? 'true' : 'false',
+    onclick: (ev) => { tpl = k; tplBtns.forEach(b => { b.classList.toggle('on', b === ev.currentTarget); b.setAttribute('aria-pressed', b === ev.currentTarget ? 'true' : 'false'); }); } }, label));
+  const tplEl = h('div', {}, h('p', { class: 'print-opts-label' }, 'Modèle'), h('div', { class: 'seg', role: 'group', 'aria-label': 'Modèle du cahier journal' }, tplBtns));
   const boxes = groups.map(g => h('label', { class: 'inline' }, h('input', { type: 'checkbox', value: g, 'data-testid': 'print-hide-group' }), `Masquer les créneaux des ${g}`));
-  modal({ title: 'Imprimer la journée', body: h('div', { class: 'form print-opts' }, colors.el, boxes, groups.length ? h('p', { class: 'muted small' }, 'Les créneaux de votre classe sont toujours imprimés.') : null),
+  modal({ title: 'Imprimer la journée', body: h('div', { class: 'form print-opts' }, tplEl, colors.el, boxes, groups.length ? h('p', { class: 'muted small' }, 'Les créneaux de votre classe sont toujours imprimés.') : null),
     actions: [{ label: 'Annuler' }, { label: 'Imprimer', primary: true, testid: 'print-day-go', onClick: async () => {
       await colors.save();
+      if (tpl !== (store.getSettings().cjPrintModel || 'tableau')) await store.setSettings({ cjPrintModel: tpl }, { quiet: true });
       const hide = new Set(boxes.map(b => b.querySelector('input')).filter(i => i.checked).map(i => i.value));
-      printDocument(printDay(cls, date, { hide }));
+      printDocument(printDay(cls, date, { hide, model: tpl }));
     } }] });
 }
 

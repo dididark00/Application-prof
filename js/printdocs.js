@@ -323,6 +323,7 @@ function derouleLines(txt) {
     return h('div', { class: 'cjp-line' }, m ? [h('strong', {}, m[1]), ` : ${m[2]}`] : l);
   });
 }
+const roleLines = (t) => String(t || '').replace(/\s*;\s*(?=(?:Élèves|Enseignante?|Différenciation[^:]{0,25}|Matériel|Consigne|Trace|Aide|Critères?)\s*:)/g, '\n').replace(/\s*;\s*$/, '');
 const cjSec = (label, content) => (content == null || content === '' || (Array.isArray(content) && !content.length) ? null : h('div', { class: 'cjp-sec' }, h('div', { class: 'cjp-label' }, label), content));
 function entryCard(e, cls, multi) {
   const s = e.status === 'faite' || e.status === 'partielle' ? (e.occ?.snapshot || e.session) : e.session;
@@ -333,7 +334,6 @@ function entryCard(e, cls, multi) {
   const objective = o.objective || s?.objective;
   const { seq, comps, text: compsText } = compsOf(e, s);
   const phases = (s?.phases || []).filter(ph => ph.title || ph.duration || ph.consigne || ph.but || ph.eleves || ph.exercices || ph.question);
-  const roleLines = (t) => String(t || '').replace(/\s*;\s*(?=(?:Élèves|Enseignante?|Différenciation[^:]{0,25}|Matériel|Consigne|Trace|Aide|Critères?)\s*:)/g, '\n').replace(/\s*;\s*$/, '');
   const deroule = o.deroule ? h('div', {}, derouleLines(o.deroule))
     : phases.length ? h('table', { class: 'cjp-phases' }, h('tbody', {}, phases.map(ph => h('tr', {},
       h('td', { class: 'cjp-ph-dur' }, ph.duration ? `${ph.duration} min` : ''),
@@ -364,7 +364,8 @@ function breakBar(prev, next) {
   return h('div', { class: 'cjp-break' }, h('span', {}, label), ` ${prev.end} - ${next.start}`);
 }
 
-export function printDay(cls, date, { hide = new Set() } = {}) {
+export function printDay(cls, date, { hide = new Set(), model: tpl = store.getSettings().cjPrintModel || 'tableau' } = {}) {
+  if (tpl === 'tableau') return printDayTable(cls, date, { hide });
   const plan = PL.dayPlan(cls, date);
   const multi = (cls.levels || []).length > 1;
   const entries = plan.entries.filter(e => !hide.has(PL.groupOf(e, cls)));
@@ -382,6 +383,81 @@ export function printDay(cls, date, { hide = new Set() } = {}) {
     plan.warnings.length ? h('p', { class: 'print-warn' }, plan.warnings.map(w => w.message).join(' ')) : null,
     entries.length ? items : h('p', { class: 'muted' }, 'Aucune activité prévue.'),
     docFoot(cls, `Cahier-journal du ${model.frDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}`));
+}
+
+// ───────── Cahier journal, modèle « Tableau » : Heure | Séance | Bilan, lignes pour écrire à la main.
+// Même contenu que le modèle « Fiches » (rien n'est retiré), présenté en tableau.
+const cjtK = (label, content) => (content == null || content === '' ? null : h('div', { class: 'cjt-k' }, h('b', {}, label), ' ', content));
+const writeLines = (n) => h('div', { class: 'cjt-lines', style: { height: `${n * 18}px` }, 'aria-hidden': 'true' });
+function entryCell(e, cls, multi) {
+  const s = e.status === 'faite' || e.status === 'partielle' ? (e.occ?.snapshot || e.session) : e.session;
+  const o = e.occ || {};
+  const dur = e.allDay ? 0 : model.minutes(e.end) - model.minutes(e.start);
+  const tags = [o.org === 'groupes' ? 'en groupes' : '', o.decloisonnement ? 'décloisonnement' : '', o.horsHoraires ? 'hors horaires' : '', o.lieu && o.lieu !== 'Classe' ? o.lieu : '', e.mode && e.mode !== 'dirigé' ? e.mode : '', multi ? (e.levels?.length ? e.levels : cls.levels).join(', ') : ''].filter(Boolean);
+  const objective = o.objective || s?.objective;
+  const { seq, comps, text: compsText } = compsOf(e, s);
+  const phases = (s?.phases || []).filter(ph => ph.title || ph.duration || ph.consigne || ph.but || ph.eleves || ph.exercices || ph.question);
+  const deroule = o.deroule ? h('div', { class: 'cjt-free' }, derouleLines(o.deroule))
+    : phases.length ? h('div', { class: 'cjt-phases' }, phases.map(ph => [
+      h('b', {}, ph.duration ? `${ph.duration} min` : ''),
+      h('div', {}, h('b', {}, ph.title || P.PHASE_KINDS[ph.kind]?.label || 'Phase'), ph.modalite ? h('span', { class: 'cjt-mod' }, ` ${ph.modalite}`) : null),
+      h('div', { class: 'pre' }, [ph.but ? `But : ${ph.but}` : '', roleLines(ph.consigne), ph.exercices ? `Exercices : ${ph.exercices}` : '', ph.question, ph.eleves ? `Élèves : ${ph.eleves}` : '', ph.differenciation ? `Différenciation : ${ph.differenciation}` : ''].filter(Boolean).join('\n'))]).flat()) : null;
+  const materiel = [o.materiel || s?.avant, s?.projeter ? `À projeter : ${s.projeter}` : '', s?.imprimer ? `À imprimer : ${s.imprimer}` : '', s?.distribuer ? `À distribuer : ${s.distribuer}` : ''].filter(Boolean).join('\n');
+  const compsAll = [...comps, compsText].filter(Boolean).join(' · ');
+  const infos = [cjtK('Compétences', compsAll || null), cjtK('Critères', s?.criteres ? h('span', { class: 'pre' }, s.criteres) : null),
+    cjtK('Matériel', materiel ? h('span', { class: 'pre' }, materiel) : null), cjtK('Trace écrite', s?.trace ? h('span', { class: 'pre' }, s.trace) : null)].filter(Boolean);
+  const subdomain = o.domain || s?.subdomain;
+  const title = e.title && e.title !== e.subject ? e.title : '';
+  const ink = hasInk(o.ink || e.event?.ink) ? inkSvg(o.ink || e.event?.ink, { cls: 'ink-svg cjp-ink' }) : null;
+  const rich = !!(objective || infos.length || deroule || o.notes || ink);
+  return { rich, dur, el: h('div', { class: 'cjt-seance' },
+    h('div', { class: 'cjt-titre' }, e.subject || subdomain ? h('span', { class: 'cjt-tag', vars: { '--c': printColor(e.subject) } }, [e.subject, subdomain].filter(Boolean).join(' · ')) : null,
+      title ? h('strong', {}, title) : null, e.status && e.status !== 'prévue' ? h('span', { class: 'cjt-status' }, e.status) : null),
+    seq || tags.length ? h('div', { class: 'cjt-meta' }, [seq ? `Séquence : ${P.sequenceTitle(seq)}` : '', ...tags].filter(Boolean).join(' · ')) : null,
+    objective ? h('div', { class: 'cjt-obj' }, h('b', {}, 'Objectif'), ' ', h('span', { class: 'pre' }, objective)) : null,
+    infos.length ? h('div', { class: 'cjt-infos' }, infos) : null,
+    deroule ? h('div', { class: 'cjt-k cjt-der' }, h('b', {}, 'Déroulement')) : null,
+    deroule,
+    o.notes ? cjtK('Notes', h('span', { class: 'pre' }, o.notes)) : null,
+    ink ? h('div', { class: 'cjt-ink' }, h('div', { class: 'cjt-k' }, h('b', {}, 'Notes à la main')), ink) : null,
+    rich ? null : writeLines(dur > 50 ? 2 : 1)),
+  bilan: o.note || '' };
+}
+function printDayTable(cls, date, { hide = new Set() } = {}) {
+  const plan = PL.dayPlan(cls, date);
+  const multi = (cls.levels || []).length > 1;
+  const entries = plan.entries.filter(e => !hide.has(PL.groupOf(e, cls)));
+  const clusters = [];
+  for (const e of entries) { const c = clusters.at(-1); if (c && e.start < c.end && PL.otherGroups(cls, [...c.items, e]).length) { c.items.push(e); if (e.end > c.end) c.end = e.end; } else clusters.push({ start: e.start, end: e.end, allDay: e.allDay, items: [e] }); }
+  const rows = []; clusters.forEach((c, i) => {
+    if (i) { const br = breakBar(clusters[i - 1], c); if (br) rows.push(h('div', { class: 'cjt-break' }, br.textContent)); }
+    const cells = c.items.map(e => ({ e, ...entryCell(e, cls, multi) }));
+    const rich = cells.some(x => x.rich); const dur = Math.max(...cells.map(x => x.dur));
+    const bilan = cells.map(x => x.bilan).filter(Boolean).join('\n');
+    const nLines = Math.max(rich ? 3 : 2, dur > 50 ? 3 : 2);
+    rows.push(h('div', { class: `cjt-row ${rich ? 'cjt-rich' : ''}` },
+      h('div', { class: 'cjt-heure' }, c.allDay ? h('strong', {}, 'Journée') : [h('strong', {}, c.start.replace(/^0/, '')), h('div', {}, c.end.replace(/^0/, ''))]),
+      cells.length === 1 ? cells[0].el : h('div', { class: 'cjt-par', style: { gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` } },
+        cells.map(x => h('div', {}, h('div', { class: 'cjt-group' }, PL.groupOf(x.e, cls) || cls.name), x.el))),
+      h('div', { class: 'cjt-bilan' }, bilan ? h('div', { class: 'pre cjt-bilan-txt' }, bilan) : null, writeLines(bilan ? Math.max(1, nLines - 1) : nLines))));
+  });
+  const year = store.get(cls.yearId); const per = model.periodOfDate(year, date);
+  const wk = per ? model.weeksOfPeriod(per).find(w => date >= w.monday && date <= model.addDays(w.monday, 6)) : null;
+  const monday = model.mondayOf(date);
+  const week = model.classDays(cls).map(d => model.addDays(monday, d - 1));
+  const kicker = ['Cahier-journal', cls.name, per ? model.periodLabel(year, per.id) : '', wk ? `semaine ${wk.n}` : ''].filter(Boolean).join(' · ');
+  const big = model.frDate(date, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
+  return h('div', { class: 'print-doc cjt' },
+    h('header', { class: 'cjt-head' },
+      h('div', { class: 'cjt-pastille' }, h('span', {}, String(Number(date.slice(8)))), h('small', {}, model.frDate(date, { month: 'short' }))),
+      h('div', { class: 'cjt-head-txt' }, h('div', { class: 'cjt-kicker' }, kicker), h('h1', {}, big),
+        h('div', { class: 'cjt-week' }, week.map(d => h('span', { class: d === date ? 'on' : '' }, model.frDate(d, { weekday: 'short', day: 'numeric' }).replace('.', '')))))),
+    plan.school.ok ? null : h('p', { class: 'print-warn' }, plan.school.reason),
+    plan.warnings.length ? h('p', { class: 'print-warn' }, plan.warnings.map(w => w.message).join(' ')) : null,
+    h('div', { class: 'cjt-cols', 'aria-hidden': 'true' }, h('span', {}, 'Heure'), h('span', {}, 'Séance'), h('span', {}, 'Bilan')),
+    entries.length ? rows : h('p', { class: 'muted' }, 'Aucune activité prévue.'),
+    h('div', { class: 'cjt-boxes' }, ['Bilan de la journée', 'À reprendre demain', 'Mots aux familles · divers'].map(t => h('div', { class: 'cjt-box' }, h('div', { class: 'cjt-box-t' }, t), writeLines(4)))),
+    docFoot(cls, `Cahier journal du ${model.frDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}`));
 }
 
 export function printWeek(cls, monday, { hide = new Set() } = {}) {

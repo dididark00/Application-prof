@@ -69,7 +69,10 @@ await test('Un simple clic ouvre toujours la tâche ; la case à cocher marche t
   await page.getByTestId('task-card').filter({ hasText: 'Ranger le coin lecture' }).first().locator('.task-title').click(); await page.waitForTimeout(250);
   assert(await page.getByTestId('task-title').isVisible(), 'fenêtre de la tâche');
   await page.keyboard.press('Escape'); await page.locator('.modal').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {}); await page.waitForTimeout(300);
-  await page.getByTestId('task-card').filter({ hasText: 'Ranger le coin lecture' }).first().locator('input[type=checkbox]').check({ timeout: 10000 }); await page.waitForTimeout(350);
+  // La carte est redessinée dès que la tâche change : on clique la case puis on vérifie dans les données.
+  for (let i = 0; i < 3 && !(await task('Ranger le coin lecture')).done; i++) {
+    await page.getByTestId('task-card').filter({ hasText: 'Ranger le coin lecture' }).first().locator('input[type=checkbox]').click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(500);
+  }
   eq((await task('Ranger le coin lecture')).done, true, 'faite');
 });
 
@@ -170,6 +173,33 @@ await test('Projection : la fenêtre écran séparée fait enregistrer ses dépl
   await page.waitForTimeout(600);
   eq((await S(`return store.getSettings().screenLayouts.find(l => l.id === arg).items[0].x`, lay.id)), 40, 'le pupitre a enregistré');
   await other.close();
+});
+
+await test('Cahier journal imprimé, modèle Tableau : rien n’est perdu, choix retenu, ancien modèle disponible', async () => {
+  const r = await S(`const PL = await import('./js/planning.js'); const D = await import('./js/printdocs.js'); const cls = model.currentClass();
+    let date = null, e = null;
+    for (let k = 0; k < 90 && !e; k++) { const d = model.addDays('2026-09-01', k); e = PL.dayPlan(cls, d).entries.find(x => x.session && x.session.sequenceId); if (e) date = d; }
+    const long = 'Trouver le nombre caché à partir d’indices successifs et justifier sa réponse avec le tableau de numération, sans rien couper.';
+    await store.update(e.session.id, { objective: long, criteres: 'CRIT-OK', trace: 'TRACE-OK', imprimer: 'FICHE-IMP', phases: [{ id: 'p1', kind: 'recherche', title: 'Mise en route', duration: 2, modalite: 'par deux', consigne: 'Installation. ; Élèves : s’installent. ; Enseignante : distribue.' }] });
+    const doc = D.printDay(cls, date);
+    const old = D.printDay(cls, date, { model: 'fiches' });
+    const txt = doc.textContent;
+    return { tableau: doc.classList.contains('cjt'), oldCard: !!old.querySelector('.cjp-card'), txt, absents: /Absents/.test(txt),
+      cell: [...doc.querySelectorAll('.cjt-phases .pre')].map(x => x.textContent).join('|'), boxes: doc.querySelectorAll('.cjt-box').length, cols: doc.querySelector('.cjt-cols')?.textContent };`);
+  assert(r.tableau, 'nouveau modèle par défaut'); assert(r.oldCard, 'ancien modèle toujours disponible');
+  for (const k of ['sans rien couper', 'CRIT-OK', 'TRACE-OK', 'À imprimer : FICHE-IMP', 'par deux', 'Séquence']) assert(r.txt.includes(k), `contenu conservé : ${k}`);
+  assert(r.cell.includes('\nÉlèves : s’installent.') && r.cell.includes('\nEnseignante : distribue.'), 'rôles sur des lignes séparées');
+  eq(r.absents, false, 'pas de cadre Absents'); eq(r.boxes, 3, 'bilan, à reprendre, mots aux familles'); eq(r.cols, 'HeureSéanceBilan', 'colonnes');
+  await go('#/cahier?d=2026-11-03'); await page.evaluate(() => { window.print = () => { window.__cj = document.getElementById('print-root').innerHTML; }; });
+  await page.getByTestId('print-day').click(); await page.waitForTimeout(200);
+  eq(await page.getByTestId('print-model-tableau').getAttribute('aria-pressed'), 'true', 'Tableau proposé');
+  await page.getByTestId('print-model-fiches').click(); await page.getByTestId('print-day-go').click(); await page.waitForTimeout(300);
+  assert((await page.evaluate(() => window.__cj || '')).includes('cjp-card'), 'ancien modèle imprimé');
+  eq(await S(`return store.getSettings().cjPrintModel`), 'fiches', 'choix retenu');
+  await page.getByTestId('print-day').click(); await page.waitForTimeout(200);
+  eq(await page.getByTestId('print-model-fiches').getAttribute('aria-pressed'), 'true', 'repris la fois suivante');
+  await page.getByTestId('print-model-tableau').click(); await page.getByTestId('print-day-go').click(); await page.waitForTimeout(300);
+  assert((await page.evaluate(() => window.__cj || '')).includes('cjt-row'), 'nouveau modèle imprimé');
 });
 
 await test('Pas d’erreur dans la console', async () => { eq(errors.filter(e => !/favicon|Failed to load resource/.test(e)), [], 'erreurs'); });

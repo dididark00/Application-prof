@@ -2,7 +2,7 @@
 
 Fichier généré depuis `js/roadmap.js` (`node tools/roadmap-md.mjs`). La même liste est consultable dans l’application : Réglages › Feuille de route.
 
-Légende : ✅ Réalisé (328) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 339 entrées.
+Légende : ✅ Réalisé (329) · 🟡 Partiel (1) · ⚙️ À configurer (0) · ⬜ À développer (0) · ✖️ Retiré (impossible gratuitement, sans serveur) (10) — 340 entrées.
 
 ## Étape 1 — Socle
 
@@ -367,3 +367,4 @@ Légende : ✅ Réalisé (328) · 🟡 Partiel (1) · ⚙️ À configurer (0) �
 | ✅ | §53 EDT | Emploi du temps : vraie grille de la semaine (hauteur proportionnelle à la durée, heures à gauche, récréations et pause méridienne visibles, pastel de chaque matière, texte allégé) ; réglages de l’EDT repliés dans « Paramètres de cet EDT » ; sur téléphone, un jour à la fois avec onglets (aujourd’hui par défaut). Données et impression inchangées |  |
 | ✅ | §53 EDT | Horaires de l’école propres à chaque classe (EDT › « Horaires de l’école ») : entrée, sortie, pause méridienne, récréations, jours particuliers (matin seulement, sortie plus tôt), APC facultatives (dessinées dans l’EDT, jamais comptées ni imprimées) ; pré-remplis d’après l’EDT ; créneaux qui empiètent signalés ⚠ ; heure du nouveau créneau proposée après le précédent. Créneaux et impression inchangés |  |
 | ✅ | §54 Projection | Sur l’écran projeté : touche O (ou bouton discret « Options ») pour les options ; D pour déplacer et agrandir les éléments directement sur l’écran (souris, doigt ou flèches ; un écran classique devient une disposition libre enregistrée) ; F pour entrer ou quitter le plein écran ; N pour l’écran noir ; Échap pour fermer ; « Projeter ici » passe en plein écran. Depuis une fenêtre écran séparée, c’est le pupitre qui enregistre |  |
+| ✅ | §55 Cahier-journal | Nouveau modèle d’impression du cahier-journal « Tableau » (Heure / Séance / Bilan) : pastille du jour, onglets de la semaine, période et semaine, étiquettes pastel des matières, colonne Bilan avec lignes pour écrire (le bilan saisi y est imprimé), lignes d’écriture dans les créneaux sans fiche, cadres Bilan de la journée / À reprendre demain / Mots aux familles. Tout le contenu de l’ancien modèle est conservé (objectif, compétences, critères, matériel, trace écrite, déroulement et rôles, différenciation, notes, notes manuscrites, statut, double niveau, masquage des autres classes, coloré ou sobre). Choix du modèle dans « Imprimer la journée », retenu ; l’ancien modèle « Fiches » reste disponible |  |
